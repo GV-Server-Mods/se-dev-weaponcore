@@ -1,0 +1,51 @@
+# WeaponCore quirks: Terminal, API, multiplayer, history and unconfirmed reports
+
+Tags and citation rules: `references/quirks.md`. Citations are `file:line` at WeaponCore `6e01748`, paths under `Data/Scripts/CoreSystems/`.
+
+## 9. Terminal, HUD and saved settings
+
+- **A fixed weapon with unguided ammo has no targeting controls.** [HARD] `EntityComp/Controls/TerminalHelpers.cs:449-519` show target-type toggles only when the weapon tracks or has guided ammo.
+- **Weapon settings live in the block's mod storage and survive a subtype swap.** [HARD] `EntityComp/EntityData.cs:23-38` stores them under WeaponCore's storage GUID (`75bbb4f5-4fb9-4230-beef-bb79c9811501`); on load `ProtoWeapon.cs:28-45` turns off target types the new weapon cannot track. Shoot mode, ranges and overrides carry over into a replaced block.
+- **The shoot mode defaults to `AiShoot` ("Auto (AI Controlled)").** [HARD] `ProtoWeapon.cs:616`. See §10 for why that matters to scripts.
+- **The reticle and click-to-target work only while the camera is the cockpit's own.** [HARD] `Session/SessionRun.cs:205`. A mod that moves the camera (spectator view) turns them off.
+- **[SOFT] Mods that rewrite block storage can wipe WeaponCore settings** (a ship-core mod did, 2024).
+
+## 10. API calls
+
+Loading and method list: [`api.md`](../api.md) and [`api_methods.md`](../api_methods.md).
+
+- **`ToggleWeaponFire(on)` is ignored while the weapon is on `AiShoot`.** [HARD] `Session/SessionUpdate.cs:576`: an "On" trigger counts only when the shoot mode is not `AiShoot` or the signal is manual. Save weapons on Mouse Control (`ShootModes.MouseControl`) if a script or NPC AI must fire them; the API has no setter for the mode.
+- **`GetMaxWeaponRange` returns 0 until the weapon is ready.** [HARD] `Api/ApiBackend.cs:1180` checks `Platform.State == Ready`; right after spawn or placement the platform is still initialising. Retry later.
+- **`SetBlockTrackingRange` clamps and can do nothing.** [HARD] `ApiBackend.cs:1258` onward: the range is clamped to `min(MaxTargetDistance, max trajectory)` and the call is skipped while the platform is not ready.
+- **The mod API copy (`CoreSystemsApiDefs.cs`) lags CoreParts.** [HARD] At `6e01748` it lacks `ValidControlModes` (29) and `AllowAnyAmmmo`/`AllowAnyAmmmoDefault` (32/33). Reading those through `GetCoreWeapons` definitions returns defaults.
+
+## 11. Multiplayer and performance
+
+- **[SOFT] WeaponCore's projectile sync options (`Full`, `PointDefense`, `OnHitDeath`) were unfinished for years** and caused desync when tried (2023-2024). Full sync works on recent builds but costs bandwidth: use it for few, long-lived projectiles (torpedoes, drones), not missile swarms.
+- **[SOFT] Some players cannot fire a turret they control while others can** (upstream issue #186, open).
+- **[SOFT] Weapon sequence IDs have multiplayer input problems** (upstream issue #187, open).
+- **[SOFT] Keen's turret target search keeps running on vanilla turret types under WeaponCore** (every 10 ticks, server side), work WeaponCore then ignores; a server plugin can skip it.
+
+## 12. Fixed upstream (history)
+
+| Problem | Fixed in |
+| :--- | :--- |
+| Placing the first `SmallMissileLauncherReload` hid WeaponCore's terminal controls on every `SmallMissileLauncher` weapon until the world reloaded (`AlterControls` wrapped WeaponCore's own shared controls, `Session/SessionControls.cs:651`). | Workshop fork `98e3bf7` (2026-11-27); not on Ash-LikeSnow master at `6e01748`. |
+| Turrets firing Smart rounds at projectiles ignored `AimingTolerance` (issue #175). | `95b8095` (2026-06-09) |
+| End-of-life particles and travel sounds needed a tracer (`TracerBase.Enable`) (issue #176). | `2f9b7d4` (2026-06-08) |
+| Clients missed shots of heat-based weapons on dedicated servers (issue #172). | Heat sync, `d85bd04` (2026-05-01) and later |
+| `TimedSpawns` with `GroupSize` or `GroupDelay` 0 gave NaN DPS, zeroing the threat score so turrets ignored the weapon. | Guarded now: `AmmoConstants.cs:1851-1852` treats 0 as 1. |
+| [SOFT] `GiveUpAfter` made turrets stop after one burst; `ClosestFirst` misbehaved (2023). | Unknown; recheck before relying on either. |
+| [SOFT] A laser's first hit did no damage, so packs added a second beam or fragment (2022). | Unknown. |
+| [SOFT] EWAR effects and explosion damage broke in WeaponCore 2 updates (2022). | Fixed later; EWAR stayed unreliable enough that servers test it first. |
+
+## 13. Reported but not confirmed
+
+Field reports this skill could not confirm in source at `6e01748`. Test before acting on them.
+
+- "Armor `DamageScales` do not apply to area damage" (2025): current source applies them per block (§7, `references/quirks/firing-damage-drones.md`).
+- `Beams.VirtualBeams`, `ConvergeBeams` and `RotateRealBeam` "broken": not traced.
+- Gatling turrets on enemy grids could not be picked by subsystem targeting (2022): not traced.
+- `DecayPerShot` not working on warheads (2023): not traced.
+- Weapons built as conveyor sorters did not group with other weapons in the terminal (2022): not traced.
+- `ArgumentNullException` in `RecursiveSubparts.CheckSubparts()` on world load (upstream issue #189, open).

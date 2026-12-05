@@ -12,8 +12,11 @@ Semantic Versioning (`MAJOR.MINOR.PATCH`). Record each release in the changelog 
 
 - A cache rebuild records the WeaponCore and CoreParts commits it read (in the cache metadata and in the generated files' headers). Name both in the changelog line.
 - Every quirk keeps its tag: **[HARD]** only with a source citation; anything else is **[SOFT]**.
-- Keep `SKILL.md` under about 5,000 tokens (`Update-WcSkill.ps1` warns).
+- `python tools/check_skill.py` passes (`Update-WcSkill.ps1` fails otherwise): `SKILL.md` description plus body at most 7,500 characters (Cline cuts the middle out of anything over 8,000), at most about 5,000 tokens and 500 lines; each reference under about 5,000 tokens, 800 lines and 46,080 bytes, lines under 2,000 characters; every path and quoted section reference resolves. A topic that outgrows a reference becomes an index at its path plus parts in a folder of the same name.
+- `python -m unittest discover tests` passes.
+- A docs-vs-source row names the CoreParts and wiki commits it was checked at; recheck the rows a rebuild's `[DOCS]` lines name.
 
 ## Changelog
 
+- **1.1.0** (2026-12-05): `references/docs-vs-source.md` with parts: 38 per-field verdicts on the CoreParts comments (`2a19046`) and the WeaponCore wiki (`284485e`) against WeaponCore `6e01748`, the aim prediction trace (`Advanced` = `Accurate`), 15 behaviours neither doc covers, and a generated coverage count. "Documented as" notes in the field reference and `query_wc_fields.py`; field descriptions that repeated doc errors corrected. The cache stores CoreParts comment hashes and wiki mentions, and a rebuild reports their drift; `check_wc_sync.py --fetch` clones the wiki. Built to se-dev-seut's size budgets: `SKILL.md` is a lean router, the field reference and the quirks are split into parts, `tools/check_skill.py` and `scripts/how.py` (adapted from se-dev-seut), unit tests, and `Update-WcSkill.ps1` fails on a check breach.
 - **1.0.0** (2026-12-05): first release. Cache from WeaponCore `6e01748` (2026-11-16) and CoreParts `2a19046` (2026-11-16); Workshop fork checked at `3736895` (2026-12-04).

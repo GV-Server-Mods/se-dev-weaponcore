@@ -36,4 +36,4 @@ Details and code in [`quirks.md`](quirks.md) §10:
 
 ## 5. MES and other frameworks
 
-How Modular Encounters Systems drives WeaponCore weapons (range clamping, shoot mode, flares) lives in the se-dev-mes skill, `references/third_party_integrations.md` §1. That skill's `wc_shootmode.py` reads and sets saved shoot modes in prefabs.
+How Modular Encounters Systems drives WeaponCore weapons (range clamping, shoot mode, flares) lives in the se-dev-mes skill, its `third_party_integrations.md` §1. That skill's `wc_shootmode.py` reads and sets saved shoot modes in prefabs.

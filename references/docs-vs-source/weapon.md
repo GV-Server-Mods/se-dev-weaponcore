@@ -1,0 +1,22 @@
+# Docs vs source: weapon, hardpoint and targeting fields
+
+Rows for `WeaponDefinition` fields outside `Ammos`. Columns, sources and verdicts: `references/docs-vs-source.md`. Both doc columns are paraphrased. Citations are paths under `Data/Scripts/CoreSystems/` at WeaponCore `6e01748`.
+
+| Field | CoreParts comment | Wiki | Source [HARD] | Verdict |
+| :--- | :--- | :--- | :--- | :--- |
+| `HardPointDef.AimLeadingPrediction` | Lists the four modes, no meaning. | Basic leads for relative motion and gravity; Accurate and Advanced (grouped as one) also lead for projectile acceleration time and target acceleration (Weapon-Targeting-and-Hardpoint). | Advanced is identical to Accurate. Basic turret aim also uses target acceleration and projectile acceleration time; Basic only loses the advanced solvers and acceleration in the threat scan. Trace: `references/docs-vs-source/aim-prediction.md`. | wiki wrong |
+| `HardPointDef.AimingTolerance` | Firing angle, 0 to 180. | Example values only. | Degrees; 0 or less becomes 180, so the weapon fires at any angle (`Definitions/CoreSystems.cs:858`). | comment wrong |
+| `HardPointDef.DeviateShotAngle` | None. | Example values; a server override exists. | Degrees, turned into a uniform random angle inside that cone (`Definitions/CoreSystems.cs:857`, `EntityComp/Parts/Weapon/WeaponShoot.cs:211-230`). | undocumented |
+| `HardwareDef.RotateRate`, `ElevateRate` | None. | Example values only (0.005). | Radians per tick: 0.03 is about 103°/s (`Definitions/CoreSystems.cs:572-573`). | undocumented |
+| `HardwareDef.IdlePower` | Base power draw in MW; the upgrade and support copies say it defaults to 0.001. | Server override; an SBC example. | 0 or less becomes 0.001 MW (`Definitions/CoreSystems.cs:59`, `:83`, `:864`). | agrees |
+| `OtherDef.MuzzleCheck` | None. | None. | Its `ProtoMember` line is commented out in `Definitions/CoreDefinitions.cs`; never read. | undocumented |
+| `TargetingDef.MaxTargetDistance` | 0 means unlimited. | 0 means the range comes from the current ammo's `MaxTrajectory` (Weapon-Targeting-and-Hardpoint). | 0 lifts only the hardpoint cap; the weapon's range is always the smallest of that cap, the active ammo's `MaxTrajectory` and the terminal range (`EntityComp/Parts/Weapon/WeaponState.cs:173-179`), and the server's `MaxHudFocusDistance` caps targeting (`Ai/AiSupport.cs:221`). | comment wrong |
+| `TargetingDef.TopTargets` | 0 is unlimited; otherwise the number of top targets to pick from at random. | None. | Shuffles the first `TopTargets` candidates (`Ai/AiSupport.cs:230`). | agrees |
+| `TargetingDef.LockedSmartOnly` | Fire only at guided projectiles locked on the weapon's own grid. | None. | Skips exactly those projectiles (`Ai/AiTargeting.cs:684`). | comment wrong |
+| `UiDef.DisableSupportingPD` | Removes the supporting-PD option; the weapon then shoots only projectiles aimed at its own construct. | None. | Forces the override off (`Definitions/SerializedConfigs/Weapon/ProtoWeapon.cs:44`) and reads the locked-on cache (`Ai/AiSupport.cs:255-272`). | agrees |
+| `MountPointDef.DurabilityMod` | Damage-taken multiplier (0.25 = 25%). | None. | Agrees; left at 0 it becomes 0.25 on large blocks and 0.05 on small ones (`Session/SessionInit.cs:588`), which no doc says. | agrees |
+| `LoadingDef.InventoryFillAmount` | Share of the inventory the conveyors fill (0.75 = 75%). | None. | Agrees; 0 means 0.75 (`Definitions/CoreSystems.cs:300`), and `InventoryLowAmount` 0 means 0.25 (`:301`). | agrees |
+| `LoadingDef.ReloadTime`, `DelayUntilFire`, `DelayAfterBurst` | Game ticks (60 = 1 s). | None. | Ticks; negative `ReloadTime` becomes 0 (`Definitions/CoreSystems.cs:855`). | agrees |
+| `LoadingDef.Cooldown` | Heat share to fall below before firing again after an overheat; accepts 0.2 to 0.95. | None. | Clamped to 0 to 0.95, not 0.2 (`Definitions/CoreSystems.cs:524-525`); the overheat ends at `Heat <= MaxHeat × Cooldown` (`EntityComp/Parts/Weapon/WeaponController.cs:320`). | comment wrong |
+| `LoadingDef.DegradeRofSettings` (`HeatThresholdStart`, `HeatThresholdEnd`, `RofAt0Heat`, `RofAt100Heat`) | Out-of-range values fall back to 0.8, 0.4, 1 and 0.25. | Same fallbacks (Weapon-‐-Heat). | Same (`Definitions/CoreSystems.cs:534-537`). | agrees |
+| `LoadingDef.MaxActiveProjectiles` | Most drones in flight; only smart or advanced-drone ammo. | None. | Counts live smart and drone rounds (`EntityComp/Parts/Weapon/WeaponShoot.cs:308`, `Session/SessionUpdate.cs:1106`); 0 is unlimited (`Definitions/CoreSystems.cs:329`). | agrees |

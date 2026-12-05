@@ -1,0 +1,242 @@
+"""Tests for the skill's plain-Python tools. Run from the repo root: python -m unittest discover tests
+
+Tests that need the WeaponCore, CoreParts or wiki clones skip when they are missing.
+"""
+import contextlib, io, json, os, re, subprocess, sys, tempfile, textwrap, unittest
+from pathlib import Path
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, 'scripts'), os.path.join(ROOT, 'tools')]
+import build_wc_cache, check_skill, cs_schema, how  # noqa: E402
+from wc_sources import find_sources  # noqa: E402
+
+SOURCES = find_sources(None, None)
+HAVE_CLONES = (SOURCES.weaponcore / '.git').exists() and (SOURCES.coreparts / '.git').exists()
+
+
+def write(root, rel, text):
+    p = os.path.join(root, rel)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(textwrap.dedent(text))
+    return p
+
+
+def run_script(*args):
+    return subprocess.run([sys.executable, *args], capture_output=True, text=True, encoding='utf-8', cwd=ROOT)
+
+
+SKILL = """\
+---
+name: test-skill
+description: >-
+  {desc}
+---
+
+# Test
+
+See `references/a.md`, "Alpha".
+"""
+
+
+class CheckSkill(unittest.TestCase):
+    def run_check(self, desc='Short description.', ref='## Alpha\n\nText.\n', extra=None, folder='test-skill'):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = os.path.join(tmp, folder)  # the skill's name must match its folder
+            write(d, 'SKILL.md', SKILL.format(desc=desc))
+            write(d, 'references/a.md', '# A\n\n' + ref)
+            for rel, text in (extra or {}).items():
+                write(d, rel, text)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = check_skill.main(['--root', d])
+            check_skill.sections.__defaults__[0].clear()
+            return code, out.getvalue()
+
+    def test_clean_skill_passes(self):
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_long_description(self):
+        code, out = self.run_check(desc='word ' * 300)
+        self.assertEqual(code, 1)
+        self.assertIn('description is', out)
+
+    def test_missing_section(self):
+        code, out = self.run_check(ref='## Beta\n\nText.\n')
+        self.assertIn('section "Alpha" is not in references/a.md', out)
+
+    def test_bold_lead_in_counts_as_section(self):
+        code, out = self.run_check(ref='- **Alpha** [HARD]: text.\n')
+        self.assertEqual(code, 0, out)
+
+    def test_name_differs_from_folder(self):
+        code, out = self.run_check(folder='test-skill-main')
+        self.assertIn('differs from the folder', out)
+
+    def test_missing_path(self):
+        code, out = self.run_check(extra={'references/b.md': '# B\n\nUse `scripts/nothing.py`.\n'})
+        self.assertIn('path scripts/nothing.py does not exist', out)
+
+    def test_oversize_reference(self):
+        code, out = self.run_check(extra={'references/big.md': '# Big\n\n' + 'x' * 21000 + '\n'})
+        self.assertIn('references/big.md: about', out)
+
+    def test_this_repo_passes(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = check_skill.main(['--root', ROOT])
+        check_skill.sections.__defaults__[0].clear()
+        self.assertEqual(code, 0, out.getvalue())
+
+
+class How(unittest.TestCase):
+    def how(self, *words):
+        r = run_script(os.path.join(ROOT, 'scripts', 'how.py'), *words)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def test_section_bounds(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = write(d, 'x.md', """\
+                # Top
+
+                ## Alpha
+                a text
+                ### Alpha one
+                sub text
+                ## Beta
+                - **Bold rule** [HARD]: first line
+                  continued line
+                - next bullet
+                """)
+            secs = {title: body for _, title, body in how.sections(p)}
+            self.assertIn('sub text', secs['Alpha'])
+            self.assertNotIn('## Beta', secs['Alpha'])
+            self.assertEqual(secs['Bold rule'], ['- **Bold rule** [HARD]: first line', '  continued line'])
+
+    def test_finds_a_quirk_in_a_part(self):
+        out = self.how('locked', 'smart', 'inverted')
+        self.assertIn('references/quirks/targeting-pd-aiming.md', out)
+
+    def test_output_fits_clines_cut(self):
+        for word in ('damage', 'ammo', 'prediction'):
+            self.assertLess(len(self.how(word)), 8000, word)
+
+
+class Schema(unittest.TestCase):
+    def test_fields_enums_and_commented_out(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = write(d, 'Structure.cs', """\
+                namespace X {
+                    public class Structure {
+                        [ProtoContract] public struct WeaponDefinition {
+                            [ProtoMember(1)] internal HardPointDef HardPoint;
+                            [ProtoContract] public struct HardPointDef {
+                                [ProtoMember(2)] internal float AimingTolerance;
+                                // [ProtoMember(3)] internal bool MuzzleCheck;
+                                public enum Prediction
+                                {
+                                    Off,
+                                    Basic,
+                                    Accurate = 5,
+                                    Advanced,
+                                }
+                            }
+                        }
+                    }
+                }
+                """)
+            schema = cs_schema.parse_schema(Path(p))
+        hp = schema.types['WeaponDefinition.HardPointDef']
+        self.assertEqual([(f.name, f.proto, f.commented_out) for f in hp.fields],
+                         [('AimingTolerance', 2, False), ('MuzzleCheck', 3, True)])
+        self.assertEqual(schema.types['WeaponDefinition.HardPointDef.Prediction'].enum_members,
+                         [('Off', 0), ('Basic', 1), ('Accurate', 5), ('Advanced', 6)])
+        self.assertEqual(schema.resolve('WeaponDefinition', 'HardPointDef'), 'WeaponDefinition.HardPointDef')
+
+
+class BuildCache(unittest.TestCase):
+    def test_notes_sections(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = write(d, 'notes.txt', """\
+                [fields]
+                A.B :: field text
+                [documented]
+                # a comment line
+                A.B :: wrong doc
+                [api]
+                Call :: api text
+                """)
+            notes = build_wc_cache.Notes.load(Path(p))
+        self.assertEqual((notes.fields, notes.documented, notes.api),
+                         ({'A.B': 'field text'}, {'A.B': 'wrong doc'}, {'Call': 'api text'}))
+
+    def test_comment_at_joins_follow_on_lines(self):
+        src = ['  Radius = 5, // first part', '  // second part', '  Depth = 1,']
+        self.assertEqual(build_wc_cache.comment_at(src, 1), 'first part second part')
+        self.assertEqual(build_wc_cache.comment_at(src, 3), '')
+
+    def test_part_of_takes_the_longest_prefix(self):
+        self.assertEqual(build_wc_cache.part_of('WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.Conditions'),
+                         'ammo-approach')
+        self.assertEqual(build_wc_cache.part_of('WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef'), 'ammo-trajectory')
+        self.assertEqual(build_wc_cache.part_of('WeaponDefinition'), 'weapon')
+        with self.assertRaises(ValueError):
+            build_wc_cache.part_of('SomethingNew')
+
+    def test_every_cached_type_has_a_part(self):
+        with open(os.path.join(ROOT, 'scripts', 'wc_definition_cache.json'), encoding='utf-8') as f:
+            cache = json.load(f)
+        for qname in cache['types']:
+            build_wc_cache.part_of(qname)
+
+    def test_doc_drift(self):
+        def cache(comment, page):
+            return {'metadata': {'wiki': {'pages': {'Page': page}}},
+                    'types': {'T': {'fields': [{'name': 'F', 'comment': comment}]}}}
+        self.assertEqual(build_wc_cache.doc_drift(cache('a', '1'), cache('b', '2')),
+                         ['CoreParts comment changed: T.F', 'wiki page changed: Page'])
+        self.assertEqual(build_wc_cache.doc_drift({'metadata': {}}, cache('b', '2')), [])
+
+    @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
+    def test_generated_files_are_current(self):
+        r = run_script(os.path.join('scripts', 'build_wc_cache.py'), '--check')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+class DocsVsSource(unittest.TestCase):
+    VERDICTS = ('agrees', 'comment wrong', 'wiki wrong', 'both wrong', 'undocumented')
+
+    def test_index_counts_match_the_rows(self):
+        index = Path(ROOT, 'references', 'docs-vs-source.md').read_text(encoding='utf-8')
+        for stem in ('weapon', 'ammo'):
+            rows = [line for line in Path(ROOT, 'references', 'docs-vs-source', f'{stem}.md')
+                    .read_text(encoding='utf-8').splitlines() if line.startswith('| `')]
+            verdicts = [row.rstrip(' |').rsplit('|', 1)[1].strip() for row in rows]
+            self.assertTrue(set(verdicts) <= set(self.VERDICTS), verdicts)
+            counts = [len(rows)] + [verdicts.count(v) for v in self.VERDICTS]
+            line = next(x for x in index.splitlines() if f'(docs-vs-source/{stem}.md)' in x and x.startswith('|'))
+            self.assertEqual([int(n) for n in re.findall(r'\|\s*(\d+)', line)], counts, stem)
+
+    def test_documented_notes_name_wrong_rows(self):
+        notes = build_wc_cache.Notes.load(Path(ROOT, 'scripts', 'wc_field_notes.txt'))
+        rows = ''.join(Path(ROOT, 'references', 'docs-vs-source', f'{s}.md').read_text(encoding='utf-8')
+                       for s in ('weapon', 'ammo'))
+        for key in notes.documented:
+            name = key.rsplit('.', 1)[1]
+            self.assertIn(name if name not in ('ModelForwards', 'ModelUp') else 'ModelRelativeTo', rows, key)
+
+
+class Audit(unittest.TestCase):
+    @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
+    def test_template_trips_the_known_checks(self):
+        import audit_coreparts
+        audit = audit_coreparts.run(SOURCES.coreparts / 'Data' / 'Scripts' / 'CoreParts', SOURCES.weaponcore)
+        codes = {f.code for f in audit.findings}
+        self.assertIn('coverage', codes)
+        self.assertTrue(any(f.level == 'ERROR' for f in audit.findings), codes)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Locate the WeaponCore and CoreParts source clones and read their git state."""
+"""Locate the WeaponCore, CoreParts and WeaponCore wiki clones and read their git state."""
 
 from __future__ import annotations
 
@@ -13,6 +13,8 @@ SKILL_ROOT = Path(__file__).resolve().parent.parent
 CACHE_FILE = SKILL_ROOT / "scripts" / "wc_definition_cache.json"
 NOTES_FILE = SKILL_ROOT / "scripts" / "wc_field_notes.txt"
 FIELDS_DOC = SKILL_ROOT / "references" / "definition_fields.md"
+FIELDS_DIR = SKILL_ROOT / "references" / "definition_fields"
+COVERAGE_DOC = SKILL_ROOT / "references" / "docs-vs-source" / "coverage.md"
 API_DOC = SKILL_ROOT / "references" / "api_methods.md"
 
 DEFAULT_HOME = Path.home() / ".se-dev" / "weaponcore"
@@ -20,6 +22,7 @@ DEFAULT_HOME = Path.home() / ".se-dev" / "weaponcore"
 WEAPONCORE_REPO = "https://github.com/Ash-LikeSnow/WeaponCore.git"
 COREPARTS_REPO = "https://github.com/Ash-LikeSnow/CoreParts.git"
 WORKSHOP_FORK = "https://github.com/BDCarrillo/WeaponCore.git"
+WIKI_REPO = "https://github.com/Ash-LikeSnow/WeaponCore.wiki.git"
 
 WC_SCRIPTS = Path("Data/Scripts/CoreSystems")
 WC_DEFS = WC_SCRIPTS / "Definitions/CoreDefinitions.cs"
@@ -38,6 +41,7 @@ WATCHED_CP = [CP_STRUCTURE, CP_SCRIPTS / "script/PartCompile.cs", CP_SCRIPTS / "
 class SourcePaths:
     weaponcore: Path
     coreparts: Path
+    wiki: Path
 
 
 @dataclass
@@ -47,12 +51,13 @@ class GitState:
     subject: str
 
 
-def find_sources(weaponcore: str | None, coreparts: str | None) -> SourcePaths:
-    """Resolve the clones from arguments, then WEAPONCORE_SRC/COREPARTS_SRC, then ~/.se-dev/weaponcore."""
+def find_sources(weaponcore: str | None, coreparts: str | None, wiki: str | None = None) -> SourcePaths:
+    """Resolve the clones from arguments, then WEAPONCORE_SRC/COREPARTS_SRC/WEAPONCORE_WIKI, then ~/.se-dev/weaponcore."""
     home = Path(os.environ.get("WEAPONCORE_HOME", DEFAULT_HOME))
     wc = Path(weaponcore or os.environ.get("WEAPONCORE_SRC") or home / "WeaponCore")
     cp = Path(coreparts or os.environ.get("COREPARTS_SRC") or home / "CoreParts")
-    return SourcePaths(wc, cp)
+    wk = Path(wiki or os.environ.get("WEAPONCORE_WIKI") or home / "WeaponCore.wiki")
+    return SourcePaths(wc, cp, wk)
 
 
 def git(repo: Path, *args: str) -> str:

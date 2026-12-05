@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Look up CoreParts definition fields in the cache: type, ProtoMember number, default, description, read sites.
+"""Look up CoreParts definition fields in the cache: type, ProtoMember number, default, description, read sites,
+and where the CoreParts comments or the WeaponCore wiki describe the field wrongly.
 
 Usage:
   python scripts/query_wc_fields.py RotateRate            # every field with that name
@@ -25,6 +26,7 @@ class FieldHit:
     field: dict
     note: str
     paths: list[str]
+    documented: str
 
 
 def load() -> tuple[dict, Notes]:
@@ -38,7 +40,8 @@ def all_fields(cache: dict, notes: Notes) -> list[FieldHit]:
     for qname, info in cache["types"].items():
         for f in info.get("fields", []):
             key = f"{qname}.{f['name']}"
-            hits.append(FieldHit(qname, f, notes.fields.get(key, "(undocumented)"), cache["paths"].get(qname, [])))
+            hits.append(FieldHit(qname, f, notes.fields.get(key, "(undocumented)"), cache["paths"].get(qname, []),
+                                 notes.documented.get(key, "")))
     return hits
 
 
@@ -55,6 +58,8 @@ def print_field(hit: FieldHit) -> None:
     if f.get("template") is not None:
         print(f"  template: {f['template']}")
     print(f"  {hit.note}")
+    if hit.documented:
+        print(f"  documented as: {hit.documented} (references/docs-vs-source.md)")
     sites = f.get("read_sites") or []
     if sites:
         print(f"  read in WeaponCore: {', '.join(sites[:6])}" + (" ..." if len(sites) > 6 else ""))

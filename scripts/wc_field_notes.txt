@@ -134,7 +134,7 @@ WeaponDefinition.TargetingDef.MaximumDiameter :: Ignores targets larger than thi
 WeaponDefinition.TargetingDef.ClosestFirst :: Prefers the closest target and block.
 WeaponDefinition.TargetingDef.SubSystems :: Block groups to aim at, in order (Offense, Utility, Power, Production, Thrust, Jumping, Steering, Any).
 WeaponDefinition.TargetingDef.Threats :: Target kinds the weapon engages (Grids, Projectiles, Characters, Meteors, Neutrals, scan types).
-WeaponDefinition.TargetingDef.MaxTargetDistance :: Furthest automatic target, meters; 0 = no limit. Server overrides and ammo range also cap it.
+WeaponDefinition.TargetingDef.MaxTargetDistance :: Furthest automatic target, meters; 0 lifts only this cap. The active ammo's MaxTrajectory, the terminal range and the server's MaxHudFocusDistance still cap it.
 WeaponDefinition.TargetingDef.MinTargetDistance :: Closest automatic target, meters; 0 = no minimum.
 WeaponDefinition.TargetingDef.IgnoreDumbProjectiles :: Point defense skips unguided projectiles.
 WeaponDefinition.TargetingDef.LockedSmartOnly :: Meant to fire only at missiles locked on its own grid; see quirks.md (the check skips exactly those).
@@ -218,8 +218,8 @@ WeaponDefinition.UpgradeValues.AmmoPriority :: Ammo preference order under this 
 WeaponDefinition.HardPointDef.PartName :: Weapon name in the terminal. WeaponCore and MES key definitions by it: give each definition on a subtype, and each NPC copy, its own name.
 WeaponDefinition.HardPointDef.DelayCeaseFire :: Ticks the weapon keeps firing after losing its target or trigger.
 WeaponDefinition.HardPointDef.DeviateShotAngle :: Random spread added to each shot, degrees.
-WeaponDefinition.HardPointDef.AimingTolerance :: Cone in degrees (0-180) the target must be inside before the weapon fires.
-WeaponDefinition.HardPointDef.AimLeadingPrediction :: Lead calculation for WeaponCore's own aiming: Off, Basic, Accurate, Advanced.
+WeaponDefinition.HardPointDef.AimingTolerance :: Cone in degrees (up to 180) the target must be inside before the weapon fires; 0 or less means 180, so it fires at any angle.
+WeaponDefinition.HardPointDef.AimLeadingPrediction :: Lead calculation for WeaponCore's own aiming. Advanced behaves exactly like Accurate; Basic lacks only the advanced grid/PD solvers (docs-vs-source/aim-prediction.md).
 WeaponDefinition.HardPointDef.Loading :: Rate of fire, reload, bursts, heat and magazines.
 WeaponDefinition.HardPointDef.Ai :: Tracking, turret and controller behaviour.
 WeaponDefinition.HardPointDef.HardWare :: Turn rates, limits, inventory, power, part type.
@@ -242,7 +242,7 @@ WeaponDefinition.HardPointDef.LoadingDef.TrajectilesPerBarrel :: Projectiles per
 WeaponDefinition.HardPointDef.LoadingDef.HeatPerShot :: Heat added per shot.
 WeaponDefinition.HardPointDef.LoadingDef.MaxHeat :: Heat at which the weapon overheats.
 WeaponDefinition.HardPointDef.LoadingDef.HeatSinkRate :: Heat removed per second.
-WeaponDefinition.HardPointDef.LoadingDef.Cooldown :: Fraction of MaxHeat to cool below before firing again (0.2-0.95).
+WeaponDefinition.HardPointDef.LoadingDef.Cooldown :: Fraction of MaxHeat to cool below before firing again after an overheat; clamped to 0-0.95.
 WeaponDefinition.HardPointDef.LoadingDef.DelayUntilFire :: Ticks of wind-up before the first shot.
 WeaponDefinition.HardPointDef.LoadingDef.ShotsInBurst :: Shots per burst; 0 = no bursts. A reload resets the count (quirks.md).
 WeaponDefinition.HardPointDef.LoadingDef.DelayAfterBurst :: Ticks between bursts.
@@ -375,7 +375,7 @@ WeaponDefinition.AmmoDef.AmmoGraphics :: Model, tracer, trail, particles and dec
 WeaponDefinition.AmmoDef.AmmoAudio :: Travel, hit and shot sounds.
 WeaponDefinition.AmmoDef.HardPointUsable :: The player or AI can select this ammo; false for fragment-only ammo.
 WeaponDefinition.AmmoDef.Pattern :: Fires or fragments a sequence of other ammos.
-WeaponDefinition.AmmoDef.EnergyMagazineSize :: Shots per "magazine" for energy weapons before a reload.
+WeaponDefinition.AmmoDef.EnergyMagazineSize :: Rounds per energy "magazine" before a reload; each barrel in BarrelsPerShot spends one. 0 derives it from the power draw times ReloadTime.
 WeaponDefinition.AmmoDef.DecayPerShot :: Damage the firing block takes per shot; above its integrity the block is removed.
 WeaponDefinition.AmmoDef.Ejection :: Ejects a particle or item (casing) per shot.
 WeaponDefinition.AmmoDef.IgnoreWater :: Passes through water (Water Mod).
@@ -402,7 +402,7 @@ WeaponDefinition.AmmoDef.SynchronizeDef.PositionPatchWindow :: With Full: ticks 
 WeaponDefinition.AmmoDef.SynchronizeDef.PositionUpdateOnRandomize :: With Full: sends an update whenever homing offsets re-roll.
 WeaponDefinition.AmmoDef.DamageScaleDef.MaxIntegrity :: Blocks above this integrity are immune; 0 = off.
 WeaponDefinition.AmmoDef.DamageScaleDef.DamageVoxels :: Damages terrain.
-WeaponDefinition.AmmoDef.DamageScaleDef.Characters :: Character damage multiplier; -1 = off, 0 = none; 0 or less elsewhere becomes 1.
+WeaponDefinition.AmmoDef.DamageScaleDef.Characters :: Character damage multiplier; 0 or less becomes 1 (full damage). Use a small positive value to cut damage.
 WeaponDefinition.AmmoDef.DamageScaleDef.SelfDamage :: Can damage its own grid.
 WeaponDefinition.AmmoDef.DamageScaleDef.Grids :: Large/small grid multipliers. Both -1 lets WeaponCore's default grid-size scaling apply (quirks.md).
 WeaponDefinition.AmmoDef.DamageScaleDef.Armor :: Armor, light, heavy and non-armor multipliers.
@@ -416,7 +416,7 @@ WeaponDefinition.AmmoDef.DamageScaleDef.Deform :: Deformation settings.
 WeaponDefinition.AmmoDef.DamageScaleDef.ArmorForCutoff :: Armor multipliers used for BaseDamageCutoff (name only).
 WeaponDefinition.AmmoDef.DamageScaleDef.GridSizeForCutoff :: Grid-size multipliers used for BaseDamageCutoff (name only).
 WeaponDefinition.AmmoDef.DamageScaleDef.FallOffDef.Distance :: Distance where falloff starts, meters.
-WeaponDefinition.AmmoDef.DamageScaleDef.FallOffDef.MinMultipler :: Lowest damage fraction after falloff (0.0001-1).
+WeaponDefinition.AmmoDef.DamageScaleDef.FallOffDef.MinMultipler :: Lowest damage fraction, reached at max range (0.0001-1); 0 or 1 turns falloff off.
 WeaponDefinition.AmmoDef.DamageScaleDef.GridSizeDef.Large :: Multiplier against large grids; -1 = unset.
 WeaponDefinition.AmmoDef.DamageScaleDef.GridSizeDef.Small :: Multiplier against small grids; -1 = unset.
 WeaponDefinition.AmmoDef.DamageScaleDef.ArmorDef.Armor :: Multiplier against all armor, stacked with Light/Heavy.
@@ -725,7 +725,7 @@ WeaponDefinition.AmmoDef.TrajectoryDef.TargetLossDegree :: Smart ammo drops a ta
 WeaponDefinition.AmmoDef.TrajectoryDef.TargetLossTime :: Ticks without a target before it gives up; 0 = off.
 WeaponDefinition.AmmoDef.TrajectoryDef.MaxLifeTime :: Lifetime in ticks; 0 = off. Always set one.
 WeaponDefinition.AmmoDef.TrajectoryDef.DeaccelTime :: EWAR and mines: ticks to slow to a stop at range end.
-WeaponDefinition.AmmoDef.TrajectoryDef.SpeedVariance :: Random amount taken off DesiredSpeed.
+WeaponDefinition.AmmoDef.TrajectoryDef.SpeedVariance :: Random amount between Start and End added to DesiredSpeed (not beams).
 WeaponDefinition.AmmoDef.TrajectoryDef.RangeVariance :: Random amount taken off MaxTrajectory.
 WeaponDefinition.AmmoDef.TrajectoryDef.Guidance :: None (shell), TravelTo (flies to the aim point), Smart (homing, uses Smarts/Approaches), DroneAdvanced, or the Detect* mine types.
 WeaponDefinition.AmmoDef.TrajectoryDef.Smarts :: Homing behaviour for Smart and drone ammo.
@@ -752,7 +752,7 @@ WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.OffsetTime :: Ticks between wan
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.CheckFutureIntersection :: Obstacle avoidance.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.NavAcceleration :: Steering bias; 0 = half Aggressiveness, below 0 = off.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.AccelClearance :: No thrust until clear of the grid and past TrackingDelay.
-WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.SteeringLimit :: Turn limit in degrees (about 150 to start); 0 = none. Costlier, more realistic steering.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.SteeringLimit :: Largest angle in degrees between heading and steering thrust (about 150 to start); 0 = none. Costlier, more realistic steering.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.FocusOnly :: Only the HUD/AI focus target; follows focus changes unless MaxTargets is 1.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.OffsetMinRange :: Wander stops inside this range of the target.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.FocusEviction :: With FocusOnly: losing the focus target loses the projectile's target.
@@ -862,6 +862,24 @@ WeaponDefinition.AmmoDef.TrajectoryDef.OnHitDef.StickOnHit :: Sticks to what it 
 WeaponDefinition.AmmoDef.TrajectoryDef.OnHitDef.AlignFragtoImpactAngle :: Fragments align to the impact angle.
 WeaponDefinition.AmmoDef.Randomize.Start :: Range start (the `Random(start, end)` helper).
 WeaponDefinition.AmmoDef.Randomize.End :: Range end.
+
+
+[documented]
+# Verdict notes where a CoreParts comment or the WeaponCore wiki disagrees with the source; rendered as
+# "Documented as" in references/definition_fields/. Rows and citations: references/docs-vs-source/.
+WeaponDefinition.HardPointDef.AimLeadingPrediction :: the wiki says Basic skips target and projectile acceleration and lists Advanced beside Accurate; in turret aim Basic uses both, and Advanced is identical to Accurate.
+WeaponDefinition.HardPointDef.AimingTolerance :: the comment gives a 0-180 range; 0 means 180.
+WeaponDefinition.HardPointDef.LoadingDef.Cooldown :: the comment says 0.2-0.95; the clamp is 0-0.95.
+WeaponDefinition.TargetingDef.MaxTargetDistance :: the comment says 0 is unlimited; ammo range and the server still cap it.
+WeaponDefinition.TargetingDef.LockedSmartOnly :: the comment says it fires only at missiles locked on its own grid; it skips exactly those.
+WeaponDefinition.AmmoDef.EnergyMagazineSize :: the comment says shots; it counts rounds, one per barrel.
+WeaponDefinition.AmmoDef.DamageScaleDef.Characters :: the comment's shared note says 0 = no damage; 0 deals full damage.
+WeaponDefinition.AmmoDef.DamageScaleDef.Grids :: the comment promises a 4x small-vs-large buff and the wiki says -1 is 1x; only a 0.25x large-vs-small cut exists.
+WeaponDefinition.AmmoDef.DamageScaleDef.FallOffDef.MinMultipler :: the wiki gives a 0-1 range; 0 turns falloff off.
+WeaponDefinition.AmmoDef.TrajectoryDef.SpeedVariance :: the comment says it is subtracted; it is added.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.SteeringLimit :: the wiki says degrees per tick; it caps the heading-to-thrust angle.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelForwards :: the template's Structure.cs numbers the ModelRelativeTo values from 11 differently; write WeaponCore's integers.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelUp :: the template's Structure.cs numbers the ModelRelativeTo values from 11 differently; write WeaponCore's integers.
 
 [api]
 ToggleWeaponFire :: Sets the fire trigger. Ignored while the weapon's shoot mode is AiShoot (quirks.md §10).

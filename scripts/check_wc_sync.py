@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Check the skill's cache against the WeaponCore and CoreParts sources and their upstream heads.
+"""Check the skill's cache against the WeaponCore, CoreParts and WeaponCore wiki sources and their upstream heads.
 
 Usage:
   python scripts/check_wc_sync.py            # compare cache with the local clones
-  python scripts/check_wc_sync.py --fetch    # clone or fast-forward the clones first, and fetch the Workshop fork
+  python scripts/check_wc_sync.py --fetch    # clone or fast-forward the three clones first, and fetch the Workshop fork
 
 Exit 0: in sync. Exit 1: drift (a watched file changed, or upstream has commits the cache has not seen).
-On drift run scripts/Update-WcSkill.ps1 (or build_wc_cache.py), then recheck references/quirks.md.
+On drift run scripts/Update-WcSkill.ps1 (or build_wc_cache.py), then recheck references/quirks.md and, when the
+wiki or the CoreParts comments moved, references/docs-vs-source.md.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from wc_sources import (
-    CACHE_FILE, COREPARTS_REPO, WATCHED_CP, WATCHED_WC, WEAPONCORE_REPO, WORKSHOP_FORK, ensure_clone, file_hash,
+    CACHE_FILE, COREPARTS_REPO, WATCHED_CP, WATCHED_WC, WEAPONCORE_REPO, WIKI_REPO, WORKSHOP_FORK, ensure_clone, file_hash,
     find_sources, git, git_state,
 )
 
@@ -89,13 +90,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--weaponcore", help="WeaponCore clone (default: $WEAPONCORE_SRC or ~/.se-dev/weaponcore/WeaponCore)")
     parser.add_argument("--coreparts", help="CoreParts clone (default: $COREPARTS_SRC or ~/.se-dev/weaponcore/CoreParts)")
-    parser.add_argument("--fetch", action="store_true", help="clone or fast-forward both repos and fetch the Workshop fork")
+    parser.add_argument("--wiki", help="WeaponCore wiki clone (default: $WEAPONCORE_WIKI or ~/.se-dev/weaponcore/WeaponCore.wiki)")
+    parser.add_argument("--fetch", action="store_true", help="clone or fast-forward the repos and fetch the Workshop fork")
     args = parser.parse_args()
 
-    sources = find_sources(args.weaponcore, args.coreparts)
+    sources = find_sources(args.weaponcore, args.coreparts, args.wiki)
     if args.fetch:
         ensure_clone(WEAPONCORE_REPO, sources.weaponcore)
         ensure_clone(COREPARTS_REPO, sources.coreparts)
+        ensure_clone(WIKI_REPO, sources.wiki)
         ensure_workshop_remote(sources.weaponcore)
     cache = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
     meta = cache["metadata"]
@@ -103,6 +106,8 @@ def main() -> int:
         RepoCheck("WeaponCore", sources.weaponcore, meta["weaponcore"]["sha"], meta["weaponcore"]["hashes"], WATCHED_WC),
         RepoCheck("CoreParts", sources.coreparts, meta["coreparts"]["sha"], meta["coreparts"]["hashes"], WATCHED_CP),
     ]
+    if "wiki" in meta:
+        checks.append(RepoCheck("WeaponCore wiki", sources.wiki, meta["wiki"]["sha"], {}, []))
     problems: list[str] = []
     for check in checks:
         problems += check_repo(check)
@@ -117,7 +122,8 @@ def main() -> int:
     print("DRIFT:")
     for p in problems:
         print(f"  {p}")
-    print("Next: run scripts/Update-WcSkill.ps1, then recheck references/quirks.md against the new commits.")
+    print("Next: run scripts/Update-WcSkill.ps1, then recheck references/quirks.md against the new commits"
+          " and references/docs-vs-source.md for the comments and wiki pages the rebuild reports as changed.")
     return 1
 
 
