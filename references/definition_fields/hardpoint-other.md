@@ -13,7 +13,7 @@ Reached as: `WeaponDefinition.HardPoint.Ui`, `ContainerDefinition.WeaponDefs[].H
 | `RateOfFire` | `bool` | 1 | false | `false` | Shows the rate of fire slider. |
 | `DamageModifier` | `bool` | 2 | false | `false` | Shows the damage slider.; no read site found |
 | `ToggleGuidance` | `bool` | 3 | false | `false` | Shows the guidance toggle. |
-| `EnableOverload` | `bool` | 4 | false | `false` | Shows the overload toggle. |
+| `EnableOverload` | `bool` | 4 | false | `false` | Shows the overload toggle. Overload only makes an overheat cost 2% of the block's integrity; it changes no damage, power or heat.; **Documented as:** the comment promises double damage for four times the power and heat; the source only applies the 2% self-damage on overheat. |
 | `AlternateUi` | `bool` | 5 | false | `false` | Simplified controls for non-weapon uses. |
 | `DisableStatus` | `bool` | 6 | false | `false` | Hides the status text (NoTarget, Reloading, NoAmmo). |
 | `RateOfFireMin` | `float` | 7 | 0 | `0.0f` | Lowest value of the rate of fire slider (0-1). |
@@ -94,7 +94,7 @@ Reached as: `WeaponDefinition.HardPoint.Other`, `ContainerDefinition.WeaponDefs[
 | `EnergyPriority` | `int` | 2 | 0 | `0` | Power priority among WeaponCore blocks (marked deprecated in CoreParts). |
 | `RotateBarrelAxis` | `int` | 3 | 0 | `0` | Axis the spin part turns about (name only). |
 | `MuzzleCheck` | `bool` | 4 | false | `false` | Commented out in WeaponCore's struct: never read (quirks.md).; **commented out in WeaponCore: never read**; no read site found |
-| `Debug` | `bool` | 5 | false | `false` | Draws aim, LOS and limit debug lines. |
+| `Debug` | `bool` | 5 | false | `false` | Draws aim, LOS and limit debug lines; also writes each ammo's DPS and accuracy stats to the WeaponCore log at load, and shield-hit damage while firing. |
 | `RestrictionRadius` | `double` | 6 | 0 | `0` | Disables the gun if another one is within this many meters. |
 | `CheckInflatedBox` | `bool` | 7 | false | `false` | Grows the bounding box by RestrictionRadius for the check. |
 | `CheckForAnyWeapon` | `bool` | 8 | false | `false` | Restriction counts any weapon, not only this subtype. |

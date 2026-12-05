@@ -274,7 +274,7 @@ WeaponDefinition.HardPointDef.LoadingDef.DegradeSettingsDef.RofAt100Heat :: Rate
 WeaponDefinition.HardPointDef.UiDef.RateOfFire :: Shows the rate of fire slider.
 WeaponDefinition.HardPointDef.UiDef.DamageModifier :: Shows the damage slider.
 WeaponDefinition.HardPointDef.UiDef.ToggleGuidance :: Shows the guidance toggle.
-WeaponDefinition.HardPointDef.UiDef.EnableOverload :: Shows the overload toggle.
+WeaponDefinition.HardPointDef.UiDef.EnableOverload :: Shows the overload toggle. Overload only makes an overheat cost 2% of the block's integrity; it changes no damage, power or heat.
 WeaponDefinition.HardPointDef.UiDef.AlternateUi :: Simplified controls for non-weapon uses.
 WeaponDefinition.HardPointDef.UiDef.DisableStatus :: Hides the status text (NoTarget, Reloading, NoAmmo).
 WeaponDefinition.HardPointDef.UiDef.RateOfFireMin :: Lowest value of the rate of fire slider (0-1).
@@ -330,7 +330,7 @@ WeaponDefinition.HardPointDef.OtherDef.ConstructPartCap :: Max of this weapon pe
 WeaponDefinition.HardPointDef.OtherDef.EnergyPriority :: Power priority among WeaponCore blocks (marked deprecated in CoreParts).
 WeaponDefinition.HardPointDef.OtherDef.RotateBarrelAxis :: Axis the spin part turns about (name only).
 WeaponDefinition.HardPointDef.OtherDef.MuzzleCheck :: Commented out in WeaponCore's struct: never read (quirks.md).
-WeaponDefinition.HardPointDef.OtherDef.Debug :: Draws aim, LOS and limit debug lines.
+WeaponDefinition.HardPointDef.OtherDef.Debug :: Draws aim, LOS and limit debug lines; also writes each ammo's DPS and accuracy stats to the WeaponCore log at load, and shield-hit damage while firing.
 WeaponDefinition.HardPointDef.OtherDef.RestrictionRadius :: Disables the gun if another one is within this many meters.
 WeaponDefinition.HardPointDef.OtherDef.CheckInflatedBox :: Grows the bounding box by RestrictionRadius for the check.
 WeaponDefinition.HardPointDef.OtherDef.CheckForAnyWeapon :: Restriction counts any weapon, not only this subtype.
@@ -869,6 +869,7 @@ WeaponDefinition.AmmoDef.Randomize.End :: Range end.
 # "Documented as" in references/definition_fields/. Rows and citations: references/docs-vs-source/.
 WeaponDefinition.HardPointDef.AimLeadingPrediction :: the wiki says Basic skips target and projectile acceleration and lists Advanced beside Accurate; in turret aim Basic uses both, and Advanced is identical to Accurate.
 WeaponDefinition.HardPointDef.AimingTolerance :: the comment gives a 0-180 range; 0 means 180.
+WeaponDefinition.HardPointDef.UiDef.EnableOverload :: the comment promises double damage for four times the power and heat; the source only applies the 2% self-damage on overheat.
 WeaponDefinition.HardPointDef.LoadingDef.Cooldown :: the comment says 0.2-0.95; the clamp is 0-0.95.
 WeaponDefinition.TargetingDef.MaxTargetDistance :: the comment says 0 is unlimited; ammo range and the server still cap it.
 WeaponDefinition.TargetingDef.LockedSmartOnly :: the comment says it fires only at missiles locked on its own grid; it skips exactly those.

@@ -18,9 +18,9 @@ Both docs are CC BY-NC-SA 4.0 (© Shane R. Stixrud). The rows paraphrase them an
 
 | Part | Rows | agrees | comment wrong | wiki wrong | both wrong | undocumented |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [Weapon, hardpoint, targeting](docs-vs-source/weapon.md) | 16 | 8 | 4 | 1 | 0 | 3 |
+| [Weapon, hardpoint, targeting](docs-vs-source/weapon.md) | 17 | 8 | 5 | 1 | 0 | 3 |
 | [Ammo](docs-vs-source/ammo.md) | 22 | 15 | 4 | 2 | 1 | 0 |
-| **All** | **38** | **23** | **8** | **3** | **1** | **3** |
+| **All** | **39** | **23** | **9** | **3** | **1** | **3** |
 
 Rows cover the fields where a doc makes a checkable claim (units, defaults, ranges, enum meanings, behaviour). The other parts:
 
