@@ -312,8 +312,9 @@ def check_ammo(audit: Audit, ammo: Member) -> None:
     large, small = number(get(a, "DamageScales.Grids.Large")), number(get(a, "DamageScales.Grids.Small"))
     if large == -1 and small == -1:
         audit.add("INFO", "small-vs-large", where(ammo),
-                  "Both grid scales are -1: fired from a large grid it deals 25% to small grids unless the server sets "
-                  "DisableSmallVsLargeBuff.")
+                  "Both grid scales are -1: WeaponCore's small-vs-large cut applies (large-grid shooters deal 25% "
+                  "direct damage to small grids unless the server sets DisableSmallVsLargeBuff). Often intended "
+                  "server balance; not a defect, so don't set scales just to clear this.")
     hit_name = string(get(a, "AmmoGraphics.Particles.Hit.Name"))
     if hit_name and not number(get(a, "AmmoGraphics.Particles.Hit.Extras.MaxDistance")):
         audit.add("INFO", "hit-particle-cull", where(ammo),
