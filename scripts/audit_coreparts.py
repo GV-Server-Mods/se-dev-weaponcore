@@ -1,0 +1,397 @@
+#!/usr/bin/env python3
+"""Lint a mod's CoreParts definitions against WeaponCore's source and the known pitfalls in references/quirks.md.
+
+Usage:
+  python scripts/audit_coreparts.py --path <mod>/Data/Scripts/CoreParts     # or the mod root
+  python scripts/audit_coreparts.py --path <dir> --min WARN                  # hide INFO lines
+
+Reads only; never edits the mod. Exit 1 if any ERROR is found.
+Needs a WeaponCore clone (see check_wc_sync.py --fetch) to compare the mod's Structure.cs with WeaponCore's.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import re
+import sys
+from collections import defaultdict
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from build_wc_cache import compare_schemas
+from cs_schema import ListNode, Member, ObjNode, Raw, Schema, Value, parse_definition_files, parse_schema
+from wc_sources import WC_DEFS, find_sources
+
+LEVELS = {"INFO": 0, "WARN": 1, "ERROR": 2}
+COMPILE_CALLS = ("PartDefinitions", "ArmorDefinitions", "SupportDefinitions", "UpgradeDefinitions", "ProjectileTags",
+                 "ProjectileTagAssignments")
+DEF_TYPES = {"WeaponDefinition": "PartDefinitions", "ArmorDefinition": "ArmorDefinitions",
+             "SupportDefinition": "SupportDefinitions", "UpgradeDefinition": "UpgradeDefinitions",
+             "ProjectileTagDefinition": "ProjectileTags"}
+SHIFTED_ENUM_NAMES = ("ModelRelativeToOriginDirection", "ModelAcceleration")
+COMMENT_RE = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
+CALL_RE = re.compile(r"\b(" + "|".join(COMPILE_CALLS) + r")\s*\(([^;]*)\)\s*;", re.S)
+DERIVED_RE = re.compile(
+    r"\b(?P<type>WeaponDefinition|AmmoDef|ArmorDefinition|UpgradeDefinition|SupportDefinition)\s+(?P<name>\w+)\s*"
+    r"\{\s*get\s*\{\s*var\s+(?P<var>\w+)\s*=\s*(?P<base>\w+)\s*;(?P<body>.*?)\breturn\s+(?P=var)\s*;", re.S)
+
+
+@dataclass
+class Finding:
+    level: str
+    code: str
+    where: str
+    text: str
+
+
+@dataclass
+class ModParts:
+    root: Path
+    structure: Path | None
+    files: list[Path]
+    master: Path | None
+
+
+@dataclass
+class Audit:
+    findings: list[Finding] = field(default_factory=list)
+
+    def add(self, level: str, code: str, where: str, text: str) -> None:
+        finding = Finding(level, code, where, text)
+        if finding not in self.findings:
+            self.findings.append(finding)
+
+
+def find_mod_parts(path: Path) -> ModParts:
+    """Accept the CoreParts folder, a Data/Scripts folder or the mod root."""
+    structures = [p for p in path.rglob("Structure.cs") if "bin" not in p.parts and "obj" not in p.parts]
+    structure = structures[0] if structures else None
+    root = structure.parent.parent if structure else path
+    files = sorted(p for p in root.glob("*.cs"))
+    masters = [p for p in files if "masterconfig" in p.name.lower()]
+    return ModParts(root, structure, files, masters[0] if masters else None)
+
+
+def where(member: Member, line: int | None = None) -> str:
+    return f"{member.file.name}:{line or member.line} {member.name}"
+
+
+def get(node: Value | None, dotted: str) -> Value | None:
+    for part in dotted.split("."):
+        if not isinstance(node, ObjNode):
+            return None
+        node = node.fields.get(part)
+    return node
+
+
+def text(node: Value | None) -> str | None:
+    if not isinstance(node, Raw):
+        return None
+    return node.text.strip()
+
+
+def enum_name(node: Value | None) -> str | None:
+    value = text(node)
+    return value.split(".")[-1] if value else None
+
+
+def number(node: Value | None) -> float | None:
+    value = text(node)
+    if value is None:
+        return None
+    try:
+        return float(value.rstrip("fFdDmM"))
+    except ValueError:
+        return None
+
+
+def string(node: Value | None) -> str | None:
+    value = text(node)
+    if value is None or not value.startswith('"'):
+        return None
+    return value.strip('"')
+
+
+def is_true(node: Value | None) -> bool:
+    return text(node) == "true"
+
+
+def list_names(node: Value | None) -> list[str]:
+    if not isinstance(node, ListNode):
+        return []
+    return [item.text.strip() for item in node.items if isinstance(item, Raw)]
+
+
+def check_schema(audit: Audit, mod: ModParts, wc_schema: Schema) -> Schema | None:
+    if mod.structure is None:
+        audit.add("ERROR", "no-structure", str(mod.root), "No script/Structure.cs found; is this a CoreParts mod?")
+        return None
+    mod_schema = parse_schema(mod.structure)
+    for m in compare_schemas(wc_schema, mod_schema):
+        known_retired = m["kind"] == "field" and "(commented out)" in str(m.get("weaponcore"))
+        mod_older = m.get("coreparts") is None
+        shifted = m["kind"] == "enum-value"
+        level = "INFO" if known_retired or mod_older else "WARN" if shifted else "ERROR"
+        audit.add(level, f"schema-{m['kind']}", f"{mod.structure.name} {m['type']}",
+                  f"#{m.get('proto', m.get('value'))}: mod has {m.get('coreparts')}, WeaponCore reads {m.get('weaponcore')}")
+    return mod_schema
+
+
+def check_master(audit: Audit, mod: ModParts, members: list[Member]) -> None:
+    if mod.master is None:
+        audit.add("ERROR", "no-master", str(mod.root), "No MasterConfig file: nothing is sent to WeaponCore.")
+        return
+    code = COMMENT_RE.sub("", mod.master.read_text(encoding="utf-8-sig"))
+    listed: dict[str, set[str]] = defaultdict(set)
+    calls: dict[str, int] = defaultdict(int)
+    for call, args in CALL_RE.findall(code):
+        calls[call] += 1
+        listed[call].update(a.strip() for a in args.split(",") if a.strip())
+    for call, count in calls.items():
+        if count > 1:
+            audit.add("ERROR", "master-repeat", mod.master.name,
+                      f"{call}(...) is called {count} times; each call replaces the list, so only the last one loads.")
+    for member in members:
+        call = DEF_TYPES.get(member.declared_type)
+        if call and member.name not in listed[call]:
+            audit.add("WARN", "not-in-master", where(member),
+                      f"{member.declared_type} is never passed to {call}(...), so WeaponCore never receives it.")
+
+
+def blank_comments(code: str) -> str:
+    """Replace comments with spaces, keeping newlines so offsets still map to line numbers."""
+    return COMMENT_RE.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), code)
+
+
+def set_path(node: ObjNode, path: str, value: Value) -> None:
+    parts = path.split(".")
+    for i, part in enumerate(parts):
+        name, _, index = part.partition("[")
+        last = i == len(parts) - 1
+        if not index:
+            if last:
+                node.fields[name] = value
+                return
+            child = node.fields.get(name)
+            if not isinstance(child, ObjNode):
+                child = ObjNode(None, {}, node.line)
+                node.fields[name] = child
+            node = child
+            continue
+        items = node.fields.get(name)
+        pos = int(index.rstrip("]")) if index.rstrip("]").isdigit() else -1
+        if not isinstance(items, ListNode) or not 0 <= pos < len(items.items):
+            return
+        if last:
+            items.items[pos] = value
+            return
+        target = items.items[pos]
+        if not isinstance(target, ObjNode):
+            return
+        node = target
+
+
+def parse_assigned(expr: str, line: int) -> Value:
+    expr = expr.strip()
+    array = re.match(r"new\s*\w*\s*\[\s*\]\s*\{(.*)\}\s*$", expr, re.S)
+    if array:
+        items = [Raw(x.strip(), line) for x in array.group(1).split(",") if x.strip()]
+        return ListNode(items, line)
+    return Raw(expr, line)
+
+
+def derived_members(files: list[Path], known: dict[str, Member]) -> list[Member]:
+    """Resolve `Type Name { get { var x = Base; x.Path = value; ... return x; } }` copies of other definitions."""
+    pending: list[tuple[str, str, str, str, Path, int, str]] = []
+    for path in files:
+        code = blank_comments(path.read_text(encoding="utf-8-sig"))
+        for m in DERIVED_RE.finditer(code):
+            line = code.count("\n", 0, m.start()) + 1
+            pending.append((m.group("type"), m.group("name"), m.group("var"), m.group("base"), path, line, m.group("body")))
+    found: list[Member] = []
+    progress = True
+    while pending and progress:
+        progress = False
+        for item in list(pending):
+            decl, name, var, base, path, line, body = item
+            if base not in known:
+                continue
+            value = copy.deepcopy(known[base].value)
+            if isinstance(value, ObjNode):
+                for a in re.finditer(rf"\b{var}\.([\w.\[\]]+)\s*=\s*([^;]+);", body):
+                    set_path(value, a.group(1), parse_assigned(a.group(2), line))
+            member = Member(name, decl, value, path, line)
+            known[name] = member
+            found.append(member)
+            pending.remove(item)
+            progress = True
+    return found
+
+
+def ammo_lookup(members: list[Member]) -> dict[str, Member]:
+    return {m.name: m for m in members if m.declared_type == "AmmoDef" and isinstance(m.value, ObjNode)}
+
+
+def check_weapon(audit: Audit, member: Member, ammos: dict[str, Member]) -> None:
+    w = member.value
+    hw = get(w, "HardPoint.HardWare")
+    min_az, max_az = number(get(hw, "MinAzimuth")) or 0, number(get(hw, "MaxAzimuth")) or 0
+    min_el, max_el = number(get(hw, "MinElevation")) or 0, number(get(hw, "MaxElevation")) or 0
+    rotate, elevate = number(get(hw, "RotateRate")) or 0, number(get(hw, "ElevateRate")) or 0
+    for name, rate in (("RotateRate", rotate), ("ElevateRate", elevate)):
+        if rate > 0.5:
+            audit.add("WARN", "rate-units", where(member),
+                      f"{name} = {rate:g} is radians per tick ({rate * 3437.7:,.0f} deg/s); degrees were probably meant.")
+    if min_az == max_az and rotate > 0 and (min_el != max_el):
+        audit.add("WARN", "elevation-only-rotate", where(member),
+                  "Elevation-only part (MinAzimuth == MaxAzimuth) with RotateRate > 0: WeaponCore gives it an "
+                  "azimuth window of +-AimingTolerance; set RotateRate = 0.")
+    if is_true(get(w, "Targeting.LockedSmartOnly")):
+        audit.add("WARN", "locked-smart-only", where(member),
+                  "LockedSmartOnly = true skips exactly the missiles locked on this grid (inverted). See quirks.md.")
+    if is_true(get(w, "HardPoint.Other.MuzzleCheck")):
+        audit.add("INFO", "muzzle-check", where(member), "MuzzleCheck is commented out in WeaponCore: it does nothing.")
+    ai = get(w, "HardPoint.Ai")
+    if text(get(ai, "TrackTargets")) == "false" and is_true(get(ai, "TurretAttached")) \
+            and not is_true(get(w, "HardPoint.Other.DisableLosCheck")):
+        audit.add("INFO", "follower-los", where(member),
+                  "Follower part (TrackTargets false, TurretAttached true) without DisableLosCheck: its own LOS check "
+                  "can block the shared turret's fire.")
+    threats = list_names(get(w, "Targeting.Threats"))
+    fixed = min_az == max_az == min_el == max_el == 0
+    check_weapon_ammos(audit, member, ammos, fixed and any(t.endswith("Projectiles") for t in threats))
+
+
+def check_weapon_ammos(audit: Audit, member: Member, ammos: dict[str, Member], fixed_pd: bool) -> None:
+    names = list_names(get(member.value, "Ammos"))
+    rounds: dict[str, str] = {}
+    for name in names:
+        ammo = ammos.get(name)
+        if ammo is None:
+            continue
+        rnd = string(get(ammo.value, "AmmoRound"))
+        if rnd is not None and rnd in rounds and rounds[rnd] != name:
+            audit.add("WARN", "duplicate-ammoround", where(member),
+                      f'Ammos {rounds[rnd]} and {name} share AmmoRound "{rnd}"; lookups by AmmoRound take one of them.')
+        if rnd is not None:
+            rounds[rnd] = name
+    smart_any = False
+    for name in names:
+        ammo = ammos.get(name)
+        if ammo is None:
+            continue
+        a = ammo.value
+        guidance = enum_name(get(a, "Trajectory.Guidance")) or "None"
+        smart_any |= guidance in ("Smart", "DetectSmart", "DroneAdvanced")
+        frag_count = number(get(a, "Fragment.Fragments")) or 0
+        frag_round = string(get(a, "Fragment.AmmoRound"))
+        if frag_count > 0 and frag_round == "":
+            audit.add("WARN", "fragment-empty", where(ammo), 'Fragment.Fragments > 0 but Fragment.AmmoRound is "": no fragment spawns.')
+        elif frag_count > 0 and frag_round and frag_round not in rounds:
+            audit.add("ERROR", "fragment-missing", where(ammo),
+                      f'Fragment.AmmoRound "{frag_round}" is not the AmmoRound of any ammo in {member.name}.Ammos.')
+        if is_true(get(a, "Pattern.Enable")):
+            for pat in [p.strip('"') for p in list_names(get(a, "Pattern.Patterns"))]:
+                if pat and pat not in rounds:
+                    audit.add("ERROR", "pattern-missing", where(ammo),
+                              f'Pattern entry "{pat}" is not the AmmoRound of any ammo in {member.name}.Ammos.')
+        loss = number(get(a, "Trajectory.TargetLossDegree")) or 0
+        if guidance == "DroneAdvanced" and loss != 0:
+            audit.add("WARN", "drone-target-loss", where(ammo),
+                      "TargetLossDegree != 0 on DroneAdvanced ammo: orbiting drones drop their target when it is behind them.")
+    if fixed_pd and not smart_any:
+        audit.add("WARN", "fixed-pd-dumb", where(member),
+                  "Fixed weapon targets Projectiles but has no Smart/Drone ammo: WeaponCore never auto-fires it at projectiles.")
+
+
+def check_ammo(audit: Audit, ammo: Member) -> None:
+    a = ammo.value
+    if string(get(a, "TerminalName")) in (None, ""):
+        audit.add("INFO", "no-terminal-name", where(ammo), "No TerminalName: the terminal shows AmmoRound.")
+    large, small = number(get(a, "DamageScales.Grids.Large")), number(get(a, "DamageScales.Grids.Small"))
+    if large == -1 and small == -1:
+        audit.add("INFO", "small-vs-large", where(ammo),
+                  "Both grid scales are -1: fired from a large grid it deals 25% to small grids unless the server sets "
+                  "DisableSmallVsLargeBuff.")
+    hit_name = string(get(a, "AmmoGraphics.Particles.Hit.Name"))
+    if hit_name and not number(get(a, "AmmoGraphics.Particles.Hit.Extras.MaxDistance")):
+        audit.add("INFO", "hit-particle-cull", where(ammo),
+                  f'Hit particle "{hit_name}" has no Extras.MaxDistance: it is not drawn beyond 600 m from the camera.')
+
+
+def check_enum_uses(audit: Audit, mod: ModParts, mod_schema: Schema | None) -> None:
+    if mod_schema is None:
+        return
+    enum = mod_schema.types.get("WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelRelativeTo")
+    if enum is None or dict(enum.enum_members).get("ModelAcceleration") != 14:
+        return
+    for path in mod.files:
+        for n, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+            code = line.split("//", 1)[0]
+            for name in SHIFTED_ENUM_NAMES:
+                if re.search(rf"\b{name}\b", code):
+                    audit.add("ERROR", "shifted-enum", f"{path.name}:{n}",
+                              f"{name} has a different number in WeaponCore: it arrives as a different mode.")
+
+
+def check_partnames(audit: Audit, weapons: list[Member]) -> None:
+    seen: dict[tuple[str, str], Member] = {}
+    for member in weapons:
+        part = string(get(member.value, "HardPoint.PartName")) or ""
+        mounts = get(member.value, "Assignments.MountPoints")
+        items = mounts.items if isinstance(mounts, ListNode) else []
+        for mp in items:
+            subtype = string(get(mp, "SubtypeId"))
+            if subtype is None:
+                continue
+            key = (subtype, part)
+            if key in seen and seen[key].name != member.name:
+                audit.add("WARN", "duplicate-partname", where(member),
+                          f'PartName "{part}" on {subtype} is also in {seen[key].name}: DefinitionPriority decides, a tie keeps the first loaded.')
+            seen.setdefault(key, member)
+
+
+def run(mod_path: Path, wc_root: Path) -> Audit:
+    audit = Audit()
+    mod = find_mod_parts(mod_path)
+    wc_file = wc_root / WC_DEFS
+    if not wc_file.exists():
+        sys.exit(f"WeaponCore source not found at {wc_file}; run check_wc_sync.py --fetch or pass --weaponcore.")
+    mod_schema = check_schema(audit, mod, parse_schema(wc_file))
+    schema = mod_schema or parse_schema(wc_file)
+    members = parse_definition_files(mod.files, schema)
+    members += derived_members(mod.files, {m.name: m for m in members})
+    check_master(audit, mod, members)
+    check_enum_uses(audit, mod, mod_schema)
+    ammos = ammo_lookup(members)
+    weapons = [m for m in members if m.declared_type == "WeaponDefinition" and isinstance(m.value, ObjNode)]
+    for weapon in weapons:
+        check_weapon(audit, weapon, ammos)
+    for ammo in ammos.values():
+        check_ammo(audit, ammo)
+    check_partnames(audit, weapons)
+    audit.add("INFO", "coverage", str(mod.root),
+              f"Parsed {len(weapons)} weapons and {len(ammos)} ammos in {len(mod.files)} files; "
+              "definitions built in method bodies are not seen.")
+    return audit
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--path", required=True, help="CoreParts folder, Data/Scripts folder or mod root")
+    parser.add_argument("--weaponcore", help="WeaponCore clone (default: $WEAPONCORE_SRC or ~/.se-dev/weaponcore/WeaponCore)")
+    parser.add_argument("--min", choices=list(LEVELS), default="INFO", help="lowest level to print")
+    args = parser.parse_args()
+    audit = run(Path(args.path), find_sources(args.weaponcore, None).weaponcore)
+    shown = [f for f in audit.findings if LEVELS[f.level] >= LEVELS[args.min]]
+    shown.sort(key=lambda f: (-LEVELS[f.level], f.code, f.where))
+    for f in shown:
+        print(f"{f.level:5} {f.code:22} {f.where}: {f.text}")
+    counts = {lvl: sum(1 for f in audit.findings if f.level == lvl) for lvl in LEVELS}
+    print(f"\n{counts['ERROR']} error(s), {counts['WARN']} warning(s), {counts['INFO']} info.")
+    return 1 if counts["ERROR"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

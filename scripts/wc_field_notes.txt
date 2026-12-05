@@ -1,0 +1,894 @@
+# Descriptions for the generated references/definition_fields.md and references/api_methods.md.
+# Written for this skill (paraphrased, never copied from the CC BY-NC-SA comments in CoreParts/WeaponCore).
+# Format: [section] headers, then `Key :: text`. Keys are the qualified struct name plus the field name.
+# After editing, run `python scripts/build_wc_cache.py`. A field missing here shows "(undocumented)".
+
+[types]
+ContainerDefinition :: The one object a CoreParts mod serializes and sends to WeaponCore (mod message 7771). Built by `PartDefinitions`, `ArmorDefinitions` and friends in `MasterConfig.cs`.
+WeaponDefinition :: One weapon part: which blocks it sits on, how it targets, aims, loads and fires, and its ammo list. Also used for phantoms and hand weapons (`HardWare.Type`).
+WeaponDefinition.AmmoDef :: One ammo type. Fragments and patterns refer to other AmmoDefs by `AmmoRound`, so those must sit in the same weapon's `Ammos` list.
+WeaponDefinition.AmmoDef.AreaDamageDef :: Legacy WeaponCore 1 area-effect block, kept for old definitions. New ammo uses `AreaOfDamage` and `Ewar`.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef :: One stage of a scripted guided flight (Smart ammo). Stages run in list order, moving on or back when their start/end conditions are met.
+ArmorDefinition :: Makes WeaponCore treat listed block subtypes as heavy, light or non-armor, with optional kinetic/energy resistance.
+UpgradeDefinition :: An upgrade module part (blocks that modify linked weapons).
+SupportDefinition :: A support part such as an armor enhancer that protects nearby blocks from a point pool.
+ProjectileTagDefinition :: A namespace of projectile tags that point defense can white- or blacklist (`TargetingDef.ProjectileTagsList`).
+ProjectileTagAssignment :: Gives one tag to every ammo whose `AmmoRound` is listed.
+ConsumeableDef :: An item or energy cost that upgrade and support parts consume.
+
+[fields]
+ContainerDefinition.WeaponDefs :: Weapon and phantom definitions, set by `PartDefinitions(...)`.
+ContainerDefinition.ArmorDefs :: Armor definitions, set by `ArmorDefinitions(...)`.
+ContainerDefinition.UpgradeDefs :: Upgrade definitions, set by `UpgradeDefinitions(...)`.
+ContainerDefinition.SupportDefs :: Support definitions, set by `SupportDefinitions(...)`.
+ContainerDefinition.ProjectileTags :: Projectile tag namespaces, set by `ProjectileTags(...)`.
+ContainerDefinition.TagAssigmnents :: Tag-to-ammo assignments (note the upstream spelling), set by `ProjectileTagAssignments(...)`.
+ProjectileTagDefinition.Namespace :: The namespace (ID and display name) the tags belong to; tags are written `namespace:tag`.
+ProjectileTagDefinition.DefinitionPriority :: When two mods define the same namespace, the higher priority wins.
+ProjectileTagDefinition.Tags :: The tags in this namespace.
+ProjectileTagDefinition.Tag.ID :: Tag id used in definitions.
+ProjectileTagDefinition.Tag.PublicName :: Tag name shown in the terminal.
+ProjectileTagAssignment.Tag :: Tag to apply, written `namespace:tag`.
+ProjectileTagAssignment.ProjectileAmmoNames :: `AmmoRound` names that receive the tag.
+ConsumeableDef.ItemName :: Display name of the consumable.
+ConsumeableDef.InventoryItem :: Item subtype consumed from inventory.
+ConsumeableDef.ItemsNeeded :: Items used per charge.
+ConsumeableDef.Hybrid :: Uses both the item and energy.
+ConsumeableDef.EnergyCost :: Energy used per charge.
+ConsumeableDef.Strength :: Effect strength one charge gives.
+UpgradeDefinition.Assignments :: Blocks this upgrade part sits on.
+UpgradeDefinition.HardPoint :: Name, hardware and other settings of the upgrade part.
+UpgradeDefinition.Animations :: Animations for the upgrade block (same format as weapon animations).
+UpgradeDefinition.ModPath :: Filled in by the CoreParts loader with the mod's path; leave unset.
+UpgradeDefinition.Consumable :: Items or energy the upgrade consumes.
+UpgradeDefinition.ModelAssignmentsDef.MountPoints :: Block subtypes that carry this part.
+UpgradeDefinition.ModelAssignmentsDef.MountPointDef.SubtypeId :: Block SubtypeId from the block's SBC.
+UpgradeDefinition.ModelAssignmentsDef.MountPointDef.DurabilityMod :: Damage taken multiplier for the block (0.25 = takes 25%).
+UpgradeDefinition.ModelAssignmentsDef.MountPointDef.IconName :: Inventory overlay icon (same path rules as the weapon field).
+UpgradeDefinition.HardPointDef.PartName :: Part name in the terminal; also the key for definition priority.
+UpgradeDefinition.HardPointDef.HardWare :: Inventory, power and range settings.
+UpgradeDefinition.HardPointDef.Ui :: Terminal options.
+UpgradeDefinition.HardPointDef.Other :: Placement restrictions and debug.
+UpgradeDefinition.HardPointDef.DefinitionPriority :: Same PartName from two mods: higher wins, a tie keeps the first loaded.
+UpgradeDefinition.HardPointDef.UiDef.StrengthModifier :: Shows a strength slider in the terminal (name only).
+UpgradeDefinition.HardPointDef.HardwareDef.InventorySize :: Inventory volume (kL as in SBC terms; name only).
+UpgradeDefinition.HardPointDef.HardwareDef.Type :: Hardware type; only `Default` exists.
+UpgradeDefinition.HardPointDef.HardwareDef.BlockDistance :: How far, in blocks, the upgrade reaches (name only).
+UpgradeDefinition.HardPointDef.HardwareDef.IdlePower :: Constant power draw in MW.
+UpgradeDefinition.HardPointDef.OtherDef.ConstructPartCap :: Max blocks of this part per construct (grid group); 0 = no cap.
+UpgradeDefinition.HardPointDef.OtherDef.EnergyPriority :: Power priority among WeaponCore blocks (name only).
+UpgradeDefinition.HardPointDef.OtherDef.Debug :: Draws debug visuals.
+UpgradeDefinition.HardPointDef.OtherDef.RestrictionRadius :: Disables the block if another one is within this many meters.
+UpgradeDefinition.HardPointDef.OtherDef.CheckInflatedBox :: Grows the block's bounding box by RestrictionRadius for the check.
+UpgradeDefinition.HardPointDef.OtherDef.CheckForAnySupport :: Restriction counts any part, not just this subtype.
+UpgradeDefinition.HardPointDef.OtherDef.StayCharged :: Recharges whenever its power store is not full.
+SupportDefinition.Assignments :: Blocks this support part sits on.
+SupportDefinition.HardPoint :: Name, hardware and other settings of the support part.
+SupportDefinition.Animations :: Animations for the support block.
+SupportDefinition.ModPath :: Filled in by the loader; leave unset.
+SupportDefinition.Consumable :: Items or energy the support part consumes.
+SupportDefinition.Effect :: What the support part does (protection pool, range, rates).
+SupportDefinition.ModelAssignmentsDef.MountPoints :: Block subtypes that carry this part.
+SupportDefinition.ModelAssignmentsDef.MountPointDef.SubtypeId :: Block SubtypeId.
+SupportDefinition.ModelAssignmentsDef.MountPointDef.DurabilityMod :: Damage taken multiplier for the block.
+SupportDefinition.ModelAssignmentsDef.MountPointDef.IconName :: Inventory overlay icon.
+SupportDefinition.HardPointDef.PartName :: Part name in the terminal; give each part on one subtype its own name.
+SupportDefinition.HardPointDef.HardWare :: Inventory and power.
+SupportDefinition.HardPointDef.Ui :: Terminal options.
+SupportDefinition.HardPointDef.Other :: Placement restrictions and debug.
+SupportDefinition.HardPointDef.DefinitionPriority :: Same PartName from two mods: higher wins, a tie keeps the first loaded.
+SupportDefinition.HardPointDef.UiDef.ProtectionControl :: Shows the protection level control (name only).
+SupportDefinition.HardPointDef.HardwareDef.InventorySize :: Inventory volume.
+SupportDefinition.HardPointDef.HardwareDef.IdlePower :: Constant power draw in MW.
+SupportDefinition.HardPointDef.OtherDef.ConstructPartCap :: Max of this part per construct; 0 = no cap.
+SupportDefinition.HardPointDef.OtherDef.EnergyPriority :: Power priority among WeaponCore blocks (name only).
+SupportDefinition.HardPointDef.OtherDef.Debug :: Draws debug visuals.
+SupportDefinition.HardPointDef.OtherDef.RestrictionRadius :: Disables the block if another is within this many meters.
+SupportDefinition.HardPointDef.OtherDef.CheckInflatedBox :: Grows the bounding box by RestrictionRadius for the check.
+SupportDefinition.HardPointDef.OtherDef.CheckForAnySupport :: Restriction counts any support part, not just this subtype.
+SupportDefinition.HardPointDef.OtherDef.StayCharged :: Recharges whenever its power store is not full.
+SupportDefinition.SupportEffect.Protection :: Kind of protection given.
+SupportDefinition.SupportEffect.Affected :: Which blocks are protected.
+SupportDefinition.SupportEffect.BlockRange :: Protection reach, in blocks.
+SupportDefinition.SupportEffect.MaxPoints :: Size of the protection point pool.
+SupportDefinition.SupportEffect.PointsPerCharge :: Points one charge (item or energy) adds.
+SupportDefinition.SupportEffect.UsablePerSecond :: Most points spent per second.
+SupportDefinition.SupportEffect.UsablePerMinute :: Most points spent per minute.
+SupportDefinition.SupportEffect.Overflow :: Share of the damage passed on to the support block itself.
+SupportDefinition.SupportEffect.Effectiveness :: Share of the effect actually applied.
+SupportDefinition.SupportEffect.ProtectionMin :: Lowest protection level a player can set; 0 or less becomes 1.
+SupportDefinition.SupportEffect.ProtectionMax :: Highest protection level a player can set; 0 or less becomes 1.
+ArmorDefinition.SubtypeIds :: Block subtypes this armor definition covers.
+ArmorDefinition.Kind :: Heavy, Light or NonArmor: picks which ammo armor multiplier applies.
+ArmorDefinition.KineticResistance :: Divides kinetic damage (2 = half damage, 0.5 = double); 1 = no effect.
+ArmorDefinition.EnergeticResistance :: Divides energy damage (2 = half damage, 0.5 = double); 1 = no effect.
+ArmorDefinition.DefinitionPriority :: Higher priority wins when two mods cover the same subtype.
+ArmorDefinition.MinDamage :: Hits below this (after modifiers) use up projectile damage but leave the block unharmed.
+ArmorDefinition.IsSacrificialArmor :: One hit destroys the block and stops the projectile's primary damage.
+ArmorDefinition.MinDamageSacrificial :: Smallest hit that triggers the sacrificial effect.
+ArmorDefinition.SacrificialIntegrityThreshold :: Minimum block integrity for the sacrificial effect.
+WeaponDefinition.Assignments :: Which block subtypes carry the part and where its subparts and dummies are.
+WeaponDefinition.Targeting :: What the weapon may target, how far, and how it picks.
+WeaponDefinition.Animations :: Subpart moves, emissives and particles tied to weapon events.
+WeaponDefinition.HardPoint :: Name, aiming, loading, AI, hardware, UI, audio and graphics of the part.
+WeaponDefinition.Ammos :: Every ammo the part can fire or spawn; fragments must be listed here too.
+WeaponDefinition.ModPath :: Filled in by the CoreParts loader with the mod's path; leave unset.
+WeaponDefinition.Upgrades :: Modifier sets that upgrade modules apply to this weapon.
+WeaponDefinition.ModelAssignmentsDef.MountPoints :: Block subtypes (and their subparts) that carry this weapon.
+WeaponDefinition.ModelAssignmentsDef.Muzzles :: Muzzle dummy names; projectiles spawn here and fly along each dummy's forward.
+WeaponDefinition.ModelAssignmentsDef.Ejector :: Optional dummy that casings or ejected items leave from.
+WeaponDefinition.ModelAssignmentsDef.Scope :: Dummy line-of-sight rays start from; keep it clear of the block's own collision.
+WeaponDefinition.ModelAssignmentsDef.MountPointDef.SubtypeId :: Block SubtypeId from the block's SBC.
+WeaponDefinition.ModelAssignmentsDef.MountPointDef.SpinPartId :: Subpart spun like a gatling barrel (name without `subpart_`).
+WeaponDefinition.ModelAssignmentsDef.MountPointDef.MuzzlePartId :: Subpart holding the muzzle dummies (often the elevation part); case sensitive.
+WeaponDefinition.ModelAssignmentsDef.MountPointDef.AzimuthPartId :: Subpart that turns left/right; `None` for none. Case sensitive.
+WeaponDefinition.ModelAssignmentsDef.MountPointDef.ElevationPartId :: Subpart that pitches; `None` uses the block's own matrix. Case sensitive.
+WeaponDefinition.ModelAssignmentsDef.MountPointDef.DurabilityMod :: Damage taken multiplier for the block (0.25 = takes 25%).
+WeaponDefinition.ModelAssignmentsDef.MountPointDef.IconName :: Inventory overlay icon: a bare file name looks in the mod's `Textures\GUI\Icons`, a leading `\` is relative to the mod root, any other path is taken as is (vanilla textures).
+WeaponDefinition.ModelAssignmentsDef.MountPointDef.PhantomModel :: Model for a phantom (entity-less) weapon, relative to the mod.
+WeaponDefinition.TargetingDef.TopTargets :: Picks randomly among the best N targets; 0 = no limit (shuffles all).
+WeaponDefinition.TargetingDef.TopBlocks :: Picks randomly among the best N blocks on a target; 0 = no limit.
+WeaponDefinition.TargetingDef.StopTrackingSpeed :: Ignores targets moving faster than this (m/s); 0 = off.
+WeaponDefinition.TargetingDef.MinimumDiameter :: Ignores targets smaller than this; 0 = no limit.
+WeaponDefinition.TargetingDef.MaximumDiameter :: Ignores targets larger than this; 0 = no limit.
+WeaponDefinition.TargetingDef.ClosestFirst :: Prefers the closest target and block.
+WeaponDefinition.TargetingDef.SubSystems :: Block groups to aim at, in order (Offense, Utility, Power, Production, Thrust, Jumping, Steering, Any).
+WeaponDefinition.TargetingDef.Threats :: Target kinds the weapon engages (Grids, Projectiles, Characters, Meteors, Neutrals, scan types).
+WeaponDefinition.TargetingDef.MaxTargetDistance :: Furthest automatic target, meters; 0 = no limit. Server overrides and ammo range also cap it.
+WeaponDefinition.TargetingDef.MinTargetDistance :: Closest automatic target, meters; 0 = no minimum.
+WeaponDefinition.TargetingDef.IgnoreDumbProjectiles :: Point defense skips unguided projectiles.
+WeaponDefinition.TargetingDef.LockedSmartOnly :: Meant to fire only at missiles locked on its own grid; see quirks.md (the check skips exactly those).
+WeaponDefinition.TargetingDef.UniqueTargetPerWeapon :: Each weapon on a multi-weapon block takes a different target.
+WeaponDefinition.TargetingDef.MaxTrackingTime :: Ticks before the weapon drops its target and scans again.
+WeaponDefinition.TargetingDef.ShootBlanks :: Fires effects without creating projectiles.
+WeaponDefinition.TargetingDef.Communications :: Target sharing between weapons (channels, ranges, jamming).
+WeaponDefinition.TargetingDef.FocusOnly :: Tracks only the HUD or AI focus target.
+WeaponDefinition.TargetingDef.EvictUniqueTargets :: Pushes UniqueTargetPerWeapon weapons off a target unless they also set this.
+WeaponDefinition.TargetingDef.CycleTargets :: Targets checked per acquire attempt before waiting for the next tick; 0 = all.
+WeaponDefinition.TargetingDef.CycleBlocks :: Blocks checked per acquire attempt before waiting; 0 = all.
+WeaponDefinition.TargetingDef.AllowSwitchTargetPriority :: Terminal toggle between closest and random targeting.
+WeaponDefinition.TargetingDef.AllowFireDistribution :: Point defense only: terminal toggle for the fire distribution system (costly; pair with CycleTargets 0).
+WeaponDefinition.TargetingDef.AdvancedFireDistribution :: With fire distribution: adds an angle-cost slider (even more costly).
+WeaponDefinition.TargetingDef.ProjectileTagsList :: Projectile tags the weapon filters on (`namespace:tag`; built-in `wc:dumb`, `wc:smart`, `wc:drone`, `wc:mine`, `wc:travelto`). Not a priority list.
+WeaponDefinition.TargetingDef.ProjectileTagsMeaning :: How the tag list is read: BlacklistOr, BlacklistAnd, WhitelistOr, WhitelistAnd.
+WeaponDefinition.TargetingDef.ValidControlModes :: Control modes a player may pick (Automatic, Manual, Painter); flags.
+WeaponDefinition.TargetingDef.ExportTargets :: Retired: commented out in both WeaponCore and CoreParts. Use Communications.
+WeaponDefinition.TargetingDef.ChannelId :: Retired: commented out in both. Use Communications.
+WeaponDefinition.TargetingDef.ExportLimit :: Retired: commented out in both. Use Communications.
+WeaponDefinition.TargetingDef.CommunicationDef.StoreTargets :: Publishes this weapon's target so slaved weapons can fire on it.
+WeaponDefinition.TargetingDef.CommunicationDef.StorageLimit :: Stops publishing targets past this many.
+WeaponDefinition.TargetingDef.CommunicationDef.StorageLocation :: Shared location id masters write and slaves read, across connected grids.
+WeaponDefinition.TargetingDef.CommunicationDef.Mode :: NoComms, BroadCast, LocalNetwork, Repeater, Relay or Jamming.
+WeaponDefinition.TargetingDef.CommunicationDef.Security :: Public, Private or Secure.
+WeaponDefinition.TargetingDef.CommunicationDef.BroadCastChannel :: Channel to broadcast targets on.
+WeaponDefinition.TargetingDef.CommunicationDef.BroadCastRange :: Broadcast range; sender and receiver both need to be in range.
+WeaponDefinition.TargetingDef.CommunicationDef.JammingStrength :: In Jamming mode, shrinks other broadcasts' range (falls off with distance squared).
+WeaponDefinition.TargetingDef.CommunicationDef.RelayChannel :: Channel to relay received targets on.
+WeaponDefinition.TargetingDef.CommunicationDef.RelayRange :: Range of relayed broadcasts.
+WeaponDefinition.TargetingDef.CommunicationDef.TargetPersists :: Keeps a received target after the source drops it.
+WeaponDefinition.TargetingDef.CommunicationDef.StoreLimitPerBlock :: Makes StorageLimit per block instead of per location.
+WeaponDefinition.TargetingDef.CommunicationDef.MaxConnections :: Most weapons that can link to this one; 0 = no limit.
+WeaponDefinition.AnimationDef.AnimationSets :: Subpart animation sets tied to weapon events.
+WeaponDefinition.AnimationDef.Emissives :: Named emissive presets that animations can switch on.
+WeaponDefinition.AnimationDef.HeatingEmissiveParts :: Subparts whose emissive glows with heat.
+WeaponDefinition.AnimationDef.EventParticles :: Particles played on weapon events, per event.
+WeaponDefinition.AnimationDef.PartAnimationSetDef.SubpartId :: Subparts this set moves.
+WeaponDefinition.AnimationDef.PartAnimationSetDef.BarrelId :: Muzzle the set belongs to, or `Any`.
+WeaponDefinition.AnimationDef.PartAnimationSetDef.StartupFireDelay :: Ticks to wait before the first shot when this set plays.
+WeaponDefinition.AnimationDef.PartAnimationSetDef.AnimationDelays :: Delay in ticks per event before the animation starts (the `Delays(...)` helper).
+WeaponDefinition.AnimationDef.PartAnimationSetDef.Reverse :: Events that play the animation backwards.
+WeaponDefinition.AnimationDef.PartAnimationSetDef.Loop :: Events whose animation loops.
+WeaponDefinition.AnimationDef.PartAnimationSetDef.EventMoveSets :: Moves per event, in order.
+WeaponDefinition.AnimationDef.PartAnimationSetDef.TriggerOnce :: Events that play only once until reset.
+WeaponDefinition.AnimationDef.PartAnimationSetDef.ResetEmissives :: Events that reset the emissives.
+WeaponDefinition.AnimationDef.PartAnimationSetDef.Resets :: Events that reset TriggerOnce.
+WeaponDefinition.AnimationDef.PartEmissive.EmissiveName :: Name animations use to call this emissive.
+WeaponDefinition.AnimationDef.PartEmissive.EmissivePartNames :: Emissive material names on the model.
+WeaponDefinition.AnimationDef.PartEmissive.CycleEmissivesParts :: Lights the parts one after another.
+WeaponDefinition.AnimationDef.PartEmissive.LeavePreviousOn :: Keeps earlier parts lit while cycling.
+WeaponDefinition.AnimationDef.PartEmissive.Colors :: Colors to blend through.
+WeaponDefinition.AnimationDef.PartEmissive.IntensityRange :: Start and end intensity.
+WeaponDefinition.AnimationDef.EventParticle.EmptyNames :: Dummies the particle plays at.
+WeaponDefinition.AnimationDef.EventParticle.MuzzleNames :: Muzzles that trigger it, or `Any`.
+WeaponDefinition.AnimationDef.EventParticle.Particle :: Particle and its options.
+WeaponDefinition.AnimationDef.EventParticle.StartDelay :: Ticks before the particle starts.
+WeaponDefinition.AnimationDef.EventParticle.LoopDelay :: Ticks between loops.
+WeaponDefinition.AnimationDef.EventParticle.ForceStop :: Stops the particle when the event ends.
+WeaponDefinition.AnimationDef.RelMove.MovementType :: Linear, ExpoDecay, ExpoGrowth, Delay, Show, Hide.
+WeaponDefinition.AnimationDef.RelMove.LinearPoints :: Translation waypoints.
+WeaponDefinition.AnimationDef.RelMove.Rotation :: Rotation about the subpart's own center, degrees per axis.
+WeaponDefinition.AnimationDef.RelMove.RotAroundCenter :: Rotation about CenterEmpty, degrees per axis.
+WeaponDefinition.AnimationDef.RelMove.TicksToMove :: Duration of this move in ticks.
+WeaponDefinition.AnimationDef.RelMove.CenterEmpty :: Dummy to rotate around.
+WeaponDefinition.AnimationDef.RelMove.Fade :: Fades the subpart in or out.
+WeaponDefinition.AnimationDef.RelMove.EmissiveName :: Emissive preset to apply during the move.
+WeaponDefinition.AnimationDef.RelMove.XYZ.x :: X component.
+WeaponDefinition.AnimationDef.RelMove.XYZ.y :: Y component.
+WeaponDefinition.AnimationDef.RelMove.XYZ.z :: Z component.
+WeaponDefinition.UpgradeValues.Ammo :: Ammo names these modifiers apply to.
+WeaponDefinition.UpgradeValues.Dependencies :: Upgrade parts and counts required.
+WeaponDefinition.UpgradeValues.RateOfFireMod :: Rate of fire multiplier.
+WeaponDefinition.UpgradeValues.BarrelsPerShotMod :: Barrels per shot change.
+WeaponDefinition.UpgradeValues.ReloadMod :: Reload time multiplier.
+WeaponDefinition.UpgradeValues.MaxHeatMod :: Max heat multiplier.
+WeaponDefinition.UpgradeValues.HeatSinkRateMod :: Heat sink rate multiplier.
+WeaponDefinition.UpgradeValues.ShotsInBurstMod :: Shots per burst change.
+WeaponDefinition.UpgradeValues.DelayAfterBurstMod :: Delay after burst change.
+WeaponDefinition.UpgradeValues.AmmoPriority :: Ammo preference order under this upgrade.
+WeaponDefinition.HardPointDef.PartName :: Weapon name in the terminal. WeaponCore and MES key definitions by it: give each definition on a subtype, and each NPC copy, its own name.
+WeaponDefinition.HardPointDef.DelayCeaseFire :: Ticks the weapon keeps firing after losing its target or trigger.
+WeaponDefinition.HardPointDef.DeviateShotAngle :: Random spread added to each shot, degrees.
+WeaponDefinition.HardPointDef.AimingTolerance :: Cone in degrees (0-180) the target must be inside before the weapon fires.
+WeaponDefinition.HardPointDef.AimLeadingPrediction :: Lead calculation for WeaponCore's own aiming: Off, Basic, Accurate, Advanced.
+WeaponDefinition.HardPointDef.Loading :: Rate of fire, reload, bursts, heat and magazines.
+WeaponDefinition.HardPointDef.Ai :: Tracking, turret and controller behaviour.
+WeaponDefinition.HardPointDef.HardWare :: Turn rates, limits, inventory, power, part type.
+WeaponDefinition.HardPointDef.Ui :: Which terminal controls are shown.
+WeaponDefinition.HardPointDef.Audio :: Weapon sounds.
+WeaponDefinition.HardPointDef.Graphics :: Muzzle particles.
+WeaponDefinition.HardPointDef.Other :: Placement limits, line-of-sight options, size filters.
+WeaponDefinition.HardPointDef.AddToleranceToTracking :: Lets the turret stop turning once the target is within AimingTolerance (name only).
+WeaponDefinition.HardPointDef.CanShootSubmerged :: Can fire underwater (Water Mod).
+WeaponDefinition.HardPointDef.NpcSafe :: Author's flag that the weapon suits NPC use; the API lists these (`GetNpcSafeWeapons`).
+WeaponDefinition.HardPointDef.ScanTrackOnly :: Sensor-only part: scans and tracks, never fires.
+WeaponDefinition.HardPointDef.CanTargetSubmerged :: Can target things underwater (either this or the ammo's IgnoreWater allows it).
+WeaponDefinition.HardPointDef.DeviateShotAngleSGModifier :: Extra spread added against small grids.
+WeaponDefinition.HardPointDef.DefinitionPriority :: Same subtype, PartName and hardware type from two mods: higher wins, a tie keeps the first loaded. Built-in vanilla definitions use int.MinValue.
+WeaponDefinition.HardPointDef.LoadingDef.ReloadTime :: Ticks to reload a magazine (60 = 1 s).
+WeaponDefinition.HardPointDef.LoadingDef.RateOfFire :: Shots per minute.
+WeaponDefinition.HardPointDef.LoadingDef.BarrelsPerShot :: Muzzles fired at once per shot.
+WeaponDefinition.HardPointDef.LoadingDef.SkipBarrels :: Muzzles skipped between shots.
+WeaponDefinition.HardPointDef.LoadingDef.TrajectilesPerBarrel :: Projectiles per muzzle per shot (shotgun pellets).
+WeaponDefinition.HardPointDef.LoadingDef.HeatPerShot :: Heat added per shot.
+WeaponDefinition.HardPointDef.LoadingDef.MaxHeat :: Heat at which the weapon overheats.
+WeaponDefinition.HardPointDef.LoadingDef.HeatSinkRate :: Heat removed per second.
+WeaponDefinition.HardPointDef.LoadingDef.Cooldown :: Fraction of MaxHeat to cool below before firing again (0.2-0.95).
+WeaponDefinition.HardPointDef.LoadingDef.DelayUntilFire :: Ticks of wind-up before the first shot.
+WeaponDefinition.HardPointDef.LoadingDef.ShotsInBurst :: Shots per burst; 0 = no bursts. A reload resets the count (quirks.md).
+WeaponDefinition.HardPointDef.LoadingDef.DelayAfterBurst :: Ticks between bursts.
+WeaponDefinition.HardPointDef.LoadingDef.DegradeRof :: Lowers rate of fire as heat rises (see DegradeRofSettings).
+WeaponDefinition.HardPointDef.LoadingDef.BarrelSpinRate :: Visual barrel spin speed; 0 follows RateOfFire.
+WeaponDefinition.HardPointDef.LoadingDef.FireFull :: Finishes the burst or magazine once firing starts, even without a target.
+WeaponDefinition.HardPointDef.LoadingDef.GiveUpAfter :: Stops a FireFull burst after DelayAfterBurst if nothing remains to shoot (name only).
+WeaponDefinition.HardPointDef.LoadingDef.DeterministicSpin :: Barrel spin always returns to fixed positions (less smooth).
+WeaponDefinition.HardPointDef.LoadingDef.SpinFree :: Barrels keep spinning while not firing.
+WeaponDefinition.HardPointDef.LoadingDef.StayCharged :: Recharges whenever the power store is not full.
+WeaponDefinition.HardPointDef.LoadingDef.MagsToLoad :: Physical magazines used per reload.
+WeaponDefinition.HardPointDef.LoadingDef.MaxActiveProjectiles :: Most Smart or drone projectiles in flight at once.
+WeaponDefinition.HardPointDef.LoadingDef.MaxReloads :: Most reloads in the weapon's lifetime; 0 = unlimited.
+WeaponDefinition.HardPointDef.LoadingDef.GoHomeToReload :: Turret returns to its home angles to reload.
+WeaponDefinition.HardPointDef.LoadingDef.DropTargetUntilLoaded :: Drops its target while empty, until reloaded.
+WeaponDefinition.HardPointDef.LoadingDef.ProhibitCoolingWhenOff :: A switched-off weapon does not cool down.
+WeaponDefinition.HardPointDef.LoadingDef.InventoryFillAmount :: Fraction of inventory volume to fill when pulling ammo from conveyors.
+WeaponDefinition.HardPointDef.LoadingDef.InventoryLowAmount :: Below this fraction of inventory volume, request more ammo.
+WeaponDefinition.HardPointDef.LoadingDef.UseWorldInventoryVolumeMultiplier :: Include the world inventory multiplier in the fill/low maths.
+WeaponDefinition.HardPointDef.LoadingDef.AllowOverheatShooting :: Keeps firing at max heat (for DegradeRof weapons).
+WeaponDefinition.HardPointDef.LoadingDef.DegradeRofSettings :: Thresholds and multipliers for DegradeRof.
+WeaponDefinition.HardPointDef.LoadingDef.HeatSinkRateOverheatMult :: Multiplies HeatSinkRate while overheated; 0 = off. Negative values can lock the weapon.
+WeaponDefinition.HardPointDef.LoadingDef.AllowAnyAmmmo :: Adds an "Any" ammo choice (note the upstream spelling).
+WeaponDefinition.HardPointDef.LoadingDef.AllowAnyAmmmoDefault :: New blocks start on "Any" ammo.
+WeaponDefinition.HardPointDef.LoadingDef.DegradeSettingsDef.HeatThresholdStart :: Heat fraction where DegradeRof starts; outside 0.00001-1 it becomes 0.8.
+WeaponDefinition.HardPointDef.LoadingDef.DegradeSettingsDef.HeatThresholdEnd :: Heat fraction where DegradeRof stops; outside 0.00001-1 it becomes 0.4.
+WeaponDefinition.HardPointDef.LoadingDef.DegradeSettingsDef.RofAt0Heat :: Rate multiplier at 0% heat while degrading; 0 or less becomes 1.
+WeaponDefinition.HardPointDef.LoadingDef.DegradeSettingsDef.RofAt100Heat :: Rate multiplier at 100% heat while degrading; 0 or less becomes 0.25.
+WeaponDefinition.HardPointDef.UiDef.RateOfFire :: Shows the rate of fire slider.
+WeaponDefinition.HardPointDef.UiDef.DamageModifier :: Shows the damage slider.
+WeaponDefinition.HardPointDef.UiDef.ToggleGuidance :: Shows the guidance toggle.
+WeaponDefinition.HardPointDef.UiDef.EnableOverload :: Shows the overload toggle.
+WeaponDefinition.HardPointDef.UiDef.AlternateUi :: Simplified controls for non-weapon uses.
+WeaponDefinition.HardPointDef.UiDef.DisableStatus :: Hides the status text (NoTarget, Reloading, NoAmmo).
+WeaponDefinition.HardPointDef.UiDef.RateOfFireMin :: Lowest value of the rate of fire slider (0-1).
+WeaponDefinition.HardPointDef.UiDef.DisableSupportingPD :: Removes the supporting-PD option; the weapon only targets projectiles aimed at its own construct.
+WeaponDefinition.HardPointDef.UiDef.ProhibitShotDelay :: Removes the shot delay options.
+WeaponDefinition.HardPointDef.UiDef.ProhibitBurstCount :: Removes the burst count options.
+WeaponDefinition.HardPointDef.UiDef.UiSetTags :: Projectile tag list players can edit in the terminal.
+WeaponDefinition.HardPointDef.UiDef.UiSetTagsDef.Enable :: Turns the player-editable tag list on.
+WeaponDefinition.HardPointDef.UiDef.UiSetTagsDef.ProjectileTagsList :: Tags shown to the player.
+WeaponDefinition.HardPointDef.UiDef.UiSetTagsDef.ListIsBlacklist :: Reads the list as a blacklist.
+WeaponDefinition.HardPointDef.UiDef.UiSetTagsDef.AllowUserWhitelistChange :: Lets the player switch between white- and blacklist.
+WeaponDefinition.HardPointDef.AiDef.TrackTargets :: The part looks for targets itself. Off for fixed guns that only fire on command, and for parts that follow another.
+WeaponDefinition.HardPointDef.AiDef.TurretAttached :: The part has azimuth/elevation subparts to move.
+WeaponDefinition.HardPointDef.AiDef.TurretController :: The part steers the turret for all parts on the block.
+WeaponDefinition.HardPointDef.AiDef.PrimaryTracking :: The part's target is shared with the other parts on the block.
+WeaponDefinition.HardPointDef.AiDef.LockOnFocus :: Fires Smart ammo only at the HUD focus target.
+WeaponDefinition.HardPointDef.AiDef.SuppressFire :: Never fires automatically; only on manual or API command.
+WeaponDefinition.HardPointDef.AiDef.OverrideLeads :: Changes the default lead behaviour (lead groups).
+WeaponDefinition.HardPointDef.AiDef.DefaultLeadGroup :: Lead group 0-5 the weapon starts in; 0 = none.
+WeaponDefinition.HardPointDef.AiDef.TargetGridCenter :: Aims at the grid center, not blocks.
+WeaponDefinition.HardPointDef.AiDef.PainterUseMaxTargeting :: Painter range uses the smaller of targeting range and ammo range (default: ammo range).
+WeaponDefinition.HardPointDef.AiDef.UseLimitlessPDSolver :: More precise, more costly aim solution against projectiles.
+WeaponDefinition.HardPointDef.HardwareDef.RotateRate :: Azimuth speed, radians per tick.
+WeaponDefinition.HardPointDef.HardwareDef.ElevateRate :: Elevation speed, radians per tick.
+WeaponDefinition.HardPointDef.HardwareDef.Offset :: Shifts the aim point, block-local meters.
+WeaponDefinition.HardPointDef.HardwareDef.FixedOffset :: Keeps Offset fixed instead of rotating with the turret (marked deprecated in CoreParts).
+WeaponDefinition.HardPointDef.HardwareDef.MaxAzimuth :: Right azimuth limit, degrees.
+WeaponDefinition.HardPointDef.HardwareDef.MinAzimuth :: Left azimuth limit, degrees.
+WeaponDefinition.HardPointDef.HardwareDef.MaxElevation :: Upper elevation limit, degrees.
+WeaponDefinition.HardPointDef.HardwareDef.MinElevation :: Lower elevation limit, degrees.
+WeaponDefinition.HardPointDef.HardwareDef.InventorySize :: Ammo inventory volume.
+WeaponDefinition.HardPointDef.HardwareDef.Type :: BlockWeapon, HandWeapon or Phantom. A vanilla weapon subtype is forced to BlockWeapon (quirks.md).
+WeaponDefinition.HardPointDef.HardwareDef.HomeAzimuth :: Resting azimuth, degrees.
+WeaponDefinition.HardPointDef.HardwareDef.HomeElevation :: Resting elevation, degrees.
+WeaponDefinition.HardPointDef.HardwareDef.CriticalReaction :: What happens when the block is destroyed (e.g. it detonates as an ammo).
+WeaponDefinition.HardPointDef.HardwareDef.IdlePower :: Constant power draw in MW.
+WeaponDefinition.HardPointDef.HardwareDef.FixedInventorySize :: Ignores the world inventory multiplier for InventorySize.
+WeaponDefinition.HardPointDef.HardwareDef.CriticalDef.Enable :: Turns the destruction reaction on.
+WeaponDefinition.HardPointDef.HardwareDef.CriticalDef.DefaultArmedTimer :: Countdown ticks before the reaction fires.
+WeaponDefinition.HardPointDef.HardwareDef.CriticalDef.PreArmed :: Starts armed.
+WeaponDefinition.HardPointDef.HardwareDef.CriticalDef.TerminalControls :: Shows arm/countdown controls.
+WeaponDefinition.HardPointDef.HardwareDef.CriticalDef.AmmoRound :: Ammo (by AmmoRound) spawned as the reaction.
+WeaponDefinition.HardPointDef.HardPointAudioDef.ReloadSound :: Sound on reload.
+WeaponDefinition.HardPointDef.HardPointAudioDef.NoAmmoSound :: Sound when empty.
+WeaponDefinition.HardPointDef.HardPointAudioDef.HardPointRotationSound :: Sound while the turret turns.
+WeaponDefinition.HardPointDef.HardPointAudioDef.BarrelRotationSound :: Sound while barrels spin.
+WeaponDefinition.HardPointDef.HardPointAudioDef.FiringSound :: Firing sound (audio SubtypeId).
+WeaponDefinition.HardPointDef.HardPointAudioDef.FiringSoundPerShot :: Plays the firing sound per shot instead of looping.
+WeaponDefinition.HardPointDef.HardPointAudioDef.PreFiringSound :: Sound during DelayUntilFire.
+WeaponDefinition.HardPointDef.HardPointAudioDef.FireSoundEndDelay :: Ticks the looped sound continues after firing stops.
+WeaponDefinition.HardPointDef.HardPointAudioDef.FireSoundNoBurst :: Keeps the loop playing through DelayAfterBurst.
+WeaponDefinition.HardPointDef.OtherDef.ConstructPartCap :: Max of this weapon per construct (connected grids); 0 = no cap.
+WeaponDefinition.HardPointDef.OtherDef.EnergyPriority :: Power priority among WeaponCore blocks (marked deprecated in CoreParts).
+WeaponDefinition.HardPointDef.OtherDef.RotateBarrelAxis :: Axis the spin part turns about (name only).
+WeaponDefinition.HardPointDef.OtherDef.MuzzleCheck :: Commented out in WeaponCore's struct: never read (quirks.md).
+WeaponDefinition.HardPointDef.OtherDef.Debug :: Draws aim, LOS and limit debug lines.
+WeaponDefinition.HardPointDef.OtherDef.RestrictionRadius :: Disables the gun if another one is within this many meters.
+WeaponDefinition.HardPointDef.OtherDef.CheckInflatedBox :: Grows the bounding box by RestrictionRadius for the check.
+WeaponDefinition.HardPointDef.OtherDef.CheckForAnyWeapon :: Restriction counts any weapon, not only this subtype.
+WeaponDefinition.HardPointDef.OtherDef.DisableLosCheck :: Skips line-of-sight checks except against its own grid.
+WeaponDefinition.HardPointDef.OtherDef.NoVoxelLosCheck :: LOS ignores voxels: cheaper, but fires at targets behind terrain.
+WeaponDefinition.HardPointDef.OtherDef.AllowScopeOutsideObb :: Uses the scope position even outside the block's box (default pulls it inside).
+WeaponDefinition.HardPointDef.OtherDef.ProhibitLGTargeting :: Never targets large grids.
+WeaponDefinition.HardPointDef.OtherDef.ProhibitSGTargeting :: Never targets small grids.
+WeaponDefinition.HardPointDef.OtherDef.ProhibitSubsystemChanges :: Players cannot change the subsystem list.
+WeaponDefinition.HardPointDef.OtherDef.DisableOwnGridLosCheck :: Skips LOS checks against its own grid.
+WeaponDefinition.HardPointDef.OtherDef.AllowNoTargetFiring :: Smart ammo fired with no target flies normally (retargetable) instead of in test mode.
+WeaponDefinition.HardPointDef.HardPointParticleDef.Effect1 :: First muzzle particle.
+WeaponDefinition.HardPointDef.HardPointParticleDef.Effect2 :: Second muzzle particle.
+WeaponDefinition.ParticleOptionDef.Scale :: Particle scale.
+WeaponDefinition.ParticleOptionDef.MaxDistance :: Furthest distance it is drawn.
+WeaponDefinition.ParticleOptionDef.MaxDuration :: Ticks it plays.
+WeaponDefinition.ParticleOptionDef.Loop :: Loops; match the particle SBC.
+WeaponDefinition.ParticleOptionDef.Restart :: Restarts on each trigger.
+WeaponDefinition.ParticleOptionDef.HitPlayChance :: Chance (0-1) the hit particle shows.
+WeaponDefinition.ParticleDef.Name :: Particle SubtypeId.
+WeaponDefinition.ParticleDef.Color :: Tint.
+WeaponDefinition.ParticleDef.Offset :: Position offset.
+WeaponDefinition.ParticleDef.Extras :: Scale, distance, duration, loop and chance options.
+WeaponDefinition.ParticleDef.ApplyToShield :: Also plays on shield hits.
+WeaponDefinition.ParticleDef.DisableCameraCulling :: Draws even when off camera; use sparingly.
+WeaponDefinition.AmmoDef.AmmoMagazine :: Magazine SubtypeId the weapon consumes; `Energy` for no physical ammo.
+WeaponDefinition.AmmoDef.AmmoRound :: The ammo's unique id: server overrides, fragments, patterns and tag assignments refer to it; also the terminal name unless TerminalName is set. Unique within a weapon.
+WeaponDefinition.AmmoDef.HybridRound :: Uses a physical magazine and energy per shot.
+WeaponDefinition.AmmoDef.EnergyCost :: Energy per shot factor (EnergyCost x BaseDamage x shots per second x barrels x trajectiles); EWAR uses its strength instead.
+WeaponDefinition.AmmoDef.BaseDamage :: Direct damage pool; a steel plate is worth about 100.
+WeaponDefinition.AmmoDef.Mass :: Impact force in kg, multiplied by speed at impact (beams use Mass alone).
+WeaponDefinition.AmmoDef.Health :: Hits from other projectiles it survives (each hit takes the attacker's HealthHitModifier); 0 = untargetable by point defense.
+WeaponDefinition.AmmoDef.BackKickForce :: Recoil applied to the firing grid.
+WeaponDefinition.AmmoDef.DamageScales :: Multipliers by target type, armor, grid size, shields and custom blocks.
+WeaponDefinition.AmmoDef.Shape :: Collision shape; 0 diameter uses the line length.
+WeaponDefinition.AmmoDef.ObjectsHit :: Limits how many entities or blocks it damages (overpenetration).
+WeaponDefinition.AmmoDef.Trajectory :: Speed, range, lifetime, guidance, smarts, mines and approaches.
+WeaponDefinition.AmmoDef.AreaEffect :: Legacy WeaponCore 1 area effect; MES still reads its AntiSmart flag for flares.
+WeaponDefinition.AmmoDef.Beams :: Beam (hitscan) behaviour.
+WeaponDefinition.AmmoDef.Fragment :: Spawns other ammo (by AmmoRound) when the projectile dies or on a timer.
+WeaponDefinition.AmmoDef.AmmoGraphics :: Model, tracer, trail, particles and decals.
+WeaponDefinition.AmmoDef.AmmoAudio :: Travel, hit and shot sounds.
+WeaponDefinition.AmmoDef.HardPointUsable :: The player or AI can select this ammo; false for fragment-only ammo.
+WeaponDefinition.AmmoDef.Pattern :: Fires or fragments a sequence of other ammos.
+WeaponDefinition.AmmoDef.EnergyMagazineSize :: Shots per "magazine" for energy weapons before a reload.
+WeaponDefinition.AmmoDef.DecayPerShot :: Damage the firing block takes per shot; above its integrity the block is removed.
+WeaponDefinition.AmmoDef.Ejection :: Ejects a particle or item (casing) per shot.
+WeaponDefinition.AmmoDef.IgnoreWater :: Passes through water (Water Mod).
+WeaponDefinition.AmmoDef.AreaOfDamage :: Splash damage on block hit and at end of life; hits only the grid or character struck (and nearby projectiles).
+WeaponDefinition.AmmoDef.Ewar :: Electronic-warfare effect. Enabling it turns base and area damage off.
+WeaponDefinition.AmmoDef.IgnoreVoxels :: Passes through terrain.
+WeaponDefinition.AmmoDef.Synchronize :: Server-to-client sync for guided projectiles (see SynchronizeDef).
+WeaponDefinition.AmmoDef.HeatModifier :: Changes the heat the weapon gets per shot with this ammo.
+WeaponDefinition.AmmoDef.NpcSafe :: Author's flag that the ammo suits NPC use.
+WeaponDefinition.AmmoDef.Sync :: Older sync options block (name only).
+WeaponDefinition.AmmoDef.NoGridOrArmorScaling :: Skips grid-size and armor scaling, so DamageScales can be left out.
+WeaponDefinition.AmmoDef.TerminalName :: Ammo name in the terminal; falls back to AmmoRound. Duplicates across ammos are fine.
+WeaponDefinition.AmmoDef.BaseDamageCutoff :: Most damage applied per block, letting the rest carry into later blocks; 0 = off.
+WeaponDefinition.AmmoDef.IgnoreGrids :: Ignores grids and shields (for timer fragments or PD through hulls).
+WeaponDefinition.AmmoDef.AllowNegativeHeatModifier :: Lets HeatModifier be negative (ammo that cools the weapon).
+WeaponDefinition.AmmoDef.HeatNeededToFire :: Heat required before this ammo can fire (does not consume it).
+WeaponDefinition.AmmoDef.GridsTargetSeekersTargetingThis :: Smart projectiles chasing this projectile become threats grids shoot at.
+WeaponDefinition.AmmoDef.UnderwaterOnly :: Dies when out of water (Water Mod).
+WeaponDefinition.AmmoDef.SynchronizeDef.Full :: Server spawns and replicates the projectile to clients exactly; more network traffic. For PD-killable guided ammo.
+WeaponDefinition.AmmoDef.SynchronizeDef.PointDefense :: With Full: server tells clients about PD kills.
+WeaponDefinition.AmmoDef.SynchronizeDef.OnHitDeath :: With Full: server tells clients about deaths on hit.
+WeaponDefinition.AmmoDef.SynchronizeDef.PositionSyncInterval :: With Full: ticks between position/velocity updates; 0 = off.
+WeaponDefinition.AmmoDef.SynchronizeDef.PositionPatchWindow :: With Full: ticks a client takes to blend to a corrected position; below the sync interval.
+WeaponDefinition.AmmoDef.SynchronizeDef.PositionUpdateOnRandomize :: With Full: sends an update whenever homing offsets re-roll.
+WeaponDefinition.AmmoDef.DamageScaleDef.MaxIntegrity :: Blocks above this integrity are immune; 0 = off.
+WeaponDefinition.AmmoDef.DamageScaleDef.DamageVoxels :: Damages terrain.
+WeaponDefinition.AmmoDef.DamageScaleDef.Characters :: Character damage multiplier; -1 = off, 0 = none; 0 or less elsewhere becomes 1.
+WeaponDefinition.AmmoDef.DamageScaleDef.SelfDamage :: Can damage its own grid.
+WeaponDefinition.AmmoDef.DamageScaleDef.Grids :: Large/small grid multipliers. Both -1 lets WeaponCore's default grid-size scaling apply (quirks.md).
+WeaponDefinition.AmmoDef.DamageScaleDef.Armor :: Armor, light, heavy and non-armor multipliers.
+WeaponDefinition.AmmoDef.DamageScaleDef.Custom :: Per-subtype multipliers.
+WeaponDefinition.AmmoDef.DamageScaleDef.Shields :: Shield multipliers and bypass.
+WeaponDefinition.AmmoDef.DamageScaleDef.FallOff :: Damage drop with distance.
+WeaponDefinition.AmmoDef.DamageScaleDef.HealthHitModifier :: Health taken from a projectile it hits (also by AoE); 0 or less becomes 1.
+WeaponDefinition.AmmoDef.DamageScaleDef.VoxelHitModifier :: Terrain damage multiplier; 0 or less becomes 1.
+WeaponDefinition.AmmoDef.DamageScaleDef.DamageType :: Kinetic or Energy for base, area, detonation and shield damage.
+WeaponDefinition.AmmoDef.DamageScaleDef.Deform :: Deformation settings.
+WeaponDefinition.AmmoDef.DamageScaleDef.ArmorForCutoff :: Armor multipliers used for BaseDamageCutoff (name only).
+WeaponDefinition.AmmoDef.DamageScaleDef.GridSizeForCutoff :: Grid-size multipliers used for BaseDamageCutoff (name only).
+WeaponDefinition.AmmoDef.DamageScaleDef.FallOffDef.Distance :: Distance where falloff starts, meters.
+WeaponDefinition.AmmoDef.DamageScaleDef.FallOffDef.MinMultipler :: Lowest damage fraction after falloff (0.0001-1).
+WeaponDefinition.AmmoDef.DamageScaleDef.GridSizeDef.Large :: Multiplier against large grids; -1 = unset.
+WeaponDefinition.AmmoDef.DamageScaleDef.GridSizeDef.Small :: Multiplier against small grids; -1 = unset.
+WeaponDefinition.AmmoDef.DamageScaleDef.ArmorDef.Armor :: Multiplier against all armor, stacked with Light/Heavy.
+WeaponDefinition.AmmoDef.DamageScaleDef.ArmorDef.Heavy :: Multiplier against heavy armor.
+WeaponDefinition.AmmoDef.DamageScaleDef.ArmorDef.Light :: Multiplier against light armor.
+WeaponDefinition.AmmoDef.DamageScaleDef.ArmorDef.NonArmor :: Multiplier against non-armor blocks.
+WeaponDefinition.AmmoDef.DamageScaleDef.CustomScalesDef.Types :: Subtypes and their multipliers.
+WeaponDefinition.AmmoDef.DamageScaleDef.CustomScalesDef.IgnoreAllOthers :: Legacy: damage only the listed blocks (see SkipOthers).
+WeaponDefinition.AmmoDef.DamageScaleDef.CustomScalesDef.SkipOthers :: NoSkip (others normal), Exclusive (only listed blocks), Inclusive (listed blocks skipped).
+WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Base :: Damage type of direct damage.
+WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.AreaEffect :: Damage type of area damage.
+WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Detonation :: Damage type of end-of-life damage.
+WeaponDefinition.AmmoDef.DamageScaleDef.DamageTypes.Shield :: Damage type against shields (bypass ammo is always energy).
+WeaponDefinition.AmmoDef.DamageScaleDef.ShieldDef.Modifier :: Multiplier against shields.
+WeaponDefinition.AmmoDef.DamageScaleDef.ShieldDef.Type :: Damages (Default) or heals shields.
+WeaponDefinition.AmmoDef.DamageScaleDef.ShieldDef.BypassModifier :: 0-1 passes that share through shields; -1 off; -2 to -1 changes the chance to pierce a damaged shield.
+WeaponDefinition.AmmoDef.DamageScaleDef.ShieldDef.HeatModifier :: Share of shield damage turned into shield heat; negative removes heat.
+WeaponDefinition.AmmoDef.DamageScaleDef.DeformDef.DeformType :: HitBlock, AllDamagedBlocks or NoDeform.
+WeaponDefinition.AmmoDef.DamageScaleDef.DeformDef.DeformDelay :: Ticks between deformation events.
+WeaponDefinition.AmmoDef.ShapeDef.Shape :: SphereShape or LineShape (deprecated; becomes a speed-sized sphere).
+WeaponDefinition.AmmoDef.ShapeDef.Diameter :: Sphere diameter, meters.
+WeaponDefinition.AmmoDef.ObjectsHitDef.MaxObjectsHit :: Most grids/projectiles damaged; 0 = no limit.
+WeaponDefinition.AmmoDef.ObjectsHitDef.CountBlocks :: Counts blocks, not just entities, toward MaxObjectsHit.
+WeaponDefinition.AmmoDef.ObjectsHitDef.SkipBlocksForAOE :: AoE hits do not count toward MaxObjectsHit.
+WeaponDefinition.AmmoDef.CustomBlocksDef.SubTypeId :: Block subtype.
+WeaponDefinition.AmmoDef.CustomBlocksDef.Modifier :: Damage multiplier against it.
+WeaponDefinition.AmmoDef.CustomBlocksDef.CutoffModifier :: Multiplier on BaseDamageCutoff against it.
+WeaponDefinition.AmmoDef.GraphicDef.ShieldHitDraw :: Draws the hit effect on shields.
+WeaponDefinition.AmmoDef.GraphicDef.VisualProbability :: Chance (0-1) the projectile's visuals and audio appear.
+WeaponDefinition.AmmoDef.GraphicDef.ModelName :: Projectile model path.
+WeaponDefinition.AmmoDef.GraphicDef.Particles :: Projectile, hit and eject particles.
+WeaponDefinition.AmmoDef.GraphicDef.Lines :: Tracer and trail.
+WeaponDefinition.AmmoDef.GraphicDef.Decals :: Hit decals by material.
+WeaponDefinition.AmmoDef.GraphicDef.AdvancedLines :: Multiple or offset lines, trails and billboards.
+WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.Ammo :: Particle that follows the projectile.
+WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.Hit :: Particle on hit.
+WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.Eject :: Particle for Ejection of type Particle.
+WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.WeaponEffect1Override :: Replaces the weapon's Effect1 when firing this ammo.
+WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.ShieldHit :: Particle on shield hits.
+WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.VoxelHit :: Particle on terrain hits.
+WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.WaterHit :: Particle on water hits.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.Tracer :: Tracer line.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerMaterial :: Legacy tracer material.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.ColorVariance :: Random color multiplier range.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.WidthVariance :: Random width added (negative narrows).
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.Trail :: Trail left behind.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.OffsetEffect :: Jagged offset effect (lightning).
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.DropParentVelocity :: Visuals ignore the shooter's velocity.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.OffsetEffectDef.MaxOffset :: How far segments stray; 0 = off.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.OffsetEffectDef.MinLength :: Shortest segment.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.OffsetEffectDef.MaxLength :: Longest segment (short segments on long tracers cost many billboards).
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.Enable :: Draws the tracer; off also disables the trail.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.Length :: Tracer length behind the projectile, meters.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.Width :: Tracer width.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.Color :: RGBA; values far above 1 glow.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.VisualFadeStart :: Ticks of firing before tracers start fading.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.VisualFadeEnd :: Ticks from fade start to invisible.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.Segmentation :: Moving segments along the tracer.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.Textures :: Tracer materials.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.TextureMode :: Normal, Cycle, Wave or Chaos texture order.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.AlwaysDraw :: Never culled (very long tracers only).
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.FactionColor :: DontUse, Foreground or Background faction color.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.SegmentDef.Material :: Legacy segment material.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.SegmentDef.SegmentLength :: Segment length.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.SegmentDef.SegmentGap :: Gap between segments.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.SegmentDef.Speed :: Segment speed along the tracer, m/s.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.SegmentDef.Color :: Segment color.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.SegmentDef.WidthMultiplier :: Segment width factor.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.SegmentDef.Reverse :: Segments move backwards.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.SegmentDef.UseLineVariance :: Applies the line's color/width variance.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.SegmentDef.ColorVariance :: Random color range.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.SegmentDef.WidthVariance :: Random width range.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.SegmentDef.Textures :: Segment materials.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.SegmentDef.Enable :: Turns segmentation on (TextureMode ignored).
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.SegmentDef.FactionColor :: Faction color option.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TrailDef.Enable :: Draws a trail.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TrailDef.Material :: Legacy trail material.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TrailDef.DecayTime :: Ticks each trail piece lasts (one line per tick; keep low).
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TrailDef.Color :: Trail color.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TrailDef.Back :: Trail starts at the tracer's back end.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TrailDef.CustomWidth :: Starting trail width.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TrailDef.UseWidthVariance :: Applies WidthVariance.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TrailDef.UseColorFade :: Fades by color instead of width.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TrailDef.Textures :: Trail materials.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TrailDef.TextureMode :: Normal, Cycle, Wave or Chaos.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TrailDef.AlwaysDraw :: Never culled.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TrailDef.FactionColor :: Faction color option.
+WeaponDefinition.AmmoDef.GraphicDef.DecalDef.MaxAge :: Ticks a decal lasts.
+WeaponDefinition.AmmoDef.GraphicDef.DecalDef.Map :: Hit material to decal material map.
+WeaponDefinition.AmmoDef.GraphicDef.DecalDef.TextureMapDef.HitMaterial :: Surface material hit.
+WeaponDefinition.AmmoDef.GraphicDef.DecalDef.TextureMapDef.DecalMaterial :: Decal to place.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Enable :: Turns advanced lines on (not for beams).
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.UseModelRotation :: Orients offsets to the projectile model instead of velocity.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.AdvLines :: Extra lines.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.AdvTrails :: Extra trails.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboards :: Extra quads.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AlwaysDraw :: Never culled.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.OnlyDrawIfAccelerationAligned :: Draws only when acceleration lines up with the line (thruster flames).
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.WidthFade :: Width fades to 0 over TimeRendered.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.ColorFade :: Color fades to 0 over TimeRendered.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.LengthAffectedByAccelAlignment :: Scales length (and width) by acceleration alignment.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AccelAccountForGrav :: Treats acceleration as if countering gravity.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AccelerationDotReq :: Required alignment value for the acceleration check.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.VelocityInheritence :: Share of velocity the line keeps.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.TimeRendered :: Ticks each line lasts; 0 becomes 1.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.DelayBetweenSpawns :: Ticks skipped between new lines.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.P0RandomOffset :: Random jitter of the start point.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.P1RandomOffset :: Random jitter of the end point.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.Width :: Line width.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.RotateSpeed :: Spin about the forward axis, degrees per second.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.MinViewDistance :: Not drawn when the camera is closer than this.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.MaxViewDistance :: Not drawn when the camera is further than this (crude LOD).
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AccelerationSizeMultiplier :: Scales the acceleration length; must not be 0.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.BlendType :: Billboard blend type.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.FactionColor :: Faction color option (multiplies the defined color).
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.Materials :: Materials, used in order per new line.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.P0 :: Start point (+X right, +Y up, +Z back).
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.P1 :: End point.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.Color :: Line color.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.DelayBetweenSpawnsOffset :: Shifts which ticks spawn lines.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.WidthFade :: Width fades to 0 over TimeRendered.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.ColorFade :: Color fades to 0 over TimeRendered.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.AlwaysDraw :: Never culled.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.TimeRendered :: Ticks each trail piece lasts; 0 becomes 1.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.DelayBetweenSpawns :: Ticks skipped between pieces; the last piece stretches meanwhile.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.RotateSpeed :: Spin about the forward axis, degrees per second.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.P0RandomOffset :: Random jitter of the trail point.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.Width :: Trail width.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.MinViewDistance :: Not spawned when the camera is closer.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.MaxViewDistance :: Not spawned when the camera is further.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.FactionColor :: Faction color option.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.BlendType :: Billboard blend type.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.Materials :: Materials, used in order.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.P0 :: Offset from the projectile center.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.Color :: Trail color.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.DelayBetweenSpawnsOffset :: Shifts which ticks spawn pieces.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.RotateSpeed :: Spin about the forward axis, degrees per second.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.MinViewDistance :: Not drawn when the camera is closer.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.MaxViewDistance :: Not drawn when the camera is further.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.FactionColor :: Faction color option.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.BlendType :: Billboard blend type.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.Materials :: Materials, used in order.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.P0 :: Corner 1.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.P1 :: Corner 2.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.P2 :: Corner 3.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.P3 :: Corner 4.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.Color :: Billboard color.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.DelayBetweenSpawns :: Ticks skipped between draws.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.DelayBetweenSpawnsOffset :: Shifts which ticks draw.
+WeaponDefinition.AmmoDef.BeamDef.Enable :: Hitscan beam. Intended with RateOfFire 3600; avoid firing beams into terrain.
+WeaponDefinition.AmmoDef.BeamDef.ConvergeBeams :: Visual beams converge on the real beam's hit.
+WeaponDefinition.AmmoDef.BeamDef.VirtualBeams :: One damaging beam carries all visual beams' damage (cheaper).
+WeaponDefinition.AmmoDef.BeamDef.RotateRealBeam :: The real beam moves between the visual beams.
+WeaponDefinition.AmmoDef.BeamDef.OneParticle :: One hit particle per weapon.
+WeaponDefinition.AmmoDef.BeamDef.FakeVoxelHitTicks :: Reuses a terrain hit result for this many ticks (saves CPU).
+WeaponDefinition.AmmoDef.FragmentDef.AmmoRound :: AmmoRound of the ammo to spawn; must be in the same weapon's Ammos.
+WeaponDefinition.AmmoDef.FragmentDef.Fragments :: Projectiles spawned.
+WeaponDefinition.AmmoDef.FragmentDef.Radial :: Start angle of the spread (90 = sideways).
+WeaponDefinition.AmmoDef.FragmentDef.BackwardDegrees :: Spread backwards (name only).
+WeaponDefinition.AmmoDef.FragmentDef.Degrees :: Spread cone, degrees.
+WeaponDefinition.AmmoDef.FragmentDef.Reverse :: Spawns backwards.
+WeaponDefinition.AmmoDef.FragmentDef.IgnoreArming :: Ignores the end-of-life arming rules.
+WeaponDefinition.AmmoDef.FragmentDef.DropVelocity :: Fragments do not inherit the parent's velocity.
+WeaponDefinition.AmmoDef.FragmentDef.Offset :: Spawn offset along the parent's path, meters (read from the parent).
+WeaponDefinition.AmmoDef.FragmentDef.MaxChildren :: Most fragment generations from the root; 0 = no limit.
+WeaponDefinition.AmmoDef.FragmentDef.TimedSpawns :: Spawns fragments on a timer while flying (needs Smart ammo).
+WeaponDefinition.AmmoDef.FragmentDef.FireSound :: Plays the weapon's fire sound per fragment spawn (name only).
+WeaponDefinition.AmmoDef.FragmentDef.AdvOffset :: XYZ spawn offset (read from the fragment ammo).
+WeaponDefinition.AmmoDef.FragmentDef.ArmWhenHit :: Being shot arms the projectile.
+WeaponDefinition.AmmoDef.FragmentDef.AdvRotationOffset :: Rotates the fragment's direction (read from the fragment ammo).
+WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.Enable :: Turns timed spawns on; Smart ammo only.
+WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.Interval :: Ticks between spawns (0 = every tick).
+WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.StartTime :: Ticks of flight before spawning starts.
+WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.MaxSpawns :: Most fragments spawned.
+WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.Proximity :: Spawns only within this distance of the target; 0 = anywhere.
+WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.ParentDies :: Parent dies after its last spawn.
+WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.PointAtTarget :: Fragments start pointed at the target.
+WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.GroupSize :: Spawns per group.
+WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.GroupDelay :: Ticks between groups.
+WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.PointType :: Direct (straight at), Lead (always fire with lead) or Predict (only if it can hit).
+WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.DirectAimCone :: Cone for Direct aiming, degrees.
+WeaponDefinition.AmmoDef.PatternDef.Patterns :: AmmoRounds fired or spawned in order instead of this ammo.
+WeaponDefinition.AmmoDef.PatternDef.Enable :: Turns the pattern on.
+WeaponDefinition.AmmoDef.PatternDef.TriggerChance :: Chance the pattern applies.
+WeaponDefinition.AmmoDef.PatternDef.SkipParent :: Weapon mode: leaves this ammo out of the pattern (otherwise it fires as well).
+WeaponDefinition.AmmoDef.PatternDef.Random :: Randomizes how many fire at once, not the order.
+WeaponDefinition.AmmoDef.PatternDef.RandomMin :: Fewest when random.
+WeaponDefinition.AmmoDef.PatternDef.RandomMax :: Most when random.
+WeaponDefinition.AmmoDef.PatternDef.PatternSteps :: Ammos per shot, stepping through the list; ignored when Random.
+WeaponDefinition.AmmoDef.PatternDef.Mode :: Weapon, Fragment, Both or Never.
+WeaponDefinition.AmmoDef.EjectionDef.Speed :: Ejection speed along the ejector dummy, m/s.
+WeaponDefinition.AmmoDef.EjectionDef.SpawnChance :: Chance per shot (0-1).
+WeaponDefinition.AmmoDef.EjectionDef.Type :: Particle or Item.
+WeaponDefinition.AmmoDef.EjectionDef.CompDef :: The item to eject.
+WeaponDefinition.AmmoDef.EjectionDef.SpeedVariance :: Random speed added.
+WeaponDefinition.AmmoDef.EjectionDef.DirectionVariance :: Random direction added per axis.
+WeaponDefinition.AmmoDef.EjectionDef.Rotation :: Spin, radians per second per axis.
+WeaponDefinition.AmmoDef.EjectionDef.RotationVariance :: Random spin added.
+WeaponDefinition.AmmoDef.EjectionDef.ComponentDef.ItemName :: Component item to eject.
+WeaponDefinition.AmmoDef.EjectionDef.ComponentDef.ItemLifeTime :: How long it stays in the world.
+WeaponDefinition.AmmoDef.EjectionDef.ComponentDef.Delay :: Ticks after the shot.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.ByBlockHit :: Splash on each block hit.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLife :: Splash when the projectile ends (detonation).
+WeaponDefinition.AmmoDef.AreaOfDamageDef.ByBlockHitDef.Enable :: Turns it on.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.ByBlockHitDef.Radius :: Radius, meters.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.ByBlockHitDef.Damage :: Damage.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.ByBlockHitDef.Depth :: Max depth, meters; 0 = the radius.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.ByBlockHitDef.MaxAbsorb :: Soft cap on damage; with Pooled, cap per block.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.ByBlockHitDef.Falloff :: NoFalloff, Linear, Curve, InvCurve, Squeeze, Pooled or Exponential.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.ByBlockHitDef.Shape :: Round or Diamond (cheaper).
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.Enable :: Turns it on.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.Radius :: Radius, meters.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.Damage :: Damage.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.Depth :: Max depth, meters; 0 = the radius.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.MaxAbsorb :: Soft cap on damage; with Pooled, cap per block.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.Falloff :: NoFalloff, Linear, Curve, InvCurve, Squeeze, Pooled or Exponential.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.ArmOnlyOnHit :: Detonates only after hitting something (not when shot down or timed out).
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.MinArmingTime :: Ticks before it can detonate; also gates fragments.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.NoVisuals :: No explosion visuals.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.NoSound :: No explosion sound.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.ParticleScale :: Explosion particle scale.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.CustomParticle :: Explosion particle SubtypeId.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.CustomSound :: Explosion sound SubtypeId; `None` for silence.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.Shape :: Round or Diamond (cheaper).
+WeaponDefinition.AmmoDef.EwarDef.Enable :: Turns EWAR on and base and area damage off.
+WeaponDefinition.AmmoDef.EwarDef.Type :: EnergySink, Emp, Offense, Nav, Dot, AntiSmart, JumpNull, Anchor, Tractor, Pull, Push (and newer types in the enum).
+WeaponDefinition.AmmoDef.EwarDef.Mode :: Effect (on hit) or Field (area).
+WeaponDefinition.AmmoDef.EwarDef.Strength :: Effect strength.
+WeaponDefinition.AmmoDef.EwarDef.Radius :: Radius, meters.
+WeaponDefinition.AmmoDef.EwarDef.Duration :: Ticks the effect lasts.
+WeaponDefinition.AmmoDef.EwarDef.StackDuration :: Stacks add their durations.
+WeaponDefinition.AmmoDef.EwarDef.Depletable :: The effect wears down as it is used.
+WeaponDefinition.AmmoDef.EwarDef.MaxStacks :: Most stacks on one target.
+WeaponDefinition.AmmoDef.EwarDef.NoHitParticle :: No hit particle.
+WeaponDefinition.AmmoDef.EwarDef.Force :: Push/pull settings.
+WeaponDefinition.AmmoDef.EwarDef.Field :: Field pulse settings.
+WeaponDefinition.AmmoDef.EwarDef.FieldDef.Interval :: Ticks between pulses.
+WeaponDefinition.AmmoDef.EwarDef.FieldDef.PulseChance :: Chance (0-100) each entity is hit by a pulse.
+WeaponDefinition.AmmoDef.EwarDef.FieldDef.GrowTime :: Ticks to reach full size.
+WeaponDefinition.AmmoDef.EwarDef.FieldDef.HideModel :: Hides the field bubble.
+WeaponDefinition.AmmoDef.EwarDef.FieldDef.ShowParticle :: Shows the block damage effect.
+WeaponDefinition.AmmoDef.EwarDef.FieldDef.TriggerRange :: Range that triggers the field.
+WeaponDefinition.AmmoDef.EwarDef.FieldDef.Particle :: Particle at the field.
+WeaponDefinition.AmmoDef.EwarDef.PushPullDef.ForceFrom :: Where the force comes from.
+WeaponDefinition.AmmoDef.EwarDef.PushPullDef.ForceTo :: Where the force points to.
+WeaponDefinition.AmmoDef.EwarDef.PushPullDef.Position :: Where the force is applied.
+WeaponDefinition.AmmoDef.EwarDef.PushPullDef.DisableRelativeMass :: Ignores target mass.
+WeaponDefinition.AmmoDef.EwarDef.PushPullDef.TractorRange :: Tractor reach.
+WeaponDefinition.AmmoDef.EwarDef.PushPullDef.ShooterFeelsForce :: The shooter feels the opposite force.
+WeaponDefinition.AmmoDef.AreaDamageDef.AreaEffectRadius :: Legacy (WC1) radius.
+WeaponDefinition.AmmoDef.AreaDamageDef.AreaEffectDamage :: Legacy (WC1) damage.
+WeaponDefinition.AmmoDef.AreaDamageDef.AreaEffect :: Legacy (WC1) effect type, including AntiSmart (MES reads it).
+WeaponDefinition.AmmoDef.AreaDamageDef.Pulse :: Legacy pulse.
+WeaponDefinition.AmmoDef.AreaDamageDef.Detonation :: Legacy detonation.
+WeaponDefinition.AmmoDef.AreaDamageDef.Explosions :: Legacy explosion visuals.
+WeaponDefinition.AmmoDef.AreaDamageDef.EwarFields :: Legacy EWAR fields.
+WeaponDefinition.AmmoDef.AreaDamageDef.Base :: Legacy base area.
+WeaponDefinition.AmmoDef.AreaDamageDef.AreaInfluence.Radius :: Legacy radius.
+WeaponDefinition.AmmoDef.AreaDamageDef.AreaInfluence.EffectStrength :: Legacy strength.
+WeaponDefinition.AmmoDef.AreaDamageDef.PulseDef.Interval :: Legacy pulse interval.
+WeaponDefinition.AmmoDef.AreaDamageDef.PulseDef.PulseChance :: Legacy pulse chance.
+WeaponDefinition.AmmoDef.AreaDamageDef.PulseDef.GrowTime :: Legacy grow time.
+WeaponDefinition.AmmoDef.AreaDamageDef.PulseDef.HideModel :: Legacy hide model.
+WeaponDefinition.AmmoDef.AreaDamageDef.PulseDef.ShowParticle :: Legacy show particle.
+WeaponDefinition.AmmoDef.AreaDamageDef.PulseDef.Particle :: Legacy particle.
+WeaponDefinition.AmmoDef.AreaDamageDef.EwarFieldsDef.Duration :: Legacy duration.
+WeaponDefinition.AmmoDef.AreaDamageDef.EwarFieldsDef.StackDuration :: Legacy stack duration.
+WeaponDefinition.AmmoDef.AreaDamageDef.EwarFieldsDef.Depletable :: Legacy depletable.
+WeaponDefinition.AmmoDef.AreaDamageDef.EwarFieldsDef.TriggerRange :: Legacy trigger range.
+WeaponDefinition.AmmoDef.AreaDamageDef.EwarFieldsDef.MaxStacks :: Legacy max stacks.
+WeaponDefinition.AmmoDef.AreaDamageDef.EwarFieldsDef.Force :: Legacy force.
+WeaponDefinition.AmmoDef.AreaDamageDef.EwarFieldsDef.DisableParticleEffect :: Legacy particle switch.
+WeaponDefinition.AmmoDef.AreaDamageDef.EwarFieldsDef.PushPullDef.ForceFrom :: Legacy force origin.
+WeaponDefinition.AmmoDef.AreaDamageDef.EwarFieldsDef.PushPullDef.ForceTo :: Legacy force target.
+WeaponDefinition.AmmoDef.AreaDamageDef.EwarFieldsDef.PushPullDef.Position :: Legacy force position.
+WeaponDefinition.AmmoDef.AreaDamageDef.EwarFieldsDef.PushPullDef.DisableRelativeMass :: Legacy mass switch.
+WeaponDefinition.AmmoDef.AreaDamageDef.EwarFieldsDef.PushPullDef.TractorRange :: Legacy tractor range.
+WeaponDefinition.AmmoDef.AreaDamageDef.EwarFieldsDef.PushPullDef.ShooterFeelsForce :: Legacy recoil switch.
+WeaponDefinition.AmmoDef.AreaDamageDef.DetonateDef.DetonateOnEnd :: Legacy detonate at end of life.
+WeaponDefinition.AmmoDef.AreaDamageDef.DetonateDef.ArmOnlyOnHit :: Legacy arm on hit.
+WeaponDefinition.AmmoDef.AreaDamageDef.DetonateDef.DetonationRadius :: Legacy detonation radius.
+WeaponDefinition.AmmoDef.AreaDamageDef.DetonateDef.DetonationDamage :: Legacy detonation damage.
+WeaponDefinition.AmmoDef.AreaDamageDef.DetonateDef.MinArmingTime :: Legacy arming time.
+WeaponDefinition.AmmoDef.AreaDamageDef.ExplosionDef.NoVisuals :: Legacy no visuals.
+WeaponDefinition.AmmoDef.AreaDamageDef.ExplosionDef.NoSound :: Legacy no sound.
+WeaponDefinition.AmmoDef.AreaDamageDef.ExplosionDef.Scale :: Legacy scale.
+WeaponDefinition.AmmoDef.AreaDamageDef.ExplosionDef.CustomParticle :: Legacy particle.
+WeaponDefinition.AmmoDef.AreaDamageDef.ExplosionDef.CustomSound :: Legacy sound.
+WeaponDefinition.AmmoDef.AreaDamageDef.ExplosionDef.NoShrapnel :: Legacy no shrapnel.
+WeaponDefinition.AmmoDef.AreaDamageDef.ExplosionDef.NoDeformation :: Legacy no deformation.
+WeaponDefinition.AmmoDef.AmmoAudioDef.TravelSound :: Sound around the projectile in flight.
+WeaponDefinition.AmmoDef.AmmoAudioDef.HitSound :: Default hit sound; needed for any hit sound to play.
+WeaponDefinition.AmmoDef.AmmoAudioDef.HitPlayChance :: Chance (0-1) a hit sound plays.
+WeaponDefinition.AmmoDef.AmmoAudioDef.HitPlayShield :: Plays a hit sound on shields.
+WeaponDefinition.AmmoDef.AmmoAudioDef.VoxelHitSound :: Terrain hit sound.
+WeaponDefinition.AmmoDef.AmmoAudioDef.PlayerHitSound :: Character hit sound.
+WeaponDefinition.AmmoDef.AmmoAudioDef.FloatingHitSound :: Floating object hit sound.
+WeaponDefinition.AmmoDef.AmmoAudioDef.ShieldHitSound :: Shield hit sound.
+WeaponDefinition.AmmoDef.AmmoAudioDef.ShotSound :: Firing sound, used when the weapon's is empty.
+WeaponDefinition.AmmoDef.AmmoAudioDef.WaterHitSound :: Water hit sound (Water Mod).
+WeaponDefinition.AmmoDef.AmmoAudioDef.OverrideShotSound :: Always uses ShotSound over the weapon's.
+WeaponDefinition.AmmoDef.TrajectoryDef.MaxTrajectory :: Furthest the projectile or beam travels, meters. Also caps the weapon's targeting range.
+WeaponDefinition.AmmoDef.TrajectoryDef.AccelPerSec :: Acceleration, m/s per second; starts at the shooter's velocity.
+WeaponDefinition.AmmoDef.TrajectoryDef.DesiredSpeed :: Top speed, m/s. Very high speeds pass through terrain.
+WeaponDefinition.AmmoDef.TrajectoryDef.TargetLossDegree :: Smart ammo drops a target that falls outside this cone from its nose; 0 = off. Breaks orbiting drones (quirks.md).
+WeaponDefinition.AmmoDef.TrajectoryDef.TargetLossTime :: Ticks without a target before it gives up; 0 = off.
+WeaponDefinition.AmmoDef.TrajectoryDef.MaxLifeTime :: Lifetime in ticks; 0 = off. Always set one.
+WeaponDefinition.AmmoDef.TrajectoryDef.DeaccelTime :: EWAR and mines: ticks to slow to a stop at range end.
+WeaponDefinition.AmmoDef.TrajectoryDef.SpeedVariance :: Random amount taken off DesiredSpeed.
+WeaponDefinition.AmmoDef.TrajectoryDef.RangeVariance :: Random amount taken off MaxTrajectory.
+WeaponDefinition.AmmoDef.TrajectoryDef.Guidance :: None (shell), TravelTo (flies to the aim point), Smart (homing, uses Smarts/Approaches), DroneAdvanced, or the Detect* mine types.
+WeaponDefinition.AmmoDef.TrajectoryDef.Smarts :: Homing behaviour for Smart and drone ammo.
+WeaponDefinition.AmmoDef.TrajectoryDef.Mines :: Mine behaviour for Detect* guidance.
+WeaponDefinition.AmmoDef.TrajectoryDef.GravityMultiplier :: Natural gravity pull on the projectile; above 0 to enable.
+WeaponDefinition.AmmoDef.TrajectoryDef.MaxTrajectoryTime :: Ticks of firing before beams reach full range (name only).
+WeaponDefinition.AmmoDef.TrajectoryDef.Approaches :: Ordered flight stages for Smart ammo; when the last ends, plain Smart homing resumes.
+WeaponDefinition.AmmoDef.TrajectoryDef.TotalAcceleration :: Delta-v budget (m/s) for thrust and turning, Smart only; 0 = unlimited.
+WeaponDefinition.AmmoDef.TrajectoryDef.OnHit :: Effects that tick after a hit (stick, proc fragments).
+WeaponDefinition.AmmoDef.TrajectoryDef.DragPerSecond :: Speed lost per second of age; turrets cannot lead dumb ammo with drag reliably.
+WeaponDefinition.AmmoDef.TrajectoryDef.DragMinSpeed :: Drag never slows it below this, m/s.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.Inaccuracy :: Random miss distance in meters; 0 = perfect.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.Aggressiveness :: How hard it steers toward the target (3-5 is typical).
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxLateralThrust :: Turn sharpness limit (cheaper than SteeringLimit).
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.TrackingDelay :: Distance flown, in shape diameters, before homing starts.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxChaseTime :: Ticks it chases one target before re-targeting.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.OverideTarget :: The projectile picks its own targets instead of the weapon's (upstream spelling).
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxTargets :: Targets it may switch through before ending; 0 = unlimited, 1 = keep the first.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.NoTargetExpire :: Dies at TargetLossTime if it never had a target.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.Roam :: Roams the area after losing its target.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.KeepAliveAfterTargetLoss :: Survives losing its target instead of dying early.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.OffsetRatio :: Strength of random path wander (0-1).
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.OffsetTime :: Ticks between wander changes.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.CheckFutureIntersection :: Obstacle avoidance.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.NavAcceleration :: Steering bias; 0 = half Aggressiveness, below 0 = off.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.AccelClearance :: No thrust until clear of the grid and past TrackingDelay.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.SteeringLimit :: Turn limit in degrees (about 150 to start); 0 = none. Costlier, more realistic steering.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.FocusOnly :: Only the HUD/AI focus target; follows focus changes unless MaxTargets is 1.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.OffsetMinRange :: Wander stops inside this range of the target.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.FocusEviction :: With FocusOnly: losing the focus target loses the projectile's target.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.ScanRange :: Range defending grids see it from (so their PD can engage); 0 = never screened.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.NoSteering :: Flies straight (still wanders); no target following.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.FutureIntersectionRange :: Look-ahead for avoidance; 0 = speed plus diameter.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MinTurnSpeed :: Speed below which it does not turn hard (stops spinning in place).
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.NoTargetApproach :: Approaches may start before it has ever had a target (quirks.md).
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.AltNavigation :: Zero Effort Miss navigation instead of ProNav (more direct).
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.IgnoreAntiSmarts :: Flares and other anti-smart EWAR cannot divert it.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.RestartCondition :: Wait, MoveToPrevious, MoveToNext or ForceRestart when the end comes before the start.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.StartCondition1 :: First start condition.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.EndCondition1 :: First end condition.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.Up :: Up reference for this stage.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.PositionB :: Reference position B (Origin, Shooter, Target, Surface, MidPoint, PositionA, stored positions).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AngleOffset :: Rotates the up and forward directions (0-1).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.Start1Value :: Threshold for StartCondition1.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.End1Value :: Threshold for EndCondition1.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.LeadDistance :: Extra lead along the forward direction, meters.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.DesiredElevation :: Height above the elevation reference, meters.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AccelMulti :: Acceleration factor in this stage.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.SpeedCapMulti :: Speed cap factor; keep it at or below 1.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AdjustPositionC :: Re-reads PositionC every tick.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.CanExpireOnceStarted :: The stage may end the projectile once it has started.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AlternateParticle :: Particle for this stage; blank keeps the default.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AlternateSound :: Sound for this stage; blank keeps the default.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AlternateModel :: Model for this stage.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.OnRestartRevertTo :: Stage to return to on restart (name only).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.StartParticle :: Particle when the stage starts.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AdjustPositionB :: Re-reads PositionB every tick.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AdjustUp :: Re-reads the up direction every tick.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.PushLeadByTravelDistance :: Moves the lead point by the distance flown.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.TrackingDistance :: Distance flown before it turns onto the stage's heading.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.StartCondition2 :: Second start condition.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.Start2Value :: Threshold for StartCondition2.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.EndCondition2 :: Second end condition.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.End2Value :: Threshold for EndCondition2.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.Elevation :: Reference the desired elevation is measured from.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ElevationTolerance :: Extra meters allowed for elevation conditions (collision size is added).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.Operators :: How start and end conditions combine (And/Or).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.StartEvent :: What happens when the stage starts.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.EndEvent :: What happens when the stage ends.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.TotalAccelMulti :: TotalAcceleration factor in this stage.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.DeAccelMulti :: Deceleration factor in this stage.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.Orbit :: Orbits the reference position.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.OrbitRadius :: Orbit distance beyond the reference's size.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.OffsetTime :: Ticks between offset radius changes.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.OffsetMinRadius :: Smallest offset from the position.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.NoTimedSpawns :: No timed fragment spawns during this stage.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.OffsetMaxRadius :: Largest offset from the position.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ForceRestart :: Applies RestartCondition whenever the end is met.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.PositionC :: Reference position C (the usual aim point).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.DisableAvoidance :: No obstacle avoidance in this stage.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.StoredStartId :: Stage whose stored start position this one reads.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.StoredEndId :: Stage whose stored end position this one reads.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.RestartList :: Weighted list of stages to jump to on restart.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.StoredStartType :: What to store at the start (same options as PositionB).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.StoredEndType :: What to store at the end.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.LeadRotateElevatePositionB :: Applies lead, rotation and elevation to PositionB.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.LeadRotateElevatePositionC :: Applies lead, rotation and elevation to PositionC.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.NoElevationLead :: Leaves lead out of the elevation maths (name only).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.IgnoreAntiSmart :: Anti-smart effects cannot retarget this stage.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.HeatRefund :: Heat refunded to the weapon on the start/end event.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AngleVariance :: Random range added to AngleOffset; 0,0 = off.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ReloadRefund :: Refunds a reload (for MaxReloads).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelRotateTime :: Ticks for the model to turn to the target; 0 = off, 1 = instant.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.Forward :: Forward reference for this stage.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AdjustForward :: Re-reads forward every tick.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ToggleIngoreVoxels :: Flips IgnoreVoxels for this stage (upstream spelling).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.SelfAvoidance :: With avoidance on: steers around its own grid.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.TargetAvoidance :: With avoidance on: steers around the target.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.SelfPhasing :: Passes through its own grid harmlessly.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.TrajectoryRelativeToB :: Steers relative to PositionB instead of PositionC (with Orbit it can orbit itself; quirks.md).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.EndCondition3 :: Third end condition.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.End3Value :: Threshold for EndCondition3.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.SwapNavigationType :: Uses the other navigation (ProNav or Zero Effort) in this stage.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ElevationRelativeToC :: Measures elevation from PositionC instead of PositionB.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.EndCondition4 :: Fourth end condition.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.End4Value :: Threshold for EndCondition4.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.EndCondition5 :: Fifth end condition.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.End5Value :: Threshold for EndCondition5.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.DockOnEnd :: Ending the projectile here skips end-of-life effects and fragments.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AlternateModelForwardUp :: Model faces the stage's forward/up instead of the target.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelForwards :: Model forward reference (ModelRelativeTo; see the enum mismatch in quirks.md).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelUp :: Model up reference (ModelRelativeTo).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelMaximumAngleToRotate :: Model turn rate limit, degrees per second (costlier than ModelRotateTime; needs AlternateModelForwardUp; not on the first stage).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.WeightedIdListDef.ApproachId :: Stage index to jump to.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.WeightedIdListDef.Weight :: Random roll range; the highest roll wins.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.WeightedIdListDef.End1WeightMod :: Weight factor when EndCondition1 is met; 0 = off; double.MaxValue = pick at once.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.WeightedIdListDef.End2WeightMod :: Weight factor when EndCondition2 is met.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.WeightedIdListDef.MaxRuns :: Times this entry may be picked; 0 = unlimited.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.WeightedIdListDef.End3WeightMod :: Weight factor when EndCondition3 is met.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.WeightedIdListDef.End4WeightMod :: Weight factor when EndCondition4 is met.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.WeightedIdListDef.End5WeightMod :: Weight factor when EndCondition5 is met.
+WeaponDefinition.AmmoDef.TrajectoryDef.MinesDef.DetectRadius :: Radius that triggers the mine.
+WeaponDefinition.AmmoDef.TrajectoryDef.MinesDef.DeCloakRadius :: Radius where a cloaked mine shows.
+WeaponDefinition.AmmoDef.TrajectoryDef.MinesDef.FieldTime :: Ticks the mine stays armed.
+WeaponDefinition.AmmoDef.TrajectoryDef.MinesDef.Cloak :: Mine is invisible until close.
+WeaponDefinition.AmmoDef.TrajectoryDef.MinesDef.Persist :: Mine survives after triggering.
+WeaponDefinition.AmmoDef.TrajectoryDef.OnHitDef.Duration :: Ticks the on-hit effect lasts.
+WeaponDefinition.AmmoDef.TrajectoryDef.OnHitDef.ProcInterval :: Ticks between procs.
+WeaponDefinition.AmmoDef.TrajectoryDef.OnHitDef.ProcAmount :: Damage or effect per proc.
+WeaponDefinition.AmmoDef.TrajectoryDef.OnHitDef.ProcOnVoxels :: Procs on terrain hits too.
+WeaponDefinition.AmmoDef.TrajectoryDef.OnHitDef.FragOnProc :: Spawns fragments on each proc.
+WeaponDefinition.AmmoDef.TrajectoryDef.OnHitDef.DieOnEnd :: Dies when the effect ends.
+WeaponDefinition.AmmoDef.TrajectoryDef.OnHitDef.StickOnHit :: Sticks to what it hits.
+WeaponDefinition.AmmoDef.TrajectoryDef.OnHitDef.AlignFragtoImpactAngle :: Fragments align to the impact angle.
+WeaponDefinition.AmmoDef.Randomize.Start :: Range start (the `Random(start, end)` helper).
+WeaponDefinition.AmmoDef.Randomize.End :: Range end.
+
+[api]
+ToggleWeaponFire :: Sets the fire trigger. Ignored while the weapon's shoot mode is AiShoot (quirks.md §10).
+FireWeaponOnce :: Fires one shot now if the weapon can.
+SetWeaponTarget :: Forces a target on one weapon part; the weapon still needs to be able to track it.
+GetWeaponTarget :: Current target of one weapon part, with flags for projectile and manual targets.
+IsWeaponReadyToFire :: True when the weapon is loaded, powered and not cooling down; optional alignment check.
+GetMaxWeaponRange :: Weapon range in metres; 0 until the weapon platform is ready (quirks.md §10).
+SetBlockTrackingRange :: Sets the targeting range; clamped to the weapon's limits and skipped before the platform is ready.
+GetSortedThreats :: The grid AI's threat list with threat scores, nearest first; capped by the server targeting range.
+GetObstructions :: Entities the grid AI treats as obstructions.
+GetAiFocus :: The grid's focus (painted) target for a priority slot.
+SetAiFocus :: Sets the grid's focus target. Server side or synced by WeaponCore.
+GetProjectilesLockedOn :: Whether smart projectiles are locked on an entity, how many, and the time since the last lock.
+HasCoreWeapon :: True if the block carries a WeaponCore weapon.
+GetAllCoreWeapons :: Definition IDs of every block that carries a WeaponCore weapon.
+GetNpcSafeWeapons :: Weapon block IDs WeaponCore marks safe for NPC use.
+GetAllWeaponDefinitions :: Every weapon definition as protobuf bytes. Load(getWeaponDefinitions: true) deserializes them into WeaponDefinitions with the API's own struct copy (CoreSystemsApiDefs.cs).
+GetActiveAmmo :: AmmoRound of the loaded ammo.
+SetActiveAmmo :: Switches ammo by AmmoRound.
+DisableRequiredPower :: Lets the weapon fire without power; the terminal may still show a power warning.
+GetHeatLevel :: Current heat as a fraction.
+GetConstructEffectiveDps :: Summed DPS of the construct's weapons, the value WeaponCore uses for threat scores.
+IsTargetValid :: Whether a weapon may target an entity, optionally checking threat type and relations.
+AddProjectileCallback :: Registers a callback for projectile events of one weapon part.
+SetValidateWeaponTargetFunc :: Lets a mod veto targets per weapon. Not networked: run it on every machine or sync it yourself.
+GetMagazineMap :: The loaded magazine and ammo of one weapon part.
+SetMagazine :: Selects a magazine by definition ID, optionally forcing a reload.
+ForceReload :: Starts a reload now.
+GetBlockWeaponMap :: Weapon part names and IDs on a block (for weaponId arguments).
