@@ -1,4 +1,4 @@
-# se-dev-weaponcore
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png"><img src=".github/assets/banner-light.png" width="100%" alt="se-dev-weaponcore: Write and debug WeaponCore weapon and ammo definitions."></picture></p>
 
 An agent skill for building and debugging [WeaponCore](https://github.com/Ash-LikeSnow/WeaponCore) weapons in Space Engineers 1: [CoreParts](https://github.com/Ash-LikeSnow/CoreParts) weapon, ammo, armor and upgrade definitions, turrets, targeting and point defence, guided ammo and drones, damage, and the WeaponCore API for mods, plugins and PB scripts.
 
