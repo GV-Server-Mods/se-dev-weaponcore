@@ -1,6 +1,6 @@
 """Check the skill stays loadable by any agent: size budgets, frontmatter, paths and section references.
 
-Adapted from tools/check_skill.py in the se-dev-seut skill (GV-Server-Mods/se-dev-seut), by the same author.
+Adapted from tools/check_skill.py in the se-dev-blender skill (GV-Server-Mods/se-dev-blender), by the same author.
 
   python tools/check_skill.py          report problems; exit 1 if any
   python tools/check_skill.py --sizes  also list every file's estimated tokens

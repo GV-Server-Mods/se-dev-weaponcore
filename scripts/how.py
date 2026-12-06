@@ -16,7 +16,7 @@ references/definition_fields/ print last. With no
 heading match, it lists the sections whose own text has the most of the words, so you can open the right one.
 Output stops near --max tokens (default 1,600, about 6,400 characters, so with its notes it stays under
 Cline's 8,000-character cut of a tool result). Python 3.8 or later.
-Adapted from scripts/how.py in the se-dev-seut skill (GV-Server-Mods/se-dev-seut), by the same author.
+Adapted from scripts/how.py in the se-dev-blender skill (GV-Server-Mods/se-dev-blender), by the same author.
 """
 import argparse, os, re, sys
 
