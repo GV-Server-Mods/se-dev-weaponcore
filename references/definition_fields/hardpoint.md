@@ -55,7 +55,7 @@ Reached as: `WeaponDefinition.HardPoint.Loading`, `ContainerDefinition.WeaponDef
 | `DeterministicSpin` | `bool` | 17 | false | `false` | Barrel spin always returns to fixed positions (less smooth). |
 | `SpinFree` | `bool` | 18 | false | `true` | Barrels keep spinning while not firing. |
 | `StayCharged` | `bool` | 19 | false | `false` | Recharges whenever the power store is not full. |
-| `MagsToLoad` | `int` | 20 | 0 | `1` | Physical magazines used per reload. |
+| `MagsToLoad` | `int` | 20 | 0 | `1` | Physical magazines used per reload, capped by the magazines in the weapon's inventory: size InventorySize to hold them at the fill share. |
 | `MaxActiveProjectiles` | `int` | 21 | 0 | `0` | Most Smart or drone projectiles in flight at once. |
 | `MaxReloads` | `int` | 22 | 0 | `0` | Most reloads in the weapon's lifetime; 0 = unlimited. |
 | `GoHomeToReload` | `bool` | 23 | false | `false` | Turret returns to its home angles to reload. |

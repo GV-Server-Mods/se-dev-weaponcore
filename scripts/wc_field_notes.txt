@@ -253,7 +253,7 @@ WeaponDefinition.HardPointDef.LoadingDef.GiveUpAfter :: Stops a FireFull burst a
 WeaponDefinition.HardPointDef.LoadingDef.DeterministicSpin :: Barrel spin always returns to fixed positions (less smooth).
 WeaponDefinition.HardPointDef.LoadingDef.SpinFree :: Barrels keep spinning while not firing.
 WeaponDefinition.HardPointDef.LoadingDef.StayCharged :: Recharges whenever the power store is not full.
-WeaponDefinition.HardPointDef.LoadingDef.MagsToLoad :: Physical magazines used per reload.
+WeaponDefinition.HardPointDef.LoadingDef.MagsToLoad :: Physical magazines used per reload, capped by the magazines in the weapon's inventory: size InventorySize to hold them at the fill share.
 WeaponDefinition.HardPointDef.LoadingDef.MaxActiveProjectiles :: Most Smart or drone projectiles in flight at once.
 WeaponDefinition.HardPointDef.LoadingDef.MaxReloads :: Most reloads in the weapon's lifetime; 0 = unlimited.
 WeaponDefinition.HardPointDef.LoadingDef.GoHomeToReload :: Turret returns to its home angles to reload.
