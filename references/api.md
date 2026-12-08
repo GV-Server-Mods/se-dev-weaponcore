@@ -29,7 +29,8 @@ Copy the files from the WeaponCore version your players run (the Workshop build 
 
 Details and code in [`quirks.md`](quirks.md) §10:
 
-- `ToggleWeaponFire(on)` does nothing on a weapon in **Auto (AI Controlled)** shoot mode; save the block on Mouse Control. There is no API setter for the mode.
+- `ToggleWeaponFire(on)` does nothing on a weapon in **Auto (AI Controlled)** shoot mode. The API has no setter for the mode; a mod sets it with the terminal property `WC_Shoot Mode`, otherwise save the block on Mouse Control.
+- `ToggleWeaponFire(on)` on guided ammo or a turret waits for a target unless the weapon has `AllowNoTargetFiring`.
 - `GetMaxWeaponRange` returns 0 and `SetBlockTrackingRange` is skipped until the weapon platform is ready, which takes a moment after a grid spawns or a block is built.
 - `SetBlockTrackingRange` clamps to the weapon's own maximum.
 - Threat lists skip grids with no threat score (unarmed or unpowered) unless painted.

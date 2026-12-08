@@ -37,7 +37,7 @@ A CoreParts mod is C# that fills one `ContainerDefinition` and sends it to Weapo
 - **Prediction:** `Advanced` behaves exactly like `Accurate`.
 - **Point defence:** `LockedSmartOnly` is inverted; use `DisableSupportingPD = true`. A fixed weapon fires at missiles on its own only with Smart or Drone ammo.
 - **Damage:** large-grid weapons deal 25% to small grids only when both grid scales are below 0; there is no 4× buff.
-- **API:** `ToggleWeaponFire` is ignored in "Auto (AI Controlled)" shoot mode; save script-fired weapons on Mouse Control.
+- **API:** `ToggleWeaponFire` is ignored in "Auto (AI Controlled)" shoot mode (a mod can set the mode with the terminal property `WC_Shoot Mode`), and waits for a target on guided ammo and turrets.
 
 ## Reference files
 
