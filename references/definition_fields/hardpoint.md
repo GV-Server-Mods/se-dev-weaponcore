@@ -45,7 +45,7 @@ Reached as: `WeaponDefinition.HardPoint.Loading`, `ContainerDefinition.WeaponDef
 | `MaxHeat` | `int` | 7 | 0 | `70000` | Heat at which the weapon overheats. |
 | `HeatSinkRate` | `int` | 8 | 0 | `9000000` | Heat removed per second. |
 | `Cooldown` | `float` | 9 | 0 | `.95f` | Fraction of MaxHeat to cool below before firing again after an overheat; clamped to 0-0.95.; **Documented as:** the comment says 0.2-0.95; the clamp is 0-0.95. |
-| `DelayUntilFire` | `int` | 10 | 0 | `0` | Ticks of wind-up before the first shot. |
+| `DelayUntilFire` | `int` | 10 | 0 | `0` | Ticks of wind-up before the first shot of every magazine and burst; WeaponCore's DPS and rate figures leave it out. |
 | `ShotsInBurst` | `int` | 11 | 0 | `0` | Shots per burst; 0 = no bursts. A reload resets the count (quirks.md). |
 | `DelayAfterBurst` | `int` | 12 | 0 | `0` | Ticks between bursts. |
 | `DegradeRof` | `bool` | 13 | false | `false` | Lowers rate of fire as heat rises (see DegradeRofSettings). |

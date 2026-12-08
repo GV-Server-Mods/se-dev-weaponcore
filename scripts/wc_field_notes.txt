@@ -243,7 +243,7 @@ WeaponDefinition.HardPointDef.LoadingDef.HeatPerShot :: Heat added per shot.
 WeaponDefinition.HardPointDef.LoadingDef.MaxHeat :: Heat at which the weapon overheats.
 WeaponDefinition.HardPointDef.LoadingDef.HeatSinkRate :: Heat removed per second.
 WeaponDefinition.HardPointDef.LoadingDef.Cooldown :: Fraction of MaxHeat to cool below before firing again after an overheat; clamped to 0-0.95.
-WeaponDefinition.HardPointDef.LoadingDef.DelayUntilFire :: Ticks of wind-up before the first shot.
+WeaponDefinition.HardPointDef.LoadingDef.DelayUntilFire :: Ticks of wind-up before the first shot of every magazine and burst; WeaponCore's DPS and rate figures leave it out.
 WeaponDefinition.HardPointDef.LoadingDef.ShotsInBurst :: Shots per burst; 0 = no bursts. A reload resets the count (quirks.md).
 WeaponDefinition.HardPointDef.LoadingDef.DelayAfterBurst :: Ticks between bursts.
 WeaponDefinition.HardPointDef.LoadingDef.DegradeRof :: Lowers rate of fire as heat rises (see DegradeRofSettings).
