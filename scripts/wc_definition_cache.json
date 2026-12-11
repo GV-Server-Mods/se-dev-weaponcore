@@ -1,6 +1,6 @@
 {
  "metadata": {
-  "generated_at": "2026-12-07",
+  "generated_at": "2026-12-10",
   "weaponcore": {
    "repo": "Ash-LikeSnow/WeaponCore",
    "sha": "6e01748a62b0f23b9acf161324c1e13cc04d3b85",
@@ -15,20 +15,20 @@
   },
   "coreparts": {
    "repo": "Ash-LikeSnow/CoreParts",
-   "sha": "2a190464fb351dae9a00925f44aaceb0eedf6075",
-   "date": "2026-11-16",
-   "subject": "Merge pull request #50 from BDCarrillo/master",
+   "sha": "0bf2c394a26bdc42495a11edc8aa671b3b861855",
+   "date": "2026-12-10",
+   "subject": "Merge pull request #51 from SDX-Vercingetorix/smarts-additive-inherited-velocity",
    "hashes": {
-    "Data/Scripts/CoreParts/script/Structure.cs": "06ef7c2bd5a6dfca",
+    "Data/Scripts/CoreParts/script/Structure.cs": "39776a69a2da13a1",
     "Data/Scripts/CoreParts/script/PartCompile.cs": "feeb70f51a8d1342",
     "Data/Scripts/CoreParts/script/Slave.cs": "299649e9b4081c5a"
    }
   },
   "wiki": {
    "repo": "Ash-LikeSnow/WeaponCore.wiki",
-   "sha": "284485e3e5f1405ca1bc6ee60e16ef7fd2ddadde",
-   "date": "2026-11-30",
-   "subject": "Updated _Sidebar (markdown)",
+   "sha": "ff23f9bced4a8a21404a591ce1919f48d40bb056",
+   "date": "2026-12-10",
+   "subject": "Updated Changes and Additions in CoreSystems (markdown)",
    "pages": {
     "A-Blurb-about-Sync": "0a8b0796118bac91",
     "Ammo---Approaches-Detailed": "6e72edacfabb0735",
@@ -47,7 +47,7 @@
     "ArmorSystem": "d211b5039ffdca72",
     "Automaton-Update-Key-Notes": "a3038a81e1f228c6",
     "Before-you-post-an-issue": "e0a782bb03ee0565",
-    "Changes-and-Additions-in-CoreSystems": "d44b9d6a01f003af",
+    "Changes-and-Additions-in-CoreSystems": "1b8d9e5c07d9fe0b",
     "CoreSystems-Server-Config-Options": "73fd3f68ffbd624c",
     "Critical-Reaction---Warheads": "dcf647a7522d2011",
     "Damage-Types-\u2010-ModAPI-and-SE-Damage-Handler": "a19ba7fe64d7b9c5",
@@ -15847,6 +15847,20 @@
    "value": 15,
    "coreparts": null,
    "weaponcore": "ModelAcceleration"
+  },
+  {
+   "type": "WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef",
+   "kind": "field",
+   "proto": 27,
+   "coreparts": "bool InheritShooterSpeed",
+   "weaponcore": null
+  },
+  {
+   "type": "WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef",
+   "kind": "field",
+   "proto": 28,
+   "coreparts": "bool BleedInheritedSpeed",
+   "weaponcore": null
   },
   {
    "type": "WeaponDefinition.HardPointDef.OtherDef",

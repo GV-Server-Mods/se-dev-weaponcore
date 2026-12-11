@@ -4,8 +4,8 @@ Read this before trusting a CoreParts comment or a WeaponCore wiki page about a 
 
 ## Sources
 
-- **CoreParts comments:** the `//` notes beside each field in the example parts of Ash-LikeSnow/CoreParts (`Data/Scripts/CoreParts/*.cs`), checked at `2a19046`.
-- **WeaponCore wiki:** the GitHub wiki of Ash-LikeSnow/WeaponCore, https://github.com/Ash-LikeSnow/WeaponCore/wiki (git clone `https://github.com/Ash-LikeSnow/WeaponCore.wiki.git`), checked at `284485e` (2026-11-30). It is the official documentation; the Steam guides only link to its Player-Tips page. Several of its pages paste the CoreParts comments into code blocks, so the two often agree with each other while both differ from the source.
+- **CoreParts comments:** the `//` notes beside each field in the example parts of Ash-LikeSnow/CoreParts (`Data/Scripts/CoreParts/*.cs`), checked at `0bf2c39`.
+- **WeaponCore wiki:** the GitHub wiki of Ash-LikeSnow/WeaponCore, https://github.com/Ash-LikeSnow/WeaponCore/wiki (git clone `https://github.com/Ash-LikeSnow/WeaponCore.wiki.git`), checked at `ff23f9b` (2026-12-10). It is the official documentation; the Steam guides only link to its Player-Tips page. Several of its pages paste the CoreParts comments into code blocks, so the two often agree with each other while both differ from the source.
 - **Source:** Ash-LikeSnow/WeaponCore `6e01748`, paths under `Data/Scripts/CoreSystems/`. Every source column is [HARD].
 
 Both docs are CC BY-NC-SA 4.0 (© Shane R. Stixrud). The rows paraphrase them and name the wiki page; nothing is copied.

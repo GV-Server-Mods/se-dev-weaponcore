@@ -763,6 +763,9 @@ WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MinTurnSpeed :: Speed below whi
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.NoTargetApproach :: Approaches may start before it has ever had a target (quirks.md).
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.AltNavigation :: Zero Effort Miss navigation instead of ProNav (more direct).
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.IgnoreAntiSmarts :: Flares and other anti-smart EWAR cannot divert it.
+# Pending Ash-LikeSnow/WeaponCore merge (in CoreParts 0bf2c39 and Workshop fork 065c096):
+# WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.InheritShooterSpeed :: Adds the shooter's launch speed above DesiredSpeed to the smart projectile's speed cap; Approach SpeedCapMulti above 1 scales only DesiredSpeed, below 1 scales both.
+# WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.BleedInheritedSpeed :: Requires InheritShooterSpeed; speed lost to steering turns permanently drains the inherited speed bonus down to DesiredSpeed.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.RestartCondition :: Wait, MoveToPrevious, MoveToNext or ForceRestart when the end comes before the start.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.StartCondition1 :: First start condition.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.EndCondition1 :: First end condition.

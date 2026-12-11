@@ -4,7 +4,7 @@ Behaviour that surprises modders, with the code that causes it. Read the section
 
 **Tags.** **[HARD]** = read in WeaponCore source at the commit below; the citation is the proof. **[SOFT]** = field report or inference only; recheck before you rely on it. **History** = fixed upstream; kept so old advice and old workarounds make sense.
 
-**Citations** are `file:line` at Ash-LikeSnow/WeaponCore `6e01748` (2026-11-16), paths under `Data/Scripts/CoreSystems/`. The Steam Workshop build (item 3154371364) is built from the BDCarrillo/WeaponCore fork, which was ahead of that commit on 2026-12-04 (head `3736895`). The fork's definitions and API files are unchanged; some other files moved (`Session/SessionDamageMgr.cs` lines shift by about 150). Line numbers drift: when one is off, search for the quoted expression. `check_wc_sync.py` lists the upstream commits since.
+**Citations** are `file:line` at Ash-LikeSnow/WeaponCore `6e01748` (2026-11-16), paths under `Data/Scripts/CoreSystems/`. The Steam Workshop build (item 3154371364) is built from the BDCarrillo/WeaponCore fork, which was ahead of that commit on 2026-12-10 (head `065c096`). At `065c096` the fork added two opt-in `SmartsDef` fields (`InheritShooterSpeed` #27 and `BleedInheritedSpeed` #28) to `CoreDefinitions.cs` and `CoreSystemsApiDefs.cs` (matching CoreParts `0bf2c39`), and some other files moved (`Session/SessionDamageMgr.cs` lines shift by about 150). Line numbers drift: when one is off, search for the quoted expression. `check_wc_sync.py` lists the upstream commits since.
 
 ## Parts
 
