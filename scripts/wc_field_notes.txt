@@ -403,7 +403,7 @@ WeaponDefinition.AmmoDef.SynchronizeDef.PositionUpdateOnRandomize :: With Full: 
 WeaponDefinition.AmmoDef.DamageScaleDef.MaxIntegrity :: Blocks above this integrity are immune; 0 = off.
 WeaponDefinition.AmmoDef.DamageScaleDef.DamageVoxels :: Damages terrain.
 WeaponDefinition.AmmoDef.DamageScaleDef.Characters :: Character damage multiplier; 0 or less becomes 1 (full damage). Use a small positive value to cut damage.
-WeaponDefinition.AmmoDef.DamageScaleDef.SelfDamage :: Can damage its own grid.
+WeaponDefinition.AmmoDef.DamageScaleDef.SelfDamage :: Can damage its own grid. False stops own-grid hits via physics ray and zeroes same-construct damage; true hits every block in crossed cells (quirks §7).
 WeaponDefinition.AmmoDef.DamageScaleDef.Grids :: Large/small grid multipliers. Both -1 lets WeaponCore's default grid-size scaling apply (quirks.md).
 WeaponDefinition.AmmoDef.DamageScaleDef.Armor :: Armor, light, heavy and non-armor multipliers.
 WeaponDefinition.AmmoDef.DamageScaleDef.Custom :: Per-subtype multipliers.

@@ -13,7 +13,7 @@ Reached as: `WeaponDefinition.Ammos[].DamageScales`, `ContainerDefinition.Weapon
 | `MaxIntegrity` | `float` | 1 | 0 | `0f` | Blocks above this integrity are immune; 0 = off. |
 | `DamageVoxels` | `bool` | 2 | false | `false` | Damages terrain. |
 | `Characters` | `float` | 3 | 0 | `-1f` | Character damage multiplier; 0 or less becomes 1 (full damage). Use a small positive value to cut damage.; **Documented as:** the comment's shared note says 0 = no damage; 0 deals full damage. |
-| `SelfDamage` | `bool` | 4 | false | `false` | Can damage its own grid. |
+| `SelfDamage` | `bool` | 4 | false | `false` | Can damage its own grid. False stops own-grid hits via physics ray and zeroes same-construct damage; true hits every block in crossed cells (quirks §7). |
 | `Grids` | [GridSizeDef](#weapondefinitionammodefdamagescaledefgridsizedef) | 5 | zeroed |  | Large/small grid multipliers. Both -1 lets WeaponCore's default grid-size scaling apply (quirks.md).; **Documented as:** the comment promises a 4x small-vs-large buff and the wiki says -1 is 1x; only a 0.25x large-vs-small cut exists. |
 | `Armor` | [ArmorDef](#weapondefinitionammodefdamagescaledefarmordef) | 6 | zeroed |  | Armor, light, heavy and non-armor multipliers. |
 | `Custom` | [CustomScalesDef](#weapondefinitionammodefdamagescaledefcustomscalesdef) | 7 | zeroed |  | Per-subtype multipliers. |
