@@ -47,7 +47,7 @@ Reached as: `WeaponDefinition.HardPoint.Audio`, `ContainerDefinition.WeaponDefs[
 | `FiringSoundPerShot` | `bool` | 6 | false | `true` | Plays the firing sound per shot instead of looping. |
 | `PreFiringSound` | `string` | 7 | null | `""` | Sound during DelayUntilFire. |
 | `FireSoundEndDelay` | `uint` | 8 | 0 | `120` | Ticks the looped sound continues after firing stops. |
-| `FireSoundNoBurst` | `bool` | 9 | false | `true` | Keeps the loop playing through DelayAfterBurst. |
+| `FireSoundNoBurst` | `bool` | 9 | false | `true` | Keeps the loop playing through DelayAfterBurst in burst mode; in shot-delay mode the loop never stops for the pause. |
 
 ## WeaponDefinition.HardPointDef.HardPointParticleDef
 

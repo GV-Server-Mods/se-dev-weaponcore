@@ -244,7 +244,7 @@ WeaponDefinition.HardPointDef.LoadingDef.MaxHeat :: Heat at which the weapon ove
 WeaponDefinition.HardPointDef.LoadingDef.HeatSinkRate :: Heat removed per second.
 WeaponDefinition.HardPointDef.LoadingDef.Cooldown :: Fraction of MaxHeat to cool below before firing again after an overheat; clamped to 0-0.95.
 WeaponDefinition.HardPointDef.LoadingDef.DelayUntilFire :: Ticks of wind-up before the first shot of every magazine and burst; WeaponCore's DPS and rate figures leave it out.
-WeaponDefinition.HardPointDef.LoadingDef.ShotsInBurst :: Shots per burst; 0 = no bursts. A reload resets the count (quirks.md).
+WeaponDefinition.HardPointDef.LoadingDef.ShotsInBurst :: Shots per burst; 0 = no bursts. A reload resets the count, except in shot-delay mode (box Capacity below ShotsInBurst, quirks.md).
 WeaponDefinition.HardPointDef.LoadingDef.DelayAfterBurst :: Ticks between bursts.
 WeaponDefinition.HardPointDef.LoadingDef.DegradeRof :: Lowers rate of fire as heat rises (see DegradeRofSettings).
 WeaponDefinition.HardPointDef.LoadingDef.BarrelSpinRate :: Visual barrel spin speed; 0 follows RateOfFire.
@@ -325,7 +325,7 @@ WeaponDefinition.HardPointDef.HardPointAudioDef.FiringSound :: Firing sound (aud
 WeaponDefinition.HardPointDef.HardPointAudioDef.FiringSoundPerShot :: Plays the firing sound per shot instead of looping.
 WeaponDefinition.HardPointDef.HardPointAudioDef.PreFiringSound :: Sound during DelayUntilFire.
 WeaponDefinition.HardPointDef.HardPointAudioDef.FireSoundEndDelay :: Ticks the looped sound continues after firing stops.
-WeaponDefinition.HardPointDef.HardPointAudioDef.FireSoundNoBurst :: Keeps the loop playing through DelayAfterBurst.
+WeaponDefinition.HardPointDef.HardPointAudioDef.FireSoundNoBurst :: Keeps the loop playing through DelayAfterBurst in burst mode; in shot-delay mode the loop never stops for the pause.
 WeaponDefinition.HardPointDef.OtherDef.ConstructPartCap :: Max of this weapon per construct (connected grids); 0 = no cap.
 WeaponDefinition.HardPointDef.OtherDef.EnergyPriority :: Power priority among WeaponCore blocks (marked deprecated in CoreParts).
 WeaponDefinition.HardPointDef.OtherDef.RotateBarrelAxis :: Axis the spin part turns about (name only).
