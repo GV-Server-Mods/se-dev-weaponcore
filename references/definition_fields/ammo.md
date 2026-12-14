@@ -14,7 +14,7 @@ Reached as: `WeaponDefinition.Ammos[]`, `ContainerDefinition.WeaponDefs[].Ammos[
 | --- | --- | --- | --- | --- | --- |
 | `AmmoMagazine` | `string` | 1 | null | `"Energy"` | Magazine SubtypeId the weapon consumes; `Energy` for no physical ammo. |
 | `AmmoRound` | `string` | 2 | null | `"Ammo 1"` | The ammo's unique id: server overrides, fragments, patterns and tag assignments refer to it; also the terminal name unless TerminalName is set. Unique within a weapon. |
-| `HybridRound` | `bool` | 3 | false | `false` | Uses a physical magazine and energy per shot. |
+| `HybridRound` | `bool` | 3 | false | `false` | Uses a physical magazine and energy per shot; rounds per box still come from the magazine's Capacity. |
 | `EnergyCost` | `float` | 4 | 0 | `0.1f` | Energy per shot factor (EnergyCost x BaseDamage x shots per second x barrels x trajectiles); EWAR uses its strength instead. |
 | `BaseDamage` | `float` | 5 | 0 | `111f` | Direct damage pool; a steel plate is worth about 100. |
 | `Mass` | `float` | 6 | 0 | `0f` | Impact force in kg, multiplied by speed at impact (beams use Mass alone). |
@@ -31,7 +31,7 @@ Reached as: `WeaponDefinition.Ammos[]`, `ContainerDefinition.WeaponDefs[].Ammos[
 | `AmmoAudio` | [AmmoAudioDef](#weapondefinitionammodefammoaudiodef) | 17 | zeroed |  | Travel, hit and shot sounds. |
 | `HardPointUsable` | `bool` | 18 | false | `true` | The player or AI can select this ammo; false for fragment-only ammo. |
 | `Pattern` | [PatternDef](ammo-effects.md#weapondefinitionammodefpatterndef) | 19 | zeroed |  | Fires or fragments a sequence of other ammos. |
-| `EnergyMagazineSize` | `int` | 20 | 0 | `1` | Rounds per energy "magazine" before a reload; each barrel in BarrelsPerShot spends one. 0 derives it from the power draw times ReloadTime.; **Documented as:** the comment says shots; it counts rounds, one per barrel. |
+| `EnergyMagazineSize` | `int` | 20 | 0 | `1` | Rounds per energy "magazine" before a reload; each barrel in BarrelsPerShot spends one. 0 derives it from the power draw times ReloadTime. Used only when AmmoMagazine is Energy or empty; physical and hybrid ammo use the magazine's Capacity.; **Documented as:** the comment says shots; it counts rounds, one per barrel. |
 | `DecayPerShot` | `float` | 21 | 0 | `0f` | Damage the firing block takes per shot; above its integrity the block is removed. |
 | `Ejection` | [EjectionDef](#weapondefinitionammodefejectiondef) | 22 | zeroed |  | Ejects a particle or item (casing) per shot. |
 | `IgnoreWater` | `bool` | 23 | false | `false` | Passes through water (Water Mod). |

@@ -245,7 +245,7 @@ WeaponDefinition.HardPointDef.LoadingDef.HeatSinkRate :: Heat removed per second
 WeaponDefinition.HardPointDef.LoadingDef.Cooldown :: Fraction of MaxHeat to cool below before firing again after an overheat; clamped to 0-0.95.
 WeaponDefinition.HardPointDef.LoadingDef.DelayUntilFire :: Ticks of wind-up before the first shot of every magazine and burst; WeaponCore's DPS and rate figures leave it out.
 WeaponDefinition.HardPointDef.LoadingDef.ShotsInBurst :: Shots per burst; 0 = no bursts. A reload resets the count, except in shot-delay mode (box Capacity below ShotsInBurst, quirks.md).
-WeaponDefinition.HardPointDef.LoadingDef.DelayAfterBurst :: Ticks between bursts.
+WeaponDefinition.HardPointDef.LoadingDef.DelayAfterBurst :: Ticks between bursts. A reload with the burst count at 0 waits out the rest of it, so a never-fired weapon waits the whole delay before its first load (quirks.md).
 WeaponDefinition.HardPointDef.LoadingDef.DegradeRof :: Lowers rate of fire as heat rises (see DegradeRofSettings).
 WeaponDefinition.HardPointDef.LoadingDef.BarrelSpinRate :: Visual barrel spin speed; 0 follows RateOfFire.
 WeaponDefinition.HardPointDef.LoadingDef.FireFull :: Finishes the burst or magazine once firing starts, even without a target.
@@ -322,7 +322,7 @@ WeaponDefinition.HardPointDef.HardPointAudioDef.NoAmmoSound :: Sound when empty.
 WeaponDefinition.HardPointDef.HardPointAudioDef.HardPointRotationSound :: Sound while the turret turns.
 WeaponDefinition.HardPointDef.HardPointAudioDef.BarrelRotationSound :: Sound while barrels spin.
 WeaponDefinition.HardPointDef.HardPointAudioDef.FiringSound :: Firing sound (audio SubtypeId).
-WeaponDefinition.HardPointDef.HardPointAudioDef.FiringSoundPerShot :: Plays the firing sound per shot instead of looping.
+WeaponDefinition.HardPointDef.HardPointAudioDef.FiringSoundPerShot :: Plays the firing sound per shot instead of looping; shots overlap, capped only by the cue's SoundLimit (quirks.md).
 WeaponDefinition.HardPointDef.HardPointAudioDef.PreFiringSound :: Sound during DelayUntilFire.
 WeaponDefinition.HardPointDef.HardPointAudioDef.FireSoundEndDelay :: Ticks the looped sound continues after firing stops.
 WeaponDefinition.HardPointDef.HardPointAudioDef.FireSoundNoBurst :: Keeps the loop playing through DelayAfterBurst in burst mode; in shot-delay mode the loop never stops for the pause.
@@ -358,7 +358,7 @@ WeaponDefinition.ParticleDef.ApplyToShield :: Also plays on shield hits.
 WeaponDefinition.ParticleDef.DisableCameraCulling :: Draws even when off camera; use sparingly.
 WeaponDefinition.AmmoDef.AmmoMagazine :: Magazine SubtypeId the weapon consumes; `Energy` for no physical ammo.
 WeaponDefinition.AmmoDef.AmmoRound :: The ammo's unique id: server overrides, fragments, patterns and tag assignments refer to it; also the terminal name unless TerminalName is set. Unique within a weapon.
-WeaponDefinition.AmmoDef.HybridRound :: Uses a physical magazine and energy per shot.
+WeaponDefinition.AmmoDef.HybridRound :: Uses a physical magazine and energy per shot; rounds per box still come from the magazine's Capacity.
 WeaponDefinition.AmmoDef.EnergyCost :: Energy per shot factor (EnergyCost x BaseDamage x shots per second x barrels x trajectiles); EWAR uses its strength instead.
 WeaponDefinition.AmmoDef.BaseDamage :: Direct damage pool; a steel plate is worth about 100.
 WeaponDefinition.AmmoDef.Mass :: Impact force in kg, multiplied by speed at impact (beams use Mass alone).
@@ -375,7 +375,7 @@ WeaponDefinition.AmmoDef.AmmoGraphics :: Model, tracer, trail, particles and dec
 WeaponDefinition.AmmoDef.AmmoAudio :: Travel, hit and shot sounds.
 WeaponDefinition.AmmoDef.HardPointUsable :: The player or AI can select this ammo; false for fragment-only ammo.
 WeaponDefinition.AmmoDef.Pattern :: Fires or fragments a sequence of other ammos.
-WeaponDefinition.AmmoDef.EnergyMagazineSize :: Rounds per energy "magazine" before a reload; each barrel in BarrelsPerShot spends one. 0 derives it from the power draw times ReloadTime.
+WeaponDefinition.AmmoDef.EnergyMagazineSize :: Rounds per energy "magazine" before a reload; each barrel in BarrelsPerShot spends one. 0 derives it from the power draw times ReloadTime. Used only when AmmoMagazine is Energy or empty; physical and hybrid ammo use the magazine's Capacity.
 WeaponDefinition.AmmoDef.DecayPerShot :: Damage the firing block takes per shot; above its integrity the block is removed.
 WeaponDefinition.AmmoDef.Ejection :: Ejects a particle or item (casing) per shot.
 WeaponDefinition.AmmoDef.IgnoreWater :: Passes through water (Water Mod).

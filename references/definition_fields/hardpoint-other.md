@@ -44,7 +44,7 @@ Reached as: `WeaponDefinition.HardPoint.Audio`, `ContainerDefinition.WeaponDefs[
 | `HardPointRotationSound` | `string` | 3 | null | `"WepTurretGatlingRotate"` | Sound while the turret turns. |
 | `BarrelRotationSound` | `string` | 4 | null | `"WepShipGatlingRotation"` | Sound while barrels spin. |
 | `FiringSound` | `string` | 5 | null | `""` | Firing sound (audio SubtypeId). |
-| `FiringSoundPerShot` | `bool` | 6 | false | `true` | Plays the firing sound per shot instead of looping. |
+| `FiringSoundPerShot` | `bool` | 6 | false | `true` | Plays the firing sound per shot instead of looping; shots overlap, capped only by the cue's SoundLimit (quirks.md). |
 | `PreFiringSound` | `string` | 7 | null | `""` | Sound during DelayUntilFire. |
 | `FireSoundEndDelay` | `uint` | 8 | 0 | `120` | Ticks the looped sound continues after firing stops. |
 | `FireSoundNoBurst` | `bool` | 9 | false | `true` | Keeps the loop playing through DelayAfterBurst in burst mode; in shot-delay mode the loop never stops for the pause. |

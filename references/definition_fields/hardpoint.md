@@ -47,7 +47,7 @@ Reached as: `WeaponDefinition.HardPoint.Loading`, `ContainerDefinition.WeaponDef
 | `Cooldown` | `float` | 9 | 0 | `.95f` | Fraction of MaxHeat to cool below before firing again after an overheat; clamped to 0-0.95.; **Documented as:** the comment says 0.2-0.95; the clamp is 0-0.95. |
 | `DelayUntilFire` | `int` | 10 | 0 | `0` | Ticks of wind-up before the first shot of every magazine and burst; WeaponCore's DPS and rate figures leave it out. |
 | `ShotsInBurst` | `int` | 11 | 0 | `0` | Shots per burst; 0 = no bursts. A reload resets the count, except in shot-delay mode (box Capacity below ShotsInBurst, quirks.md). |
-| `DelayAfterBurst` | `int` | 12 | 0 | `0` | Ticks between bursts. |
+| `DelayAfterBurst` | `int` | 12 | 0 | `0` | Ticks between bursts. A reload with the burst count at 0 waits out the rest of it, so a never-fired weapon waits the whole delay before its first load (quirks.md). |
 | `DegradeRof` | `bool` | 13 | false | `false` | Lowers rate of fire as heat rises (see DegradeRofSettings). |
 | `BarrelSpinRate` | `int` | 14 | 0 | `0` | Visual barrel spin speed; 0 follows RateOfFire. |
 | `FireFull` | `bool` | 15 | false | `false` | Finishes the burst or magazine once firing starts, even without a target. |
