@@ -138,16 +138,21 @@ def check_schema(audit: Audit, mod: ModParts, wc_schema: Schema) -> Schema | Non
     return mod_schema
 
 
-def check_master(audit: Audit, mod: ModParts, members: list[Member]) -> None:
+def check_master(audit: Audit, mod: ModParts, members: list[Member]) -> list[str]:
+    """Check MasterConfig's calls; return the names passed to the last PartDefinitions(...), in order."""
     if mod.master is None:
         audit.add("ERROR", "no-master", str(mod.root), "No MasterConfig file: nothing is sent to WeaponCore.")
-        return
+        return []
     code = COMMENT_RE.sub("", mod.master.read_text(encoding="utf-8-sig"))
     listed: dict[str, set[str]] = defaultdict(set)
     calls: dict[str, int] = defaultdict(int)
+    part_order: list[str] = []
     for call, args in CALL_RE.findall(code):
         calls[call] += 1
-        listed[call].update(a.strip() for a in args.split(",") if a.strip())
+        names = [a.strip() for a in args.split(",") if a.strip()]
+        listed[call].update(names)
+        if call == "PartDefinitions":
+            part_order = names
     for call, count in calls.items():
         if count > 1:
             audit.add("ERROR", "master-repeat", mod.master.name,
@@ -157,6 +162,7 @@ def check_master(audit: Audit, mod: ModParts, members: list[Member]) -> None:
         if call and member.name not in listed[call]:
             audit.add("WARN", "not-in-master", where(member),
                       f"{member.declared_type} is never passed to {call}(...), so WeaponCore never receives it.")
+    return part_order
 
 
 def blank_comments(code: str) -> str:
@@ -353,6 +359,37 @@ def check_partnames(audit: Audit, weapons: list[Member]) -> None:
             seen.setdefault(key, member)
 
 
+def mount_subtypes(member: Member) -> list[str]:
+    mounts = get(member.value, "Assignments.MountPoints")
+    items = mounts.items if isinstance(mounts, ListNode) else []
+    return [s for s in (string(get(mp, "SubtypeId")) for mp in items) if s is not None]
+
+
+def is_lead(member: Member) -> bool:
+    return is_true(get(member.value, "HardPoint.Ai.PrimaryTracking"))
+
+
+def is_slaved(member: Member) -> bool:
+    """TurretAttached without TrackTargets: WeaponCore copies the lead part's target while building it."""
+    ai = get(member.value, "HardPoint.Ai")
+    return is_true(get(ai, "TurretAttached")) and not is_true(get(ai, "TrackTargets"))
+
+
+def check_lead_part_order(audit: Audit, weapons: list[Member], part_order: list[str]) -> None:
+    by_name = {m.name: m for m in weapons}
+    ordered = [by_name[name] for name in part_order if name in by_name]
+    with_lead = {s for m in ordered if is_lead(m) for s in mount_subtypes(m)}
+    lead_built: set[str] = set()
+    for member in ordered:
+        early = [s for s in mount_subtypes(member) if s in with_lead and s not in lead_built]
+        if is_slaved(member) and early:
+            audit.add("ERROR", "slaved-before-lead", where(member),
+                      f"PartDefinitions(...) lists {member.name} before the PrimaryTracking part on {', '.join(early)}; "
+                      "WeaponCore throws a NullReferenceException when the block is built. List the lead part first.")
+        if is_lead(member):
+            lead_built.update(mount_subtypes(member))
+
+
 def run(mod_path: Path, wc_root: Path) -> Audit:
     audit = Audit()
     mod = find_mod_parts(mod_path)
@@ -363,7 +400,7 @@ def run(mod_path: Path, wc_root: Path) -> Audit:
     schema = mod_schema or parse_schema(wc_file)
     members = parse_definition_files(mod.files, schema)
     members += derived_members(mod.files, {m.name: m for m in members})
-    check_master(audit, mod, members)
+    part_order = check_master(audit, mod, members)
     check_enum_uses(audit, mod, mod_schema)
     ammos = ammo_lookup(members)
     weapons = [m for m in members if m.declared_type == "WeaponDefinition" and isinstance(m.value, ObjNode)]
@@ -372,6 +409,7 @@ def run(mod_path: Path, wc_root: Path) -> Audit:
     for ammo in ammos.values():
         check_ammo(audit, ammo)
     check_partnames(audit, weapons)
+    check_lead_part_order(audit, weapons, part_order)
     audit.add("INFO", "coverage", str(mod.root),
               f"Parsed {len(weapons)} weapons and {len(ammos)} ammos in {len(mod.files)} files; "
               "definitions built in method bodies are not seen.")

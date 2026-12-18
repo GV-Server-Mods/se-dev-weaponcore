@@ -60,7 +60,7 @@ Run them with Python 3.10+ from any folder; they read only, except the cache reb
 | :--- | :--- |
 | `scripts/how.py` | Print the skill's sections by heading words |
 | `scripts/query_wc_fields.py` | Field and API lookup with read sites |
-| `scripts/audit_coreparts.py` | Lint a CoreParts folder: numbering, MasterConfig, shifted enums, missing fragment ammo, duplicate names, `LockedSmartOnly`, rotation units, drone `TargetLossDegree`, hit-particle culling |
+| `scripts/audit_coreparts.py` | Lint a CoreParts folder: numbering, MasterConfig and lead-part order, shifted enums, missing fragment ammo, duplicate names, `LockedSmartOnly`, rotation units, drone `TargetLossDegree`, hit-particle culling |
 | `scripts/check_wc_sync.py` | Cache vs local clones and upstream (`--fetch` clones or pulls, and fetches the Workshop fork) |
 | `scripts/build_wc_cache.py` | Rebuild the cache and generated references (`--check` for CI) |
 | `scripts/Update-WcSkill.ps1` | Fetch, rebuild, audit smoke test, unit tests, `tools/check_skill.py` |

@@ -237,6 +237,29 @@ class Audit(unittest.TestCase):
         self.assertIn('coverage', codes)
         self.assertTrue(any(f.level == 'ERROR' for f in audit.findings), codes)
 
+    @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
+    def test_slaved_part_before_lead_part(self):
+        import audit_coreparts, shutil
+        slaved = """\
+            namespace Scripts {
+                partial class Parts {
+                    WeaponDefinition Slaved { get { var w = Weapon75; w.HardPoint.PartName = "Slaved";
+                        w.HardPoint.Ai.TrackTargets = false; w.HardPoint.Ai.PrimaryTracking = false; return w; } }
+                }
+            }
+            """
+        master = "namespace Scripts { partial class Parts { internal Parts() { PartDefinitions(%s); } } }\n"
+        cases = {'Slaved, Weapon75': True, 'Weapon75, Slaved': False}
+        for order, flagged in cases.items():
+            with self.subTest(order=order), tempfile.TemporaryDirectory() as tmp:
+                mod = Path(tmp) / 'CoreParts'
+                shutil.copytree(SOURCES.coreparts / 'Data' / 'Scripts' / 'CoreParts', mod)
+                write(str(mod), 'Slaved.cs', slaved)
+                (mod / 'MasterConfig.cs').write_text(master % order, encoding='utf-8')
+                audit = audit_coreparts.run(mod, SOURCES.weaponcore)
+                codes = {f.code for f in audit.findings}
+                self.assertEqual('slaved-before-lead' in codes, flagged, codes)
+
 
 if __name__ == '__main__':
     unittest.main()
