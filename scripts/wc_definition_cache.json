@@ -1,6 +1,6 @@
 {
  "metadata": {
-  "generated_at": "2026-12-19",
+  "generated_at": "2026-12-20",
   "weaponcore": {
    "repo": "Ash-LikeSnow/WeaponCore",
    "sha": "6e01748a62b0f23b9acf161324c1e13cc04d3b85",
@@ -15,9 +15,9 @@
   },
   "coreparts": {
    "repo": "Ash-LikeSnow/CoreParts",
-   "sha": "0bf2c394a26bdc42495a11edc8aa671b3b861855",
-   "date": "2026-12-10",
-   "subject": "Merge pull request #51 from SDX-Vercingetorix/smarts-additive-inherited-velocity",
+   "sha": "156ab9eca1074003d9bed6bfdd2d886dcea55752",
+   "date": "2026-12-19",
+   "subject": "Merge pull request #52 from BDCarrillo/master",
    "hashes": {
     "Data/Scripts/CoreParts/script/Structure.cs": "39776a69a2da13a1",
     "Data/Scripts/CoreParts/script/PartCompile.cs": "feeb70f51a8d1342",
@@ -26,8 +26,8 @@
   },
   "wiki": {
    "repo": "Ash-LikeSnow/WeaponCore.wiki",
-   "sha": "ff23f9bced4a8a21404a591ce1919f48d40bb056",
-   "date": "2026-12-10",
+   "sha": "2d81f70c11a946725422db8fc077dc478e551d5c",
+   "date": "2026-12-19",
    "subject": "Updated Changes and Additions in CoreSystems (markdown)",
    "pages": {
     "A-Blurb-about-Sync": "0a8b0796118bac91",
@@ -47,7 +47,7 @@
     "ArmorSystem": "d211b5039ffdca72",
     "Automaton-Update-Key-Notes": "a3038a81e1f228c6",
     "Before-you-post-an-issue": "e0a782bb03ee0565",
-    "Changes-and-Additions-in-CoreSystems": "1b8d9e5c07d9fe0b",
+    "Changes-and-Additions-in-CoreSystems": "367dbb977baa4e25",
     "CoreSystems-Server-Config-Options": "73fd3f68ffbd624c",
     "Critical-Reaction---Warheads": "dcf647a7522d2011",
     "Damage-Types-\u2010-ModAPI-and-SE-Damage-Handler": "a19ba7fe64d7b9c5",
@@ -12616,7 +12616,7 @@
      "proto": 2,
      "line": 1504,
      "default": "0",
-     "template": "1f",
+     "template": "3f",
      "reads": 5,
      "read_sites": [
       "Definitions/SerializedConfigs/AmmoConstants.cs:868",
@@ -12634,15 +12634,16 @@
      "proto": 3,
      "line": 1505,
      "default": "0",
-     "template": "0.75",
+     "template": "0",
      "reads": 4,
      "read_sites": [
       "Definitions/SerializedConfigs/AmmoConstants.cs:520",
       "Projectiles/Projectile.cs:808",
       "Projectiles/Projectile.cs:2647"
      ],
-     "comment": "76cc3b7b4626",
+     "comment": "65cc460b8245",
      "wiki": [
+      "Changes-and-Additions-in-CoreSystems",
       "Projectile-Guidance-Systems"
      ]
     },

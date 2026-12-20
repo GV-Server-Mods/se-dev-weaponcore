@@ -739,7 +739,7 @@ WeaponDefinition.AmmoDef.TrajectoryDef.DragPerSecond :: Speed lost per second of
 WeaponDefinition.AmmoDef.TrajectoryDef.DragMinSpeed :: Drag never slows it below this, m/s.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.Inaccuracy :: Random miss distance in meters; 0 = perfect.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.Aggressiveness :: How hard it steers toward the target (3-5 is typical).
-WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxLateralThrust :: Turn sharpness limit (cheaper than SteeringLimit).
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxLateralThrust :: Turn limit for basic Smart ammo (SteeringLimit 0). Workshop fork 0b0b547+: radians per tick the heading may turn; 0 means 0.0001, and 1 or more leaves the round with no thrust or steering. Master 6e01748: below 1 it only scales thrust on sharp turns, 1 or more = unlimited.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.TrackingDelay :: Distance flown, in shape diameters, before homing starts.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxChaseTime :: Ticks it chases one target before re-targeting.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.OverideTarget :: The projectile picks its own targets instead of the weapon's (upstream spelling).
@@ -882,6 +882,7 @@ WeaponDefinition.AmmoDef.DamageScaleDef.Grids :: the comment promises a 4x small
 WeaponDefinition.AmmoDef.DamageScaleDef.FallOffDef.MinMultipler :: the wiki gives a 0-1 range; 0 turns falloff off.
 WeaponDefinition.AmmoDef.TrajectoryDef.SpeedVariance :: the comment says it is subtracted; it is added.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.SteeringLimit :: the wiki says degrees per tick; it caps the heading-to-thrust angle.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxLateralThrust :: the comment says radians per tick from 0 to 1; true only on the Workshop fork 0b0b547+, where 0 means 0.0001 and 1 or more stops thrust and steering; on master it scales thrust on sharp turns.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelForwards :: the template's Structure.cs numbers the ModelRelativeTo values from 11 differently; write WeaponCore's integers.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelUp :: the template's Structure.cs numbers the ModelRelativeTo values from 11 differently; write WeaponCore's integers.
 

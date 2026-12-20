@@ -32,6 +32,10 @@ Loading and method list: [`api.md`](../api.md) and [`api_methods.md`](../api_met
 | Problem | Fixed in |
 | :--- | :--- |
 | Placing the first `SmallMissileLauncherReload` hid WeaponCore's terminal controls on every `SmallMissileLauncher` weapon until the world reloaded (`AlterControls` wrapped WeaponCore's own shared controls, `Session/SessionControls.cs:651`). | Workshop fork `98e3bf7` (2026-11-27); not on Ash-LikeSnow master at `6e01748`. |
+| A fragment pattern with `AdvOffset` added each fragment's offset to the next one's origin, so offsets stacked (`Projectiles/Projectile.cs`, spawn loop). | Workshop fork `8d967ff` (2026-12-17); not on master at `6e01748`. |
+| The Force Reload action and terminal button were missing on weapons whose `MagazineSize` is 1 but load several magazines (`MagsToLoad` above 1) (`EntityComp/Controls/TerminalHelpers.cs:266`, `:299`). | Workshop fork `06dea64`, `f35e738` (2026-12-11); not on master at `6e01748`. |
+| The first block line-of-sight ray ignored voxels, so turrets with unguided ammo could pick blocks behind terrain (§3). | Workshop fork `4420bcd` (2026-12-19); not on master at `6e01748`. |
+| WeaponCore's built-in vanilla torpedo and some vanilla ammo had no shield damage settings (`Coreparts/Definitions/AmmoTorps.cs`, `AmmoTypes.cs`). | Workshop fork `06dea64`, `9b1470a` (2026-12-11, 2026-12-18). |
 | Turrets firing Smart rounds at projectiles ignored `AimingTolerance` (issue #175). | `95b8095` (2026-06-09) |
 | End-of-life particles and travel sounds needed a tracer (`TracerBase.Enable`) (issue #176). | `2f9b7d4` (2026-06-08) |
 | Clients missed shots of heat-based weapons on dedicated servers (issue #172). | Heat sync, `d85bd04` (2026-05-01) and later |

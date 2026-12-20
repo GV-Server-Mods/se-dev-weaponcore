@@ -15,7 +15,7 @@ compatibility: Python 3.10 or later; local clones of WeaponCore, CoreParts and t
 
 # WeaponCore and CoreParts (Space Engineers 1)
 
-A CoreParts mod is C# that fills one `ContainerDefinition` and sends it to WeaponCore (Ash-LikeSnow/WeaponCore, the "CoreSystems" mod), which matches fields by `ProtoMember` **number**, never by name. The Steam Workshop build (item 3154371364) comes from the BDCarrillo/WeaponCore fork; at `065c096` it is ahead of master (`6e01748`) by two opt-in `SmartsDef` fields (`InheritShooterSpeed` #27, `BleedInheritedSpeed` #28), matching CoreParts `0bf2c39`.
+A CoreParts mod is C# that fills one `ContainerDefinition` and sends it to WeaponCore (Ash-LikeSnow/WeaponCore, the "CoreSystems" mod), which matches fields by `ProtoMember` **number**, never by name. The Steam Workshop build (item 3154371364) comes from the BDCarrillo/WeaponCore fork; at `0b0b547` (2026-12-19) it is ahead of master (`6e01748`) by two opt-in `SmartsDef` fields (`InheritShooterSpeed` #27, `BleedInheritedSpeed` #28, matching CoreParts `0bf2c39`+) and new Smart steering.
 
 **The WeaponCore source is the only source of truth.** The CoreParts example comments and the WeaponCore wiki are often wrong (units, defaults, retired fields, renumbered enums). **[HARD]** = read in source, with a `file:line` citation; **[SOFT]** = field report or inference, recheck after an update.
 
@@ -35,6 +35,7 @@ A CoreParts mod is C# that fills one `ContainerDefinition` and sends it to Weapo
 - **Units:** `RotateRate`/`ElevateRate` are radians per tick (0.03 ≈ 103°/s); angle limits are degrees; times are ticks.
 - **Zero means a fallback:** `AimingTolerance` 0 = 180°; `DurabilityMod` 0 = 0.25 (large) / 0.05 (small) damage taken; `InventoryFillAmount` 0 = 75%; `MaxTargetDistance` 0 = the ammo's `MaxTrajectory`; `Characters` 0 = full damage; `FallOff.MinMultipler` 0 = no falloff.
 - **Prediction:** `Advanced` behaves exactly like `Accurate`.
+- **Smart steering (Workshop fork `0b0b547`):** `MaxLateralThrust` is a turn limit in radians per tick. With `SteeringLimit` 0, a value of 1 or more leaves the round with no thrust or steering after launch, and 0 means 0.0001; use 0.0001 to 0.99 (quirks §8).
 - **Point defence:** `LockedSmartOnly` is inverted; use `DisableSupportingPD = true`. A fixed weapon fires at missiles on its own only with Smart or Drone ammo.
 - **Damage:** large-grid weapons deal 25% to small grids only when both grid scales are below 0; there is no 4× buff.
 - **API:** `ToggleWeaponFire` is ignored in "Auto (AI Controlled)" shoot mode (a mod can set the mode with the terminal property `WC_Shoot Mode`), and waits for a target on guided ammo and turrets.
