@@ -446,7 +446,7 @@ WeaponDefinition.AmmoDef.CustomBlocksDef.Modifier :: Damage multiplier against i
 WeaponDefinition.AmmoDef.CustomBlocksDef.CutoffModifier :: Multiplier on BaseDamageCutoff against it.
 WeaponDefinition.AmmoDef.GraphicDef.ShieldHitDraw :: Draws the hit effect on shields.
 WeaponDefinition.AmmoDef.GraphicDef.VisualProbability :: Chance (0-1) the projectile's visuals and audio appear.
-WeaponDefinition.AmmoDef.GraphicDef.ModelName :: Projectile model path.
+WeaponDefinition.AmmoDef.GraphicDef.ModelName :: Projectile model path: with a leading `\` it is in the mod's folder, without one in the game's content. The model flies along its -Z, so model the nose at -Z (a SEUT main scene's -Y); a nose at +Z flies tail first (`Projectiles.cs:447`).
 WeaponDefinition.AmmoDef.GraphicDef.Particles :: Projectile, hit and eject particles.
 WeaponDefinition.AmmoDef.GraphicDef.Lines :: Tracer and trail.
 WeaponDefinition.AmmoDef.GraphicDef.Decals :: Hit decals by material.

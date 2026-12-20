@@ -12,7 +12,7 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics`, `ContainerDefinition.Weapon
 | --- | --- | --- | --- | --- | --- |
 | `ShieldHitDraw` | `bool` | 1 | false | `false` | Draws the hit effect on shields.; no read site found |
 | `VisualProbability` | `float` | 2 | 0 | `1f` | Chance (0-1) the projectile's visuals and audio appear. |
-| `ModelName` | `string` | 3 | null | `""` | Projectile model path. |
+| `ModelName` | `string` | 3 | null | `""` | Projectile model path: with a leading `\` it is in the mod's folder, without one in the game's content. The model flies along its -Z, so model the nose at -Z (a SEUT main scene's -Y); a nose at +Z flies tail first (`Projectiles.cs:447`). |
 | `Particles` | [AmmoParticleDef](#weapondefinitionammodefgraphicdefammoparticledef) | 4 | zeroed |  | Projectile, hit and eject particles. |
 | `Lines` | [LineDef](#weapondefinitionammodefgraphicdeflinedef) | 5 | zeroed |  | Tracer and trail. |
 | `Decals` | [DecalDef](#weapondefinitionammodefgraphicdefdecaldef) | 6 | zeroed |  | Hit decals by material. |

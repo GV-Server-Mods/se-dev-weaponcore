@@ -18,6 +18,7 @@ How a definition travels from a CoreParts mod to WeaponCore is in [`definition_m
 - **WeaponCore ships its own definitions for vanilla weapons**, so a mod overriding one competes with them by priority (built-ins use `int.MinValue`, so any mod value wins). [HARD] `Session/SessionInit.cs` priority compare. [SOFT] Field reports say a block definition mod that also changes those vanilla blocks must load after WeaponCore.
 - **Fragments and patterns are looked up by `AmmoRound` inside the same weapon's `Ammos` list.** [HARD] `Definitions/SerializedConfigs/AmmoConstants.cs:401-405`. A fragment ammo that is not in that list, or a `Fragment.AmmoRound` of `""`, never spawns, with no error. List every primary, fragment and pattern ammo in `Ammos`. **audit**
 - **`ModelName` without a leading backslash loads from the game's own content.** [HARD] `AmmoConstants.cs:1253-1255`: a path starting with `\` is joined to the mod's folder, anything else is passed through as a game path. Use this to reuse Keen's projectile models.
+- **A `ModelName` model flies along its -Z: model the nose at -Z.** [HARD] `Projectiles/Projectiles.cs:447` poses it with `MatrixD.CreateWorld(position, direction, up)`, which puts the flight direction on the model's Forward, -Z (`RunAv.cs:122` applies that matrix). A projectile modelled nose at +Z flies tail first. Keen's `Models\Weapons\Projectile_Missile.mwm` has its nose at -Z. In a SEUT main scene -Z is Blender's -Y, the block's front.
 
 ## 2. Units, defaults and names
 
