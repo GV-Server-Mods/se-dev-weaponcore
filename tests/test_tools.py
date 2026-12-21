@@ -260,6 +260,30 @@ class Audit(unittest.TestCase):
                 codes = {f.code for f in audit.findings}
                 self.assertEqual('slaved-before-lead' in codes, flagged, codes)
 
+    @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
+    def test_smart_steering_settings(self):
+        import audit_coreparts, re, shutil
+        cases = {
+            (0, 1, 0): {'smart-lateral-stall'},
+            (0, 0.99, 0): set(),
+            (90, 0, 0): {'advanced-launch-flip'},
+            (90, 0, 80): set(),
+        }
+        for (limit, lateral, min_turn), expected in cases.items():
+            with self.subTest(limit=limit, lateral=lateral, min_turn=min_turn), tempfile.TemporaryDirectory() as tmp:
+                mod = Path(tmp) / 'CoreParts'
+                shutil.copytree(SOURCES.coreparts / 'Data' / 'Scripts' / 'CoreParts', mod)
+                ammo = mod / 'Weapon75ammo.cs'
+                src = ammo.read_text(encoding='utf-8')
+                src = src.replace('Guidance = None, // Options:', 'Guidance = Smart, // Options:', 1)
+                src = re.sub(r'SteeringLimit = 0,', f'SteeringLimit = {limit},', src, count=1)
+                src = re.sub(r'MaxLateralThrust = 0,', f'MaxLateralThrust = {lateral},', src, count=1)
+                src = re.sub(r'MinTurnSpeed = 0,', f'MinTurnSpeed = {min_turn},', src, count=1)
+                ammo.write_text(src, encoding='utf-8')
+                audit = audit_coreparts.run(mod, SOURCES.weaponcore)
+                codes = {f.code for f in audit.findings} & {'smart-lateral-stall', 'advanced-launch-flip'}
+                self.assertEqual(codes, expected)
+
 
 if __name__ == '__main__':
     unittest.main()

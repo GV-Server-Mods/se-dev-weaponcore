@@ -321,10 +321,25 @@ def check_ammo(audit: Audit, ammo: Member) -> None:
                   "Both grid scales are -1: WeaponCore's small-vs-large cut applies (large-grid shooters deal 25% "
                   "direct damage to small grids unless the server sets DisableSmallVsLargeBuff). Often intended "
                   "server balance; not a defect, so don't set scales just to clear this.")
+    if enum_name(get(a, "Trajectory.Guidance")) in ("Smart", "DetectSmart"):
+        check_smart_steering(audit, ammo)
     hit_name = string(get(a, "AmmoGraphics.Particles.Hit.Name"))
     if hit_name and not number(get(a, "AmmoGraphics.Particles.Hit.Extras.MaxDistance")):
         audit.add("INFO", "hit-particle-cull", where(ammo),
                   f'Hit particle "{hit_name}" has no Extras.MaxDistance: it is not drawn beyond 600 m from the camera.')
+
+
+def check_smart_steering(audit: Audit, ammo: Member) -> None:
+    smarts = get(ammo.value, "Trajectory.Smarts")
+    limit = number(get(smarts, "SteeringLimit")) or 0
+    if limit == 0 and (number(get(smarts, "MaxLateralThrust")) or 0) >= 1:
+        audit.add("WARN", "smart-lateral-stall", where(ammo),
+                  "MaxLateralThrust >= 1 with SteeringLimit 0: on the Workshop build the round neither thrusts nor "
+                  "steers after launch (master reads it as unlimited). Use 0.0001 to 0.99. See quirks.md §8.")
+    if limit > 0 and not number(get(smarts, "MinTurnSpeed")):
+        audit.add("INFO", "advanced-launch-flip", where(ammo),
+                  "SteeringLimit > 0 with MinTurnSpeed 0: near a standstill the first steering tick can swing the "
+                  "nose over 60 degrees and flip the model backwards. Set MinTurnSpeed (about 80 m/s). See quirks.md §8.")
 
 
 def check_enum_uses(audit: Audit, mod: ModParts, mod_schema: Schema | None) -> None:
