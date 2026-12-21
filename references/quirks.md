@@ -23,5 +23,6 @@ Behaviour that surprises modders, with the code that causes it. Read the section
 | 11 | Multiplayer and performance | [`references/quirks/terminal-api-history.md`](quirks/terminal-api-history.md) |
 | 12 | Fixed upstream (history) | [`references/quirks/terminal-api-history.md`](quirks/terminal-api-history.md) |
 | 13 | Reported but not confirmed | [`references/quirks/terminal-api-history.md`](quirks/terminal-api-history.md) |
+| 14 | Tracers, trails and lines (ammo visuals) | [`references/quirks/ammo-visuals.md`](quirks/ammo-visuals.md) |
 
 Each part keeps the section numbers (§) above, so a pointer such as "quirks §4" names its row in this table.
