@@ -339,7 +339,8 @@ def check_smart_steering(audit: Audit, ammo: Member) -> None:
     if limit > 0 and not number(get(smarts, "MinTurnSpeed")):
         audit.add("INFO", "advanced-launch-flip", where(ammo),
                   "SteeringLimit > 0 with MinTurnSpeed 0: near a standstill the first steering tick can swing the "
-                  "nose over 60 degrees and flip the model backwards. Set MinTurnSpeed (about 80 m/s). See quirks.md §8.")
+                  "nose over 60 degrees and flip the model backwards. Set MinTurnSpeed (about 80 m/s); a caveat of build "
+                  "edc89ad, expected to change with an upcoming missile-angle update. See quirks.md §8.")
 
 
 def check_enum_uses(audit: Audit, mod: ModParts, mod_schema: Schema | None) -> None:
