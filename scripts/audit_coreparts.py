@@ -332,15 +332,13 @@ def check_ammo(audit: Audit, ammo: Member) -> None:
 def check_smart_steering(audit: Audit, ammo: Member) -> None:
     smarts = get(ammo.value, "Trajectory.Smarts")
     limit = number(get(smarts, "SteeringLimit")) or 0
-    if limit == 0 and (number(get(smarts, "MaxLateralThrust")) or 0) >= 1:
-        audit.add("WARN", "smart-lateral-stall", where(ammo),
-                  "MaxLateralThrust >= 1 with SteeringLimit 0: on the Workshop build the round neither thrusts nor "
-                  "steers after launch (master reads it as unlimited). Use 0.0001 to 0.99. See quirks.md §8.")
+    if (number(get(smarts, "DegreesPerSecLimit")) or 0) > 0:
+        return  # degrees-per-second steering ignores SteeringLimit and turns the nose at a capped rate
     if limit > 0 and not number(get(smarts, "MinTurnSpeed")):
         audit.add("INFO", "advanced-launch-flip", where(ammo),
                   "SteeringLimit > 0 with MinTurnSpeed 0: near a standstill the first steering tick can swing the "
-                  "nose over 60 degrees and flip the model backwards. Set MinTurnSpeed (about 80 m/s); a caveat of build "
-                  "edc89ad, expected to change with an upcoming missile-angle update. See quirks.md §8.")
+                  "nose over 60 degrees and flip the model backwards. Set MinTurnSpeed (about 80 m/s), or steer with "
+                  "DegreesPerSecLimit on the Workshop build. See quirks.md §8.")
 
 
 def check_enum_uses(audit: Audit, mod: ModParts, mod_schema: Schema | None) -> None:

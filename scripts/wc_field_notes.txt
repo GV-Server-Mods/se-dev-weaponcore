@@ -739,7 +739,7 @@ WeaponDefinition.AmmoDef.TrajectoryDef.DragPerSecond :: Speed lost per second of
 WeaponDefinition.AmmoDef.TrajectoryDef.DragMinSpeed :: Drag never slows it below this, m/s.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.Inaccuracy :: Random miss distance in meters; 0 = perfect.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.Aggressiveness :: How hard it steers toward the target (3-5 is typical).
-WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxLateralThrust :: Turn limit for basic Smart ammo (SteeringLimit 0). Workshop fork 0b0b547+: radians per tick the heading may turn; 0 means 0.0001, and 1 or more leaves the round with no thrust or steering. Master 6e01748: below 1 it only scales thrust on sharp turns, 1 or more = unlimited.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxLateralThrust :: Turn limit for basic Smart ammo (SteeringLimit 0): below 1 it scales thrust down on sharp turns, 1 or more = unlimited, 0 means 0.0001. Same on master 6e01748 and the Workshop fork 4da52ab+ (the fork's radians-per-tick reading, 0b0b547 to edc89ad, was reverted; use DegreesPerSecLimit there).
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.TrackingDelay :: Distance flown, in shape diameters, before homing starts.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxChaseTime :: Ticks it chases one target before re-targeting.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.OverideTarget :: The projectile picks its own targets instead of the weapon's (upstream spelling).
@@ -766,6 +766,8 @@ WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.IgnoreAntiSmarts :: Flares and 
 # Pending Ash-LikeSnow/WeaponCore merge (in CoreParts 0bf2c39 and Workshop fork 065c096):
 # WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.InheritShooterSpeed :: Adds the shooter's launch speed above DesiredSpeed to the smart projectile's speed cap; Approach SpeedCapMulti above 1 scales only DesiredSpeed, below 1 scales both.
 # WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.BleedInheritedSpeed :: Requires InheritShooterSpeed; speed lost to steering turns permanently drains the inherited speed bonus down to DesiredSpeed.
+# Pending Ash-LikeSnow/WeaponCore merge (in CoreParts 1954d58 and Workshop fork 4da52ab, ProtoMember 29):
+# WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.DegreesPerSecLimit :: Above 0 selects degrees-per-second steering, ahead of SteeringLimit and MaxLateralThrust: the nose turns toward the commanded thrust at most this many degrees per second and the round thrusts along its nose, so heading and velocity can differ.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.RestartCondition :: Wait, MoveToPrevious, MoveToNext or ForceRestart when the end comes before the start.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.StartCondition1 :: First start condition.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.EndCondition1 :: First end condition.
@@ -882,7 +884,6 @@ WeaponDefinition.AmmoDef.DamageScaleDef.Grids :: the comment promises a 4x small
 WeaponDefinition.AmmoDef.DamageScaleDef.FallOffDef.MinMultipler :: the wiki gives a 0-1 range; 0 turns falloff off.
 WeaponDefinition.AmmoDef.TrajectoryDef.SpeedVariance :: the comment says it is subtracted; it is added.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.SteeringLimit :: the wiki says degrees per tick; it caps the heading-to-thrust angle.
-WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxLateralThrust :: the comment says radians per tick from 0 to 1; true only on the Workshop fork 0b0b547+, where 0 means 0.0001 and 1 or more stops thrust and steering; on master it scales thrust on sharp turns.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelForwards :: the template's Structure.cs numbers the ModelRelativeTo values from 11 differently; write WeaponCore's integers.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelUp :: the template's Structure.cs numbers the ModelRelativeTo values from 11 differently; write WeaponCore's integers.
 

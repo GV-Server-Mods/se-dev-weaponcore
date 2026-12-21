@@ -4,8 +4,8 @@ Read this before trusting a CoreParts comment or a WeaponCore wiki page about a 
 
 ## Sources
 
-- **CoreParts comments:** the `//` notes beside each field in the example parts of Ash-LikeSnow/CoreParts (`Data/Scripts/CoreParts/*.cs`), checked at `156ab9e`.
-- **WeaponCore wiki:** the GitHub wiki of Ash-LikeSnow/WeaponCore, https://github.com/Ash-LikeSnow/WeaponCore/wiki (git clone `https://github.com/Ash-LikeSnow/WeaponCore.wiki.git`), checked at `2d81f70` (2026-12-19). It is the official documentation; the Steam guides only link to its Player-Tips page. Several of its pages paste the CoreParts comments into code blocks, so the two often agree with each other while both differ from the source.
+- **CoreParts comments:** the `//` notes beside each field in the example parts of Ash-LikeSnow/CoreParts (`Data/Scripts/CoreParts/*.cs`), checked at `1954d58` (2026-12-21).
+- **WeaponCore wiki:** the GitHub wiki of Ash-LikeSnow/WeaponCore, https://github.com/Ash-LikeSnow/WeaponCore/wiki (git clone `https://github.com/Ash-LikeSnow/WeaponCore.wiki.git`), checked at `6c321da` (2026-12-21). It is the official documentation; the Steam guides only link to its Player-Tips page. Several of its pages paste the CoreParts comments into code blocks, so the two often agree with each other while both differ from the source.
 - **Source:** Ash-LikeSnow/WeaponCore `6e01748`, paths under `Data/Scripts/CoreSystems/`. Every source column is [HARD].
 
 Both docs are CC BY-NC-SA 4.0 (© Shane R. Stixrud). The rows paraphrase them and name the wiki page; nothing is copied.
@@ -19,8 +19,8 @@ Both docs are CC BY-NC-SA 4.0 (© Shane R. Stixrud). The rows paraphrase them an
 | Part | Rows | agrees | comment wrong | wiki wrong | both wrong | undocumented |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [Weapon, hardpoint, targeting](docs-vs-source/weapon.md) | 17 | 8 | 5 | 1 | 0 | 3 |
-| [Ammo](docs-vs-source/ammo.md) | 22 | 14 | 5 | 2 | 1 | 0 |
-| **All** | **39** | **22** | **10** | **3** | **1** | **3** |
+| [Ammo](docs-vs-source/ammo.md) | 22 | 15 | 4 | 2 | 1 | 0 |
+| **All** | **39** | **23** | **9** | **3** | **1** | **3** |
 
 Rows cover the fields where a doc makes a checkable claim (units, defaults, ranges, enum meanings, behaviour). The other parts:
 

@@ -1,6 +1,6 @@
 {
  "metadata": {
-  "generated_at": "2026-12-20",
+  "generated_at": "2026-12-21",
   "weaponcore": {
    "repo": "Ash-LikeSnow/WeaponCore",
    "sha": "6e01748a62b0f23b9acf161324c1e13cc04d3b85",
@@ -15,19 +15,19 @@
   },
   "coreparts": {
    "repo": "Ash-LikeSnow/CoreParts",
-   "sha": "156ab9eca1074003d9bed6bfdd2d886dcea55752",
-   "date": "2026-12-19",
-   "subject": "Merge pull request #52 from BDCarrillo/master",
+   "sha": "1954d58ab2481103bea431eef7e1538599909870",
+   "date": "2026-12-21",
+   "subject": "Merge pull request #53 from BDCarrillo/master",
    "hashes": {
-    "Data/Scripts/CoreParts/script/Structure.cs": "39776a69a2da13a1",
+    "Data/Scripts/CoreParts/script/Structure.cs": "f55ff22085e50660",
     "Data/Scripts/CoreParts/script/PartCompile.cs": "feeb70f51a8d1342",
     "Data/Scripts/CoreParts/script/Slave.cs": "299649e9b4081c5a"
    }
   },
   "wiki": {
    "repo": "Ash-LikeSnow/WeaponCore.wiki",
-   "sha": "2d81f70c11a946725422db8fc077dc478e551d5c",
-   "date": "2026-12-19",
+   "sha": "6c321da2aea459122a60d6f5c23999ad88ef3c53",
+   "date": "2026-12-21",
    "subject": "Updated Changes and Additions in CoreSystems (markdown)",
    "pages": {
     "A-Blurb-about-Sync": "0a8b0796118bac91",
@@ -47,7 +47,7 @@
     "ArmorSystem": "d211b5039ffdca72",
     "Automaton-Update-Key-Notes": "a3038a81e1f228c6",
     "Before-you-post-an-issue": "e0a782bb03ee0565",
-    "Changes-and-Additions-in-CoreSystems": "367dbb977baa4e25",
+    "Changes-and-Additions-in-CoreSystems": "6e9d27133fce60a1",
     "CoreSystems-Server-Config-Options": "73fd3f68ffbd624c",
     "Critical-Reaction---Warheads": "dcf647a7522d2011",
     "Damage-Types-\u2010-ModAPI-and-SE-Damage-Handler": "a19ba7fe64d7b9c5",
@@ -9567,6 +9567,7 @@
      "comment": "ca6dfe373902",
      "wiki": [
       "Animation-Basics",
+      "Changes-and-Additions-in-CoreSystems",
       "Fragment-System"
      ]
     },
@@ -12641,9 +12642,8 @@
       "Projectiles/Projectile.cs:808",
       "Projectiles/Projectile.cs:2647"
      ],
-     "comment": "65cc460b8245",
+     "comment": "d546cf469489",
      "wiki": [
-      "Changes-and-Additions-in-CoreSystems",
       "Projectile-Guidance-Systems"
      ]
     },
@@ -15861,6 +15861,13 @@
    "kind": "field",
    "proto": 28,
    "coreparts": "bool BleedInheritedSpeed",
+   "weaponcore": null
+  },
+  {
+   "type": "WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef",
+   "kind": "field",
+   "proto": 29,
+   "coreparts": "float DegreesPerSecLimit",
    "weaponcore": null
   },
   {

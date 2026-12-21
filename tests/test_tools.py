@@ -264,13 +264,13 @@ class Audit(unittest.TestCase):
     def test_smart_steering_settings(self):
         import audit_coreparts, re, shutil
         cases = {
-            (0, 1, 0): {'smart-lateral-stall'},
-            (0, 0.99, 0): set(),
-            (90, 0, 0): {'advanced-launch-flip'},
-            (90, 0, 80): set(),
+            (0, 1, 0, 0): set(),
+            (90, 0, 0, 0): {'advanced-launch-flip'},
+            (90, 0, 80, 0): set(),
+            (90, 0, 0, 15): set(),
         }
-        for (limit, lateral, min_turn), expected in cases.items():
-            with self.subTest(limit=limit, lateral=lateral, min_turn=min_turn), tempfile.TemporaryDirectory() as tmp:
+        for (limit, lateral, min_turn, dps), expected in cases.items():
+            with self.subTest(limit=limit, lateral=lateral, min_turn=min_turn, dps=dps), tempfile.TemporaryDirectory() as tmp:
                 mod = Path(tmp) / 'CoreParts'
                 shutil.copytree(SOURCES.coreparts / 'Data' / 'Scripts' / 'CoreParts', mod)
                 ammo = mod / 'Weapon75ammo.cs'
@@ -279,9 +279,10 @@ class Audit(unittest.TestCase):
                 src = re.sub(r'SteeringLimit = 0,', f'SteeringLimit = {limit},', src, count=1)
                 src = re.sub(r'MaxLateralThrust = 0,', f'MaxLateralThrust = {lateral},', src, count=1)
                 src = re.sub(r'MinTurnSpeed = 0,', f'MinTurnSpeed = {min_turn},', src, count=1)
+                src = re.sub(r'DegreesPerSecLimit = [\d.]+,', f'DegreesPerSecLimit = {dps},', src, count=1)
                 ammo.write_text(src, encoding='utf-8')
                 audit = audit_coreparts.run(mod, SOURCES.weaponcore)
-                codes = {f.code for f in audit.findings} & {'smart-lateral-stall', 'advanced-launch-flip'}
+                codes = {f.code for f in audit.findings} & {'advanced-launch-flip'}
                 self.assertEqual(codes, expected)
 
 

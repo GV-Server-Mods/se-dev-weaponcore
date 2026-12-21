@@ -15,7 +15,7 @@ compatibility: Python 3.10 or later; local clones of WeaponCore, CoreParts and t
 
 # WeaponCore and CoreParts (Space Engineers 1)
 
-A CoreParts mod is C# that fills one `ContainerDefinition` and sends it to WeaponCore (Ash-LikeSnow/WeaponCore, the "CoreSystems" mod), which matches fields by `ProtoMember` **number**, never by name. The Steam Workshop build (item 3154371364) comes from the BDCarrillo/WeaponCore fork; at `edc89ad` (2026-12-20) it is ahead of master (`6e01748`) by two opt-in `SmartsDef` fields (`InheritShooterSpeed` #27, `BleedInheritedSpeed` #28, matching CoreParts `0bf2c39`+) and new Smart steering.
+A CoreParts mod is C# that fills one `ContainerDefinition` and sends it to WeaponCore (Ash-LikeSnow/WeaponCore, the "CoreSystems" mod), which matches fields by `ProtoMember` **number**, never by name. The Steam Workshop build (item 3154371364) comes from the BDCarrillo/WeaponCore fork; at `4da52ab` (2026-12-21) it is ahead of master (`6e01748`) by three opt-in `SmartsDef` fields (`InheritShooterSpeed` #27, `BleedInheritedSpeed` #28, `DegreesPerSecLimit` #29, matching CoreParts `1954d58`).
 
 **The WeaponCore source is the only source of truth.** The CoreParts example comments and the WeaponCore wiki are often wrong (units, defaults, retired fields, renumbered enums). **[HARD]** = read in source, with a `file:line` citation; **[SOFT]** = field report or inference, recheck after an update.
 
@@ -35,7 +35,7 @@ A CoreParts mod is C# that fills one `ContainerDefinition` and sends it to Weapo
 - **Units:** `RotateRate`/`ElevateRate` are radians per tick (0.03 ≈ 103°/s); angle limits are degrees; times are ticks.
 - **Zero means a fallback:** `AimingTolerance` 0 = 180°; `DurabilityMod` 0 = 0.25 (large) / 0.05 (small) damage taken; `InventoryFillAmount` 0 = 75%; `MaxTargetDistance` 0 = the ammo's `MaxTrajectory`; `Characters` 0 = full damage; `FallOff.MinMultipler` 0 = no falloff.
 - **Prediction:** `Advanced` behaves exactly like `Accurate`.
-- **Smart steering (Workshop fork `edc89ad`):** `MaxLateralThrust` is a turn limit in radians per tick. With `SteeringLimit` 0, a value of 1 or more leaves the round with no thrust or steering after launch, and 0 means 0.0001; use 0.0001 to 0.99. With `SteeringLimit` above 0, set `MinTurnSpeed` (about 80 m/s) or the model can flip at launch; a caveat of this build, expected to change with an upcoming missile-angle update (quirks §8).
+- **Smart steering (Workshop fork `4da52ab`):** `DegreesPerSecLimit` above 0 turns the nose at most that many degrees per second and overrides `SteeringLimit` and `MaxLateralThrust`, which work as on master again (`MaxLateralThrust` 1 or more = unlimited). Bug in this build: Smart ammo without `DegreesPerSecLimit` drops to 1 m/s each time it reaches its speed cap. With `SteeringLimit` above 0, set `MinTurnSpeed` (about 80 m/s) or the model can flip at launch (quirks §8).
 - **Point defence:** `LockedSmartOnly` is inverted; use `DisableSupportingPD = true`. A fixed weapon fires at missiles on its own only with Smart or Drone ammo.
 - **Damage:** large-grid weapons deal 25% to small grids only when both grid scales are below 0; there is no 4× buff.
 - **API:** `ToggleWeaponFire` is ignored in "Auto (AI Controlled)" shoot mode (a mod can set the mode with the terminal property `WC_Shoot Mode`), and waits for a target on guided ammo and turrets.
@@ -61,7 +61,7 @@ Run them with Python 3.10+ from any folder; they read only, except the cache reb
 | :--- | :--- |
 | `scripts/how.py` | Print the skill's sections by heading words |
 | `scripts/query_wc_fields.py` | Field and API lookup with read sites |
-| `scripts/audit_coreparts.py` | Lint a CoreParts folder: numbering, MasterConfig and lead-part order, shifted enums, missing fragment ammo, duplicate names, `LockedSmartOnly`, rotation units, drone `TargetLossDegree`, Smart steering stall and launch flip, hit-particle culling |
+| `scripts/audit_coreparts.py` | Lint a CoreParts folder: numbering, MasterConfig and lead-part order, shifted enums, missing fragment ammo, duplicate names, `LockedSmartOnly`, rotation units, drone `TargetLossDegree`, Smart launch flip, hit-particle culling |
 | `scripts/check_wc_sync.py` | Cache vs local clones and upstream (`--fetch` clones or pulls, and fetches the Workshop fork) |
 | `scripts/build_wc_cache.py` | Rebuild the cache and generated references (`--check` for CI) |
 | `scripts/Update-WcSkill.ps1` | Fetch, rebuild, audit smoke test, unit tests, `tools/check_skill.py` |
