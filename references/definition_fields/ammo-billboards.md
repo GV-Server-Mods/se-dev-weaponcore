@@ -35,7 +35,7 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.AdvancedLines.AdvLines[]`, `C
 | `P0RandomOffset` | `float` | 11 | 0 | `0f` | Random jitter of the start point. |
 | `P1RandomOffset` | `float` | 12 | 0 | `0f` | Random jitter of the end point. |
 | `Width` | `float` | 13 | 0 | `1f` | Line width. |
-| `RotateSpeed` | `float` | 14 | 0 | `0` | Spin about the forward axis, degrees per second. |
+| `RotateSpeed` | `float` | 14 | 0 | `0` | Spin about the forward axis, degrees per second; one angle per frame for all rounds, so it stands still on fast-firing guns (quirks §14). |
 | `MinViewDistance` | `float` | 15 | 0 | `0f` | Not drawn when the camera is closer than this. |
 | `MaxViewDistance` | `float` | 16 | 0 | `0f` | Not drawn when the camera is further than this (crude LOD). |
 | `AccelerationSizeMultiplier` | `float` | 17 | 0 | `1f` | Scales the acceleration length; must not be 0. |
@@ -58,7 +58,7 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.AdvancedLines.AdvTrails[]`, `
 | `AlwaysDraw` | `bool` | 3 | false | `false` | Never culled. |
 | `TimeRendered` | `uint` | 4 | 0 | `10` | Ticks each trail piece lasts; 0 becomes 1. |
 | `DelayBetweenSpawns` | `uint` | 5 | 0 | `1` | Ticks skipped between pieces; the last piece stretches meanwhile. |
-| `RotateSpeed` | `float` | 6 | 0 | `0f` | Spin about the forward axis, degrees per second. |
+| `RotateSpeed` | `float` | 6 | 0 | `0f` | Spin about the forward axis, degrees per second; one angle per frame for all rounds, so it stands still on fast-firing guns (quirks §14). |
 | `P0RandomOffset` | `float` | 7 | 0 | `0f` | Random jitter of the trail point. |
 | `Width` | `float` | 8 | 0 | `1f` | Trail width. |
 | `MinViewDistance` | `float` | 9 | 0 | `0f` | Not spawned when the camera is closer. |
@@ -76,7 +76,7 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.AdvancedLines.Billboards[]`, 
 
 | Field | Type | # | Default | Template | What it does |
 | --- | --- | --- | --- | --- | --- |
-| `RotateSpeed` | `float` | 1 | 0 | `0f` | Spin about the forward axis, degrees per second. |
+| `RotateSpeed` | `float` | 1 | 0 | `0f` | Spin about the forward axis, degrees per second; one angle per frame for all rounds, so it stands still on fast-firing guns (quirks §14). |
 | `MinViewDistance` | `float` | 2 | 0 | `0f` | Not drawn when the camera is closer. |
 | `MaxViewDistance` | `float` | 3 | 0 | `0f` | Not drawn when the camera is further. |
 | `FactionColor` | [LineDef.FactionColor](ammo-graphics.md#weapondefinitionammodefgraphicdeflinedeffactioncolor) | 4 | DontUse | `DontUse` | Faction color option. |

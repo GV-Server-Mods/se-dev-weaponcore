@@ -40,10 +40,10 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.Lines`, `ContainerDefinition.
 | --- | --- | --- | --- | --- | --- |
 | `Tracer` | [TracerBaseDef](#weapondefinitionammodefgraphicdeflinedeftracerbasedef) | 1 | zeroed |  | Tracer line. |
 | `TracerMaterial` | `string` | 2 | null |  | Legacy tracer material. |
-| `ColorVariance` | [Randomize](ammo.md#weapondefinitionammodefrandomize) | 3 | zeroed | `Random(start:0.75f,end:2f)` | Random color multiplier range. |
+| `ColorVariance` | [Randomize](ammo.md#weapondefinitionammodefrandomize) | 3 | zeroed | `Random(start:0.75f,end:2f)` | Random brightness multiplier range (RGB together, never hue), rolled every tick; off unless Start and End are both above 0 (quirks §14). |
 | `WidthVariance` | [Randomize](ammo.md#weapondefinitionammodefrandomize) | 4 | zeroed | `Random(start:0f,end:0f)` | Random width added (negative narrows). |
 | `Trail` | [TrailDef](#weapondefinitionammodefgraphicdeflinedeftraildef) | 5 | zeroed |  | Trail left behind. |
-| `OffsetEffect` | [OffsetEffectDef](#weapondefinitionammodefgraphicdeflinedefoffseteffectdef) | 6 | zeroed |  | Jagged offset effect (lightning). |
+| `OffsetEffect` | [OffsetEffectDef](#weapondefinitionammodefgraphicdeflinedefoffseteffectdef) | 6 | zeroed |  | Jagged offset effect (lightning), rebuilt at random every tick: a flickering zigzag, never a spiral (quirks §14). |
 | `DropParentVelocity` | `bool` | 7 | false | `false` | Visuals ignore the shooter's velocity. |
 
 ## WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef
@@ -60,7 +60,7 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.Lines.Tracer`, `ContainerDefi
 | `VisualFadeEnd` | `uint` | 6 | 0 | `0` | Ticks from fade start to invisible. |
 | `Segmentation` | [SegmentDef](#weapondefinitionammodefgraphicdeflinedeftracerbasedefsegmentdef) | 7 | zeroed |  | Moving segments along the tracer. |
 | `Textures` | `string[]` | 8 | null | `["WeaponLaser"]` | Tracer materials. |
-| `TextureMode` | [Texture](#weapondefinitionammodefgraphicdeflinedeftexture) | 9 | Normal | `Normal` | Normal, Cycle, Wave or Chaos texture order. |
+| `TextureMode` | [Texture](#weapondefinitionammodefgraphicdeflinedeftexture) | 9 | Normal | `Normal` | Normal, Cycle, Wave or Chaos texture order. Cycle and Wave step with each round's age, so every round shows the same frame at the same range; Chaos is random per tick (quirks §14). |
 | `AlwaysDraw` | `bool` | 10 | false | `false` | Never culled (very long tracers only). |
 | `FactionColor` | [FactionColor](#weapondefinitionammodefgraphicdeflinedeffactioncolor) | 11 | DontUse | `DontUse` | DontUse, Foreground or Background faction color. |
 

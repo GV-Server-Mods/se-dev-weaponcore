@@ -460,10 +460,10 @@ WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.VoxelHit :: Particle on terr
 WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.WaterHit :: Particle on water hits.
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.Tracer :: Tracer line.
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerMaterial :: Legacy tracer material.
-WeaponDefinition.AmmoDef.GraphicDef.LineDef.ColorVariance :: Random color multiplier range.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.ColorVariance :: Random brightness multiplier range (RGB together, never hue), rolled every tick; off unless Start and End are both above 0 (quirks §14).
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.WidthVariance :: Random width added (negative narrows).
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.Trail :: Trail left behind.
-WeaponDefinition.AmmoDef.GraphicDef.LineDef.OffsetEffect :: Jagged offset effect (lightning).
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.OffsetEffect :: Jagged offset effect (lightning), rebuilt at random every tick: a flickering zigzag, never a spiral (quirks §14).
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.DropParentVelocity :: Visuals ignore the shooter's velocity.
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.OffsetEffectDef.MaxOffset :: How far segments stray; 0 = off.
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.OffsetEffectDef.MinLength :: Shortest segment.
@@ -476,7 +476,7 @@ WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.VisualFadeStart :: Tic
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.VisualFadeEnd :: Ticks from fade start to invisible.
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.Segmentation :: Moving segments along the tracer.
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.Textures :: Tracer materials.
-WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.TextureMode :: Normal, Cycle, Wave or Chaos texture order.
+WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.TextureMode :: Normal, Cycle, Wave or Chaos texture order. Cycle and Wave step with each round's age, so every round shows the same frame at the same range; Chaos is random per tick (quirks §14).
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.AlwaysDraw :: Never culled (very long tracers only).
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.FactionColor :: DontUse, Foreground or Background faction color.
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerBaseDef.SegmentDef.Material :: Legacy segment material.
@@ -526,7 +526,7 @@ WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.DelayBetweenSpawns :: 
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.P0RandomOffset :: Random jitter of the start point.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.P1RandomOffset :: Random jitter of the end point.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.Width :: Line width.
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.RotateSpeed :: Spin about the forward axis, degrees per second.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.RotateSpeed :: Spin about the forward axis, degrees per second; one angle per frame for all rounds, so it stands still on fast-firing guns (quirks §14).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.MinViewDistance :: Not drawn when the camera is closer than this.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.MaxViewDistance :: Not drawn when the camera is further than this (crude LOD).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AccelerationSizeMultiplier :: Scales the acceleration length; must not be 0.
@@ -542,7 +542,7 @@ WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.ColorFade :: Color fa
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.AlwaysDraw :: Never culled.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.TimeRendered :: Ticks each trail piece lasts; 0 becomes 1.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.DelayBetweenSpawns :: Ticks skipped between pieces; the last piece stretches meanwhile.
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.RotateSpeed :: Spin about the forward axis, degrees per second.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.RotateSpeed :: Spin about the forward axis, degrees per second; one angle per frame for all rounds, so it stands still on fast-firing guns (quirks §14).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.P0RandomOffset :: Random jitter of the trail point.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.Width :: Trail width.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.MinViewDistance :: Not spawned when the camera is closer.
@@ -553,7 +553,7 @@ WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.Materials :: Material
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.P0 :: Offset from the projectile center.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.Color :: Trail color.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.DelayBetweenSpawnsOffset :: Shifts which ticks spawn pieces.
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.RotateSpeed :: Spin about the forward axis, degrees per second.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.RotateSpeed :: Spin about the forward axis, degrees per second; one angle per frame for all rounds, so it stands still on fast-firing guns (quirks §14).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.MinViewDistance :: Not drawn when the camera is closer.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.MaxViewDistance :: Not drawn when the camera is further.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.FactionColor :: Faction color option.
