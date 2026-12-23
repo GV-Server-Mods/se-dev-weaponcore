@@ -37,7 +37,7 @@ Reached as: `WeaponDefinition.HardPoint.Loading`, `ContainerDefinition.WeaponDef
 | Field | Type | # | Default | Template | What it does |
 | --- | --- | --- | --- | --- | --- |
 | `ReloadTime` | `int` | 1 | 0 | `0` | Ticks to reload a magazine (60 = 1 s). |
-| `RateOfFire` | `int` | 2 | 0 | `300` | Shots per minute. |
+| `RateOfFire` | `int` | 2 | 0 | `300` | Shots per minute, fired on whole ticks: 3600 / RateOfFire is rounded down, so 1500 fires 1800. WeaponCore's DPS and rate figures use the written number. |
 | `BarrelsPerShot` | `int` | 3 | 0 | `1` | Muzzles fired at once per shot. |
 | `SkipBarrels` | `int` | 4 | 0 | `0` | Muzzles skipped between shots. |
 | `TrajectilesPerBarrel` | `int` | 5 | 0 | `1` | Projectiles per muzzle per shot (shotgun pellets). |

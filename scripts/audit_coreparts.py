@@ -269,6 +269,19 @@ def check_weapon(audit: Audit, member: Member, ammos: dict[str, Member]) -> None
     check_weapon_ammos(audit, member, ammos, fixed and any(t.endswith("Projectiles") for t in threats))
 
 
+def check_rate_of_fire(audit: Audit, member: Member) -> None:
+    """member is a weapon, or a LoadingDef field that weapons share."""
+    path = "RateOfFire" if member.declared_type == "LoadingDef" else "HardPoint.Loading.RateOfFire"
+    written = int(number(get(member.value, path)) or 0)
+    if written < 1:
+        return
+    fired = 3600 / max(3600 // written, 1)
+    if abs(fired / written - 1) > 0.05:
+        audit.add("INFO", "rate-whole-ticks", where(member),
+                  f"RateOfFire = {written} fires {fired:,.0f} a minute: shots land on whole ticks. WeaponCore's DPS and "
+                  "rate figures use the written number. See quirks.md §6.")
+
+
 def check_weapon_ammos(audit: Audit, member: Member, ammos: dict[str, Member], fixed_pd: bool) -> None:
     names = list_names(get(member.value, "Ammos"))
     rounds: dict[str, str] = {}
@@ -420,6 +433,9 @@ def run(mod_path: Path, wc_root: Path) -> Audit:
     weapons = [m for m in members if m.declared_type == "WeaponDefinition" and isinstance(m.value, ObjNode)]
     for weapon in weapons:
         check_weapon(audit, weapon, ammos)
+    for member in members:
+        if member.declared_type in ("WeaponDefinition", "LoadingDef") and isinstance(member.value, ObjNode):
+            check_rate_of_fire(audit, member)
     for ammo in ammos.values():
         check_ammo(audit, ammo)
     check_partnames(audit, weapons)

@@ -32,7 +32,7 @@ A CoreParts mod is C# that fills one `ContainerDefinition` and sends it to Weapo
 ## Defaults that bite
 
 - **Loading:** a second `PartDefinitions(...)` call replaces the first; a definition missing from MasterConfig never loads; a stale `Structure.cs` fails silently. Copy `script/` from the CoreParts version that matches the WeaponCore build.
-- **Units:** `RotateRate`/`ElevateRate` are radians per tick (0.03 ≈ 103°/s); angle limits are degrees; times are ticks.
+- **Units:** `RotateRate`/`ElevateRate` are radians per tick (0.03 ≈ 103°/s); angle limits are degrees; times are ticks. Shots land on whole ticks: `RateOfFire` 1500 fires 1800 (quirks §6).
 - **Zero means a fallback:** `AimingTolerance` 0 = 180°; `DurabilityMod` 0 = 0.25 (large) / 0.05 (small) damage taken; `InventoryFillAmount` 0 = 75%; `MaxTargetDistance` 0 = the ammo's `MaxTrajectory`; `Characters` 0 = full damage; `FallOff.MinMultipler` 0 = no falloff.
 - **Prediction:** `Advanced` behaves exactly like `Accurate`.
 - **Smart steering (Workshop fork `4da52ab`):** `DegreesPerSecLimit` above 0 turns the nose at most that many degrees per second and overrides `SteeringLimit` and `MaxLateralThrust`, which work as on master again (`MaxLateralThrust` 1 or more = unlimited). A Workshop copy downloaded before 2026-12-21 17:30 UTC drops Smart ammo without `DegreesPerSecLimit` to 1 m/s at its speed cap. With `SteeringLimit` above 0, set `MinTurnSpeed` (about 80 m/s) or the model can flip at launch (quirks §8).

@@ -285,6 +285,34 @@ class Audit(unittest.TestCase):
                 codes = {f.code for f in audit.findings} & {'advanced-launch-flip'}
                 self.assertEqual(codes, expected)
 
+    @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
+    def test_rate_of_fire_on_whole_ticks(self):
+        import audit_coreparts, re, shutil
+        cases = {1500: '1,800', 1000: '1,200', 2000: '3,600', 7200: '3,600', 700: None, 900: None, 3600: None, 0: None}
+        with tempfile.TemporaryDirectory() as tmp:
+            mod = Path(tmp) / 'CoreParts'
+            shutil.copytree(SOURCES.coreparts / 'Data' / 'Scripts' / 'CoreParts', mod)
+            weapon = mod / 'Weapon75Part.cs'
+            src = weapon.read_text(encoding='utf-8')
+            for written, fired in cases.items():
+                with self.subTest(written=written):
+                    text, changed = re.subn(r'RateOfFire = \d+,', f'RateOfFire = {written},', src, count=1)
+                    self.assertEqual(changed, 1)
+                    weapon.write_text(text, encoding='utf-8')
+                    audit = audit_coreparts.run(mod, SOURCES.weaponcore)
+                    found = [f.text for f in audit.findings if f.code == 'rate-whole-ticks']
+                    self.assertEqual([f'fires {fired} a minute' in t for t in found], [True] if fired else [])
+            weapon.write_text(src, encoding='utf-8')
+            write(str(mod), 'Shared.cs', '''\
+                namespace Scripts {
+                    partial class Parts {
+                        private LoadingDef Shared = new LoadingDef { RateOfFire = 1500, };
+                    }
+                }
+                ''')
+            audit = audit_coreparts.run(mod, SOURCES.weaponcore)
+            self.assertEqual([f.where.split()[-1] for f in audit.findings if f.code == 'rate-whole-ticks'], ['Shared'])
+
 
 if __name__ == '__main__':
     unittest.main()
