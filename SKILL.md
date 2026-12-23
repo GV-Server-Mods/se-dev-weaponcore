@@ -23,7 +23,7 @@ A CoreParts mod is C# that fills one `ContainerDefinition` and sends it to Weapo
 
 ## Workflow
 
-1. **Before WeaponCore work**, run `python <skill>/scripts/check_wc_sync.py`. Exit 1 means upstream moved: run `scripts/Update-WcSkill.ps1`, then recheck the quirks and docs-vs-source rows it names.
+1. **Before WeaponCore work**, run `python <skill>/scripts/check_wc_sync.py`. Exit 1: upstream moved, so run `scripts/Update-WcSkill.ps1` and recheck the quirks and docs-vs-source rows it names. On a WARNING, read the files it lists.
 2. **Look up every field you set** with `python <skill>/scripts/query_wc_fields.py <name>` (`--type HardwareDef`, `--search orbit`, `--api GetMaxWeaponRange`). It prints type, number, default, template value, description and where WeaponCore reads it. A **Documented as** note means the comments or wiki mislead.
 3. **Read the quirks part for your area** before tuning targeting, PD, turrets, guided ammo or damage.
 4. **Change one thing at a time** and lint with `python <skill>/scripts/audit_coreparts.py --path <mod>/Data/Scripts/CoreParts --min WARN` before loading the world.
@@ -62,6 +62,6 @@ Run them with Python 3.10+ from any folder; they read only, except the cache reb
 | `scripts/how.py` | Print the skill's sections by heading words |
 | `scripts/query_wc_fields.py` | Field and API lookup with read sites |
 | `scripts/audit_coreparts.py` | Lint a CoreParts folder: numbering, MasterConfig and lead-part order, shifted enums, missing fragment ammo, duplicate names, `LockedSmartOnly`, rotation units, drone `TargetLossDegree`, Smart launch flip, hit-particle culling |
-| `scripts/check_wc_sync.py` | Cache vs local clones and upstream (`--fetch` clones or pulls, and fetches the Workshop fork) |
+| `scripts/check_wc_sync.py` | Cache vs clones and upstream; installed Workshop copy vs the fork (`--fetch` updates all) |
 | `scripts/build_wc_cache.py` | Rebuild the cache and generated references (`--check` for CI) |
 | `scripts/Update-WcSkill.ps1` | Fetch, rebuild, audit smoke test, unit tests, `tools/check_skill.py` |

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Locate the WeaponCore, CoreParts and WeaponCore wiki clones and read their git state."""
+"""Locate the WeaponCore, CoreParts and wiki clones and the installed Workshop copy, and read their state."""
 
 from __future__ import annotations
 
 import hashlib
 import os
+import re
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -31,6 +33,9 @@ WC_API_PB = WC_SCRIPTS / "Api/CoreSystemsPbApi.cs"
 WC_API_DEFS = WC_SCRIPTS / "Api/CoreSystemsApiDefs.cs"
 CP_SCRIPTS = Path("Data/Scripts/CoreParts")
 CP_STRUCTURE = CP_SCRIPTS / "script/Structure.cs"
+
+SE_APP_ID = "244850"
+WC_WORKSHOP_ID = "3154371364"
 
 # Files whose change means the cache or the quirks need a recheck.
 WATCHED_WC = [WC_DEFS, WC_API_BASE, WC_API_PB, WC_API_DEFS]
@@ -58,6 +63,55 @@ def find_sources(weaponcore: str | None, coreparts: str | None, wiki: str | None
     cp = Path(coreparts or os.environ.get("COREPARTS_SRC") or home / "CoreParts")
     wk = Path(wiki or os.environ.get("WEAPONCORE_WIKI") or home / "WeaponCore.wiki")
     return SourcePaths(wc, cp, wk)
+
+
+@dataclass
+class WorkshopCopy:
+    root: Path
+    updated: int  # Unix time of the installed upload; 0 when Steam's record is missing
+
+
+def steam_root() -> Path | None:
+    if sys.platform == "win32":
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key:
+                return Path(winreg.QueryValueEx(key, "SteamPath")[0])
+        except FileNotFoundError:
+            return None
+    candidates = [Path.home() / ".steam/steam", Path.home() / ".local/share/Steam"]
+    return next((path for path in candidates if path.exists()), None)
+
+
+def steam_libraries(root: Path) -> list[Path]:
+    listing = root / "steamapps" / "libraryfolders.vdf"
+    if not listing.exists():
+        return [root]
+    paths = re.findall(r'"path"\s+"([^"]+)"', listing.read_text(encoding="utf-8"))
+    return [Path(path.replace("\\\\", "\\")) for path in paths]
+
+
+def installed_update_time(workshop_dir: Path) -> int:
+    record = workshop_dir / f"appworkshop_{SE_APP_ID}.acf"
+    if not record.exists():
+        return 0
+    match = re.search(rf'"{WC_WORKSHOP_ID}"\s*{{[^}}]*?"timeupdated"\s+"(\d+)"', record.read_text(encoding="utf-8"))
+    return int(match.group(1)) if match else 0
+
+
+def find_workshop_copy() -> WorkshopCopy | None:
+    """WeaponCore as Steam installed it: WEAPONCORE_WORKSHOP, else the first Steam library that holds it."""
+    override = os.environ.get("WEAPONCORE_WORKSHOP")
+    if override:
+        root = Path(override)
+        return WorkshopCopy(root, installed_update_time(root.parent.parent.parent))
+    steam = steam_root()
+    for library in steam_libraries(steam) if steam else []:
+        workshop_dir = library / "steamapps" / "workshop"
+        root = workshop_dir / "content" / SE_APP_ID / WC_WORKSHOP_ID
+        if root.exists():
+            return WorkshopCopy(root, installed_update_time(workshop_dir))
+    return None
 
 
 def git(repo: Path, *args: str) -> str:

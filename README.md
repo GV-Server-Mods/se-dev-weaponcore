@@ -18,7 +18,7 @@ The skill is built to load in any agent that reads Agent Skills. `SKILL.md` is a
 | `references/api.md`, `references/api_methods.md` | Using the mod/plugin and PB APIs; every public method (generated) |
 | `scripts/how.py` | Prints the sections of the skill whose headings have the given words (`python <skill>/scripts/how.py locked smart`), for agents that read files whole |
 | `scripts/query_wc_fields.py`, `scripts/audit_coreparts.py` | Field and API lookup; CoreParts lint (read-only) |
-| `scripts/check_wc_sync.py`, `scripts/build_wc_cache.py`, `scripts/Update-WcSkill.ps1` | Keep the cache and the generated references in step with upstream |
+| `scripts/check_wc_sync.py`, `scripts/build_wc_cache.py`, `scripts/Update-WcSkill.ps1` | Keep the cache and the generated references in step with upstream, and show where the installed Workshop copy differs from its GitHub fork |
 | `scripts/wc_field_notes.txt` | Hand-written field descriptions and "Documented as" verdicts the generator merges in |
 | `tools/check_skill.py` | Maintainer check: size budgets, frontmatter limits, every path and every quoted section reference |
 | `tests/` | Unit tests for the scripts: `python -m unittest discover tests` |

@@ -7,8 +7,8 @@ from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, 'scripts'), os.path.join(ROOT, 'tools')]
-import build_wc_cache, check_skill, cs_schema, how  # noqa: E402
-from wc_sources import find_sources  # noqa: E402
+import build_wc_cache, check_skill, check_wc_sync, cs_schema, how  # noqa: E402
+from wc_sources import WorkshopCopy, find_sources, installed_update_time  # noqa: E402
 
 SOURCES = find_sources(None, None)
 HAVE_CLONES = (SOURCES.weaponcore / '.git').exists() and (SOURCES.coreparts / '.git').exists()
@@ -203,6 +203,48 @@ class BuildCache(unittest.TestCase):
     def test_generated_files_are_current(self):
         r = run_script(os.path.join('scripts', 'build_wc_cache.py'), '--check')
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+class InstalledCopy(unittest.TestCase):
+    def test_reports_only_real_code_differences(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, installed = Path(tmp) / 'repo', Path(tmp) / 'installed'
+            for name in ('Same.cs', 'Changed.cs'):
+                write(repo, f'Data/Scripts/{name}', 'class A {}\n')
+                write(installed, f'Data/Scripts/{name}', 'class A {}\n')
+            for args in (['init', '-q'], ['add', '-A'],
+                         ['-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '-m', 'x'],
+                         ['update-ref', 'refs/remotes/workshop/master', 'HEAD']):
+                subprocess.run(['git', '-C', str(repo), *args], check=True, capture_output=True)
+            copy = WorkshopCopy(installed, 1797874234)
+            (installed / 'Data/Scripts/Same.cs').write_bytes(b'class A {}\r\n')
+            self.assertIn('same code', check_wc_sync.compare_installed(repo, copy)[0])
+            (installed / 'Data/Scripts/Changed.cs').write_bytes(b'class B {}\n')
+            lines = check_wc_sync.compare_installed(repo, copy)
+            self.assertIn('differs from fork head', lines[0])
+            self.assertIn('2026-12-21 17:30 UTC', lines[0])
+            self.assertEqual(lines[1:], ['  Data/Scripts/Changed.cs'])
+
+    def test_age_warning(self):
+        self.assertEqual(check_wc_sync.age_report(200, 200), [])
+        self.assertEqual(check_wc_sync.age_report(0, 200), [])
+        self.assertIn('older than the latest upload', check_wc_sync.age_report(100, 200)[0])
+
+    def test_reads_steams_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(installed_update_time(Path(tmp)), 0)
+            write(tmp, 'appworkshop_244850.acf', """\
+                "WorkshopItemsInstalled"
+                {
+                    "111" { "size" "5" "timeupdated" "42" }
+                    "3154371364"
+                    {
+                        "size"  "9"
+                        "timeupdated"  "1797874234"
+                    }
+                }
+                """)
+            self.assertEqual(installed_update_time(Path(tmp)), 1797874234)
 
 
 class DocsVsSource(unittest.TestCase):
