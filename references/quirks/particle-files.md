@@ -4,7 +4,7 @@ Tags and citation rules: `references/quirks.md`. How the game reads the particle
 
 ## 17. Particle files: keys, loops, lights and emitters
 
-[HARD] throughout, read in code. Short paths: `Particles/` is `VRage.Render11/VRage/Render11/Particles/`; `Render.hlsl`, `Emit.hlsl`, `Globals.hlsli` and `Simulation.hlsli` are in `Transparent/GPUParticles/`.
+[HARD], read in code, unless a bullet is tagged [SOFT]. Short paths: `Particles/` is `VRage.Render11/VRage/Render11/Particles/`; `Render.hlsl`, `Emit.hlsl`, `Globals.hlsli` and `Simulation.hlsli` are in `Transparent/GPUParticles/`.
 
 ### Time
 
@@ -27,6 +27,8 @@ Tags and citation rules: `references/quirks.md`. How the game reads the particle
 - **Atlas frames follow the particle's age only** (`Render.hlsl:76`, `Globals.hlsli:185-190`), so particles of one age show one frame. Streaks animate too.
 - **`Use Alpha Anisotropy` fades a flat particle seen edge-on:** full to 60° off its face, then falling to nothing (`Render.hlsl:121-128`). It works only with `Rotation reference` Local or Local and camera.
 - **`Emitter size` and `Offset` are multiplied by the effect's scale** (`Emit.hlsl`, `r = emitter.Scale * ...`; `Particles/MyParticleGPUGeneration.cs:97`), so `Extras.Scale` moves and stretches the spawn region too.
+- **Keep `Distance scaling factor` at 0, or at most 0.001.** [SOFT] Higher values make an effect look far too large from a distance, streaks worst.
+- **Keep an ammo spark's spawn length under one tick of flight: |`Emitter size` Z| x `Extras.Scale` below `DesiredSpeed` / 60.** The first frame is drawn about that far from the muzzle, so a longer emitter puts sparks behind the shooter. [SOFT] seen in game on a pistol and two rifles (2026-12-22): 8 m at 400 m/s started behind the player, 4 m did not. A long vehicle barrel hides some excess.
 
 ### Motion
 
@@ -39,6 +41,7 @@ Tags and citation rules: `references/quirks.md`. How the game reads the particle
 - **WeaponCore converts a line or tracer `Color` from sRGB to linear light, also above 1** (`CoreSystems/Definitions/SerializedConfigs/AmmoConstants.cs:690`, `:898`; `VRage.Math/VRageMath/ColorExtensions.cs:187`). Particle colours are used as written, so the same numbers give different colours.
 - **Particle atlas frames are premultiplied:** RGB must fall to 0 where alpha does (`Transparent/OIT/Globals.hlsli:10-23`), as for billboards (§14). Flat RGB with only alpha shaped draws glowing squares.
 - **All particle atlases share one texture array, so a custom one must match the vanilla ones exactly:** 8192 x 8192, 14 mip levels, BC7 sRGB. Any other is replaced by a placeholder and logged (`VRageRender/MyGPUEmitters.cs:263`, `VRage.Render11/VRage/Render11/Resources/Internal/MyFileArrayTexture.cs:265-286`).
+- **To match a particle to a tracer's colour and brightness:** `Light` off, `Emissivity` 0, `Color` = the tracer's colour in linear light divided by its brightest channel, and `Color intensity` = that brightest channel x the tracer texture's average brightness (divide by the particle texture's, if it is not white). Linear is ((c + 0.055) / 1.055)^2.4 per channel. With `Light` on no setting matches at every hour. The brightness step is a starting point: check it side by side in game. [SOFT]
 
 ### Off screen
 
