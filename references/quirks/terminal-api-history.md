@@ -41,6 +41,10 @@ Loading and method list: [`api.md`](../api.md) and [`api_methods.md`](../api_met
 - **[SOFT] Some players cannot fire a turret they control while others can** (upstream issue #186, open).
 - **[SOFT] Weapon sequence IDs have multiplayer input problems** (upstream issue #187, open).
 - **[SOFT] Keen's turret target search keeps running on vanilla turret types under WeaponCore** (every 10 ticks, server side), work WeaponCore then ignores; a server plugin can skip it.
+- **A round that jumps forward and back at a steady speed: check two outside causes before changing its definition.** WeaponCore moves a round once per tick and places its model and lines at that same point ([HARD] `Projectiles/Projectiles.cs:271-272`, `:447`, `:588-596`), so in single player a steady round moves evenly.
+  - **A frame-smoothing client plugin:** ask whether the player runs one, and have them turn it off and look again. [SOFT] It was the cause for a 200 m/s torpedo (2026-12-20).
+  - **An old Workshop copy of WeaponCore:** in the upload of 2026-12-21 carrying fork `4da52ab`, before the 17:30 UTC one, a legacy-guided Smart round (no `DegreesPerSecLimit`) over its speed cap flies at 1 m/s (§12). [HARD] `BDCarrillo/WeaponCore` `4da52ab` `Projectiles/Projectile.cs:924`; the 17:30 UTC upload adds parentheses there, so `speedCap` scales legacy guidance too (read in the installed copy). `python scripts/check_wc_sync.py --fetch` on that PC prints its copy's upload time; "same code as fork head `4da52ab`" means the copy has the bug.
+  - In multiplayer, `Full` sync also corrects a round's position in steps (`Projectiles/Projectiles.cs:274-287`).
 
 ## 12. Fixed upstream (history)
 
