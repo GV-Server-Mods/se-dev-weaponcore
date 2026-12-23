@@ -371,8 +371,9 @@ def check_smoke_trail_culling(audit: Audit, ammo: Member) -> None:
     if is_true(get(ammo.value, "AmmoGraphics.Lines.Trail.Enable")):
         return  # a round with a standard trail counts as on screen once it has been seen
     audit.add("INFO", "smoke-trail-culled", where(ammo),
-              f'Ammo particle "{name}" stops when the round leaves the screen and restarts when it returns, leaving a gap '
-              "in the smoke. Set Particles.Ammo.DisableCameraCulling = true. See quirks.md §17.")
+              f'Ammo particle "{name}" emits nothing while the round is off screen, leaving a gap in its smoke. Only for a '
+              "long, long-lived trail where that gap would show, set Particles.Ammo.DisableCameraCulling = true. "
+              "See quirks.md §17.")
 
 
 def check_hit_only_fragments(audit: Audit, ammo: Member) -> None:

@@ -320,6 +320,7 @@ class Audit(unittest.TestCase):
     @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
     def test_smoke_trail_that_stops_off_screen(self):
         for name, no_cull, trail, flagged in (('MissileSmoke', 'false', 'false', True), ('MissileSmoke', 'true', 'false', False),
+                                              ('MissileSmoke', 'false', 'true', False), ('Rocket_Trail', 'false', 'false', True),
                                               ('Rocket_Trail', 'false', 'true', False), ('BulletGlow', 'false', 'false', False)):
             with self.subTest(name=name, no_cull=no_cull, trail=trail):
                 codes = self.audit_extra_ammo(
