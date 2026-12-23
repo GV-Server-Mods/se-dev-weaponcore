@@ -24,7 +24,7 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.Particles`, `ContainerDefinit
 
 | Field | Type | # | Default | Template | What it does |
 | --- | --- | --- | --- | --- | --- |
-| `Ammo` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 1 | zeroed |  | Particle that follows the projectile. |
+| `Ammo` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 1 | zeroed |  | Particle that follows the projectile. It stops off screen and starts over on return unless DisableCameraCulling is on (quirks §17). |
 | `Hit` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 2 | zeroed |  | Particle on hit. It follows a moving target only until its SBC `DurationMin` ends (quirks §15). |
 | `Eject` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 3 | zeroed |  | Particle for Ejection of type Particle. |
 | `WeaponEffect1Override` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 4 | zeroed |  | Replaces the weapon's Effect1 when firing this ammo. |

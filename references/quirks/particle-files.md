@@ -1,0 +1,45 @@
+# WeaponCore quirks: particle files (SBC) used by weapons and ammo
+
+Tags and citation rules: `references/quirks.md`. How the game reads the particle effects a CoreParts definition names. Citations are decompiled game code (1.211.019) or shaders under the game's `Content/Shaders/`, unless they name `CoreSystems/`. Timer length and emitter places: §15 ([`ammo-visuals.md`](ammo-visuals.md)).
+
+## 17. Particle files: keys, loops, lights and emitters
+
+[HARD] throughout, read in code. Short paths: `Particles/` is `VRage.Render11/VRage/Render11/Particles/`; `Render.hlsl`, `Emit.hlsl`, `Globals.hlsli` and `Simulation.hlsli` are in `Transparent/GPUParticles/`.
+
+### Time
+
+- **Outer keys are seconds; keys inside a `Value2D` are fractions of each particle's life.** Nothing rescales either by `Length` or `DurationMin` (`VRageRender/Animations/MyAnimatedProperty.cs:735`, `Globals.hlsli:238-241`). Values run in a straight line between keys. A `Particles per second` key at 0.02 in a 5 s effect is reached after 0.02 s, about one frame.
+- **`Loop` repeats every `DurationMin` (or a random time up to `DurationMax`), never every `Length`** (`Particles/MyRenderParticleEffect.cs:112-116`, `:354-360`).
+- **A loop restarts only lights and `Particles per frame`** (`Particles/MyParticleLight.cs:156-182`, `Particles/MyParticleGPUGeneration.cs:153-166`). `Particles per second` and the other part settings run on from the effect's start (`:125`, `:149`).
+- **`Loop` on with `DurationMin` 0 restarts every frame**, so a light stays on its first key and never fades in. `Loop` off with `DurationMin` and `DurationMax` 0 plays the keys once and then holds the last one, without end.
+- **An ammo effect that ends by itself is let go.** WeaponCore keeps hold of an ammo particle only if it loops or its `DurationMax` is 0 (`CoreSystems/AudioVisual/AvShot.cs:1108-1110`); any other plays out where it was started, or on the round's model if it has one.
+
+### Lights
+
+- **A higher light `Falloff` gives a flatter light, a lower one a light bunched at its centre.** The game turns the written number F into 1 / (0.001 + (F / 1.5)³) (`VRage.Render11/VRage/Render11/Scene/Components/MyLightComponent.cs:185-186`), and the shader fades by 1 / (1 + that x d²) times (1 - d⁴)³, d being distance / range (`Lighting/LightingModel.hlsli:18-27`). Brightness halfway out, against the centre: F 0.5 = 11%, F 1 = 45%, F 3 = 80%, F 25 = 82%.
+- **Light variance is rolled again every `Variance Timeout` seconds** (default 0.1), as plus or minus the written amount for range and intensity (`Particles/MyParticleLight.cs:137-185`).
+
+### Size and shape
+
+- **`Distance scaling factor` multiplies a particle's size by 1 + factor x metres from the camera** (`Render.hlsl:72`; default 0). At 1 km, 0.001 doubles it and 0.01 makes it 11 times larger. A streak grows in length as well as width.
+- **`Radius var` is not a random spread:** every particle's size is multiplied by 1 + `Radius var` (`Globals.hlsli:288`).
+- **A streak is 2 x radius wide and radius x speed x `Streak multiplier` long, reaching forward from the particle** (`Render.hlsl:81-90`). Its length runs along the texture cell's **vertical** axis, the cell's top at the particle. Streaks ignore rotation, `Angle`, thickness and alpha anisotropy, and work only with `Rotation reference` Camera (`VRage.Render/VRage/Render/Particles/MyParticleGPUGenerationData.cs:962-967`).
+- **Atlas frames follow the particle's age only** (`Render.hlsl:76`, `Globals.hlsli:185-190`), so particles of one age show one frame. Streaks animate too.
+- **`Use Alpha Anisotropy` fades a flat particle seen edge-on:** full to 60° off its face, then falling to nothing (`Render.hlsl:121-128`). It works only with `Rotation reference` Local or Local and camera.
+- **`Emitter size` and `Offset` are multiplied by the effect's scale** (`Emit.hlsl`, `r = emitter.Scale * ...`; `Particles/MyParticleGPUGeneration.cs:97`), so `Extras.Scale` moves and stretches the spawn region too.
+
+### Motion
+
+- **`Motion inheritance` does nothing with `Motion interpolation` off** (on by default): the emitter's movement is passed on only when it is on (`VRageRender/MyGPUEmitter.cs:179-186`, `Simulation.hlsli:111`).
+- **`Motion interpolation` spreads the particles made in one frame along the emitter's path, times 1 - `Motion inheritance`** (`Emit.hlsl:56`, `:104-107`). The first one each frame stays put, so an emitter making one particle a frame or fewer shows no spread.
+
+### Colour and textures
+
+- **A particle draws at (`Color intensity` + `Emissivity`) x `Color` x texture** (`Render.hlsl:164-216`, `:246-248`). With `Light` on, the intensity is first multiplied by sun, shadow and ambient light, so it changes with day and night; `Emissivity` is not.
+- **WeaponCore converts a line or tracer `Color` from sRGB to linear light, also above 1** (`CoreSystems/Definitions/SerializedConfigs/AmmoConstants.cs:690`, `:898`; `VRage.Math/VRageMath/ColorExtensions.cs:187`). Particle colours are used as written, so the same numbers give different colours.
+- **Particle atlas frames are premultiplied:** RGB must fall to 0 where alpha does (`Transparent/OIT/Globals.hlsli:10-23`), as for billboards (§14). Flat RGB with only alpha shaped draws glowing squares.
+- **All particle atlases share one texture array, so a custom one must match the vanilla ones exactly:** 8192 x 8192, 14 mip levels, BC7 sRGB. Any other is replaced by a placeholder and logged (`VRageRender/MyGPUEmitters.cs:263`, `VRage.Render11/VRage/Render11/Resources/Internal/MyFileArrayTexture.cs:265-286`).
+
+### Off screen
+
+- **An ammo particle stops when its round leaves the screen and starts over when it returns** (`CoreSystems/AudioVisual/AvShot.cs:446-455`, `:1127-1137`). Particles already out live on for their `Life`; the light goes at once, nothing is emitted meanwhile, and start-up keys play again. It keeps playing with `Particles.Ammo.DisableCameraCulling` on (`:354-356`), within 15 m of the camera (`:363`), or, once the round has been on screen, with `Lines.Trail.Enable` on (`:337-339`). A particle kept playing holds its emitter places (§15).

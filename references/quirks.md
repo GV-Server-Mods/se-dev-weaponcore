@@ -26,5 +26,6 @@ Behaviour that surprises modders, with the code that causes it. Read the section
 | 14 | Tracers, trails and lines (ammo visuals) | [`references/quirks/ammo-visuals.md`](quirks/ammo-visuals.md) |
 | 15 | Particle effects: timer length, emitter places and drawing cost | [`references/quirks/ammo-visuals.md`](quirks/ammo-visuals.md) |
 | 16 | Hit effects: when they play and which way they face | [`references/quirks/ammo-visuals.md`](quirks/ammo-visuals.md) |
+| 17 | Particle files: keys, loops, lights and emitters | [`references/quirks/particle-files.md`](quirks/particle-files.md) |
 
 Each part keeps the section numbers (§) above, so a pointer such as "quirks §4" names its row in this table.

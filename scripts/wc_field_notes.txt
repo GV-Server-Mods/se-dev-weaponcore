@@ -451,7 +451,7 @@ WeaponDefinition.AmmoDef.GraphicDef.Particles :: Projectile, hit and eject parti
 WeaponDefinition.AmmoDef.GraphicDef.Lines :: Tracer and trail.
 WeaponDefinition.AmmoDef.GraphicDef.Decals :: Hit decals by material.
 WeaponDefinition.AmmoDef.GraphicDef.AdvancedLines :: Multiple or offset lines, trails and billboards.
-WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.Ammo :: Particle that follows the projectile.
+WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.Ammo :: Particle that follows the projectile. It stops off screen and starts over on return unless DisableCameraCulling is on (quirks §17).
 WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.Hit :: Particle on hit. It follows a moving target only until its SBC `DurationMin` ends (quirks §15).
 WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.Eject :: Particle for Ejection of type Particle.
 WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.WeaponEffect1Override :: Replaces the weapon's Effect1 when firing this ammo.
