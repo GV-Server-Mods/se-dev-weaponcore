@@ -36,6 +36,7 @@ Loading and method list: [`api.md`](../api.md) and [`api_methods.md`](../api_met
 
 ## 11. Multiplayer and performance
 
+- **Animating your own part on a vanilla turret subpart makes WeaponCore keep every part of that weapon up to date.** [HARD] `EntityComp/PlatformInit.cs:255-263`, `EntityComp/ModelSupport/RecursiveSubparts.cs:81-96`: when an animated part sits directly under a vanilla turret subpart (missile or gatling base or barrels; the Workshop fork `4da52ab` adds the interior and autocannon turrets, `Session/SessionFields.cs:224`), and the block is not a conveyor sorter, all the weapon's named parts get `NeedsWorldMatrix`. They are then recalculated whenever the turret or its grid moves. WeaponCore logs "is forcing NeedsWorld on all subparts" and says it will "greatly increase cpu usage"; the cost has not been measured. Under a subpart with any other name it does not happen. The flag is never cleared when a block is removed (`PlatformInit.cs:62-75`), and WeaponCore reuses the object, so a later block of another type can inherit it.
 - **[SOFT] WeaponCore's projectile sync options (`Full`, `PointDefense`, `OnHitDeath`) were unfinished for years** and caused desync when tried (2023-2024). Full sync works on recent builds but costs bandwidth: use it for few, long-lived projectiles (torpedoes, drones), not missile swarms.
 - **[SOFT] Some players cannot fire a turret they control while others can** (upstream issue #186, open).
 - **[SOFT] Weapon sequence IDs have multiplayer input problems** (upstream issue #187, open).
