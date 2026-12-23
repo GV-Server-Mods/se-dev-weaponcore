@@ -66,7 +66,7 @@ Reached as: `WeaponDefinition.HardPoint.Graphics.Effect1`, `WeaponDefinition.Har
 | --- | --- | --- | --- | --- | --- |
 | `Name` | `string` | 1 | null | `""` | Particle SubtypeId. |
 | `Color` | `Vector4` | 2 | zeroed | `Color(red:0,green:0,blue:0,alpha:1)` | Tint. |
-| `Offset` | `Vector3D` | 3 | zeroed | `Vector(x:0,y:-1,z:0)` | Position offset. |
+| `Offset` | `Vector3D` | 3 | zeroed | `Vector(x:0,y:-1,z:0)` | Position offset. On `Particles.Hit` two values set the facing instead: double.MaxValue = along the flight, double.MinValue = gravity-aligned; anything else is world-aligned (quirks §16). |
 | `Extras` | [ParticleOptionDef](#weapondefinitionparticleoptiondef) | 4 | zeroed |  | Scale, distance, duration, loop and chance options. |
 | `ApplyToShield` | `bool` | 5 | false | `true` | Also plays on shield hits. |
 | `DisableCameraCulling` | `bool` | 6 | false | `false` | Draws even when off camera; use sparingly. |

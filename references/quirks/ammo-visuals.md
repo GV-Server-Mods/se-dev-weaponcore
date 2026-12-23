@@ -46,3 +46,18 @@ Citations here are decompiled game code (1.211.019) under `VRage.Render11/` unle
 - **To estimate a gun's places:** real shots a second x `VisualProbability` x the hit particle's `HitPlayChance` x the sum over the effect's parts of (`DurationMin` + `Life`). Add one looping effect per firing muzzle and one `Particles.Ammo` effect per round in flight near the camera. WeaponCore rolls both chances once per round, when it is fired (`CoreSystems/Projectiles/Projectile.cs:131`, `:330-331`), and has no cap per gun or target.
 - **A looping effect is one effect, not one particle.** Its live particles are emission rate x `Life`: muzzle smoke at 30 puffs a second that live 3 s is 90 puffs per firing gun.
 - **Emitter places decide what shows; live particles and the screen area they cover decide frame rate.** [SOFT] Read from the code, not timed. Say which of the two a change saves. A shorter `DurationMin` frees places and leaves the drawing work as it was. For frame rate, look first at large faint smoke: fewer puffs, a shorter `Life` or a smaller end size.
+
+## 16. Hit effects: when they play and which way they face
+
+[HARD] throughout, read at `6e01748`; the Workshop fork `4da52ab` behaves the same. Paths under `Data/Scripts/CoreSystems/`.
+
+- **WeaponCore has no ricochet, deflection or hit-angle setting, and a hit effect never learns the surface's angle.** No code for either exists (searched `ricochet`, `deflect`, `bounce`, `glanc`); only shield hits use a real angle (`AudioVisual/RunAv.cs:169-178`). Fragments do not reflect either (§7).
+- **Which way a hit effect faces** (`AudioVisual/RunAv.cs:160-212`):
+  - `Hit` with `Offset` at `Vector(double.MaxValue, ...)`: forward along the round's flight. This is the only one that follows the round.
+  - `Hit` with any other `Offset`: aligned to the world axes, whatever it hit.
+  - `VoxelHit`, `WaterHit`, and `Hit` with `Offset` at `double.MinValue`: Up points **down, into the ground**, when the shooter's grid is near a planet (`:201-203`), and up when it has no planet but there is gravity (`:211`). The heading is a fixed formula of the position, so every terrain hit in one area faces the same way wherever the gun stands.
+  - An `EndOfLife` blast uses `Hit.Offset` too, but its `MinValue` points Up **up** (`AudioVisual/AvShot.cs:1334-1340`): on a planet, one round's hit effect and blast face opposite ways.
+- **A round that goes on after a hit plays one hit effect, then pauses.** It flies on while it has damage left and `MaxObjectsHit` is not reached (`Session/SessionDamageMgr.cs:59-73`, `:116-118`). The effect plays at the first thing hit in a tick, and again only when more than 4 ticks have passed since the last tick with a hit (`AudioVisual/AvShot.cs:375-377`, `:977`): at least 83 m apart at 1,000 m/s.
+- **A lost `VisualProbability` roll silences the whole round; a lost `HitPlayChance` silences only that particle.** `Hit`, `ShieldHit`, `VoxelHit` and `WaterHit` each roll once, when the round is fired (`Projectiles/Projectile.cs:131`, `:328-346`).
+- **A `Hit` effect also plays with no hit** when the round is shot down (`Projectiles/Projectile.cs:379-385`) or stopped by a safe zone (`Projectiles/ProjectileHits.cs:154-157`).
+- **A round with no tracer, model or EWAR field model plays no hit effect or hit sound on a normal hit.** `Projectiles/Projectiles.cs:603` skips them unless `Tracer.Enable` is on or the round has a model. Read in source, not seen in game.

@@ -352,7 +352,7 @@ WeaponDefinition.ParticleOptionDef.Restart :: Restarts on each trigger.
 WeaponDefinition.ParticleOptionDef.HitPlayChance :: Chance (0-1) the hit particle shows.
 WeaponDefinition.ParticleDef.Name :: Particle SubtypeId.
 WeaponDefinition.ParticleDef.Color :: Tint.
-WeaponDefinition.ParticleDef.Offset :: Position offset.
+WeaponDefinition.ParticleDef.Offset :: Position offset. On `Particles.Hit` two values set the facing instead: double.MaxValue = along the flight, double.MinValue = gravity-aligned; anything else is world-aligned (quirks §16).
 WeaponDefinition.ParticleDef.Extras :: Scale, distance, duration, loop and chance options.
 WeaponDefinition.ParticleDef.ApplyToShield :: Also plays on shield hits.
 WeaponDefinition.ParticleDef.DisableCameraCulling :: Draws even when off camera; use sparingly.
@@ -456,8 +456,8 @@ WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.Hit :: Particle on hit. It f
 WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.Eject :: Particle for Ejection of type Particle.
 WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.WeaponEffect1Override :: Replaces the weapon's Effect1 when firing this ammo.
 WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.ShieldHit :: Particle on shield hits.
-WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.VoxelHit :: Particle on terrain hits.
-WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.WaterHit :: Particle on water hits.
+WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.VoxelHit :: Particle on terrain hits. Its Up axis points down into the ground near a planet, with a fixed heading (quirks §16).
+WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.WaterHit :: Particle on water hits. Its Up axis points down into the ground near a planet, with a fixed heading (quirks §16).
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.Tracer :: Tracer line.
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.TracerMaterial :: Legacy tracer material.
 WeaponDefinition.AmmoDef.GraphicDef.LineDef.ColorVariance :: Random brightness multiplier range (RGB together, never hue), rolled every tick; off unless Start and End are both above 0 (quirks §14).
@@ -576,9 +576,9 @@ WeaponDefinition.AmmoDef.FragmentDef.AmmoRound :: AmmoRound of the ammo to spawn
 WeaponDefinition.AmmoDef.FragmentDef.Fragments :: Projectiles spawned.
 WeaponDefinition.AmmoDef.FragmentDef.Radial :: Start angle of the spread (90 = sideways).
 WeaponDefinition.AmmoDef.FragmentDef.BackwardDegrees :: Spread backwards (name only).
-WeaponDefinition.AmmoDef.FragmentDef.Degrees :: Spread cone, degrees.
+WeaponDefinition.AmmoDef.FragmentDef.Degrees :: Spread cone, degrees: fragments leave from Radial to Radial + half of this off the flight direction.
 WeaponDefinition.AmmoDef.FragmentDef.Reverse :: Spawns backwards.
-WeaponDefinition.AmmoDef.FragmentDef.IgnoreArming :: Ignores the end-of-life arming rules.
+WeaponDefinition.AmmoDef.FragmentDef.IgnoreArming :: Ignores the end-of-life arming rules (ArmOnlyOnHit, MinArmingTime): fragments then spawn on every end, hit or not (quirks §7).
 WeaponDefinition.AmmoDef.FragmentDef.DropVelocity :: Fragments do not inherit the parent's velocity.
 WeaponDefinition.AmmoDef.FragmentDef.Offset :: Spawn offset along the parent's path, meters (read from the parent).
 WeaponDefinition.AmmoDef.FragmentDef.MaxChildren :: Most fragment generations from the root; 0 = no limit.
@@ -633,7 +633,7 @@ WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.Damage :: Damage.
 WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.Depth :: Max depth, meters; 0 = the radius.
 WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.MaxAbsorb :: Soft cap on damage; with Pooled, cap per block.
 WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.Falloff :: NoFalloff, Linear, Curve, InvCurve, Squeeze, Pooled or Exponential.
-WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.ArmOnlyOnHit :: Detonates only after hitting something (not when shot down or timed out).
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.ArmOnlyOnHit :: Detonates only if the round has hit something, at any point: one that went through a target still detonates at range end. Also limits fragments when Fragment.IgnoreArming is false (quirks §7).
 WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.MinArmingTime :: Ticks before it can detonate; also gates fragments.
 WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.NoVisuals :: No explosion visuals.
 WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.NoSound :: No explosion sound.
@@ -882,6 +882,8 @@ WeaponDefinition.AmmoDef.EnergyMagazineSize :: the comment says shots; it counts
 WeaponDefinition.AmmoDef.DamageScaleDef.Characters :: the comment's shared note says 0 = no damage; 0 deals full damage.
 WeaponDefinition.AmmoDef.DamageScaleDef.Grids :: the comment promises a 4x small-vs-large buff and the wiki says -1 is 1x; only a 0.25x large-vs-small cut exists.
 WeaponDefinition.AmmoDef.DamageScaleDef.FallOffDef.MinMultipler :: the wiki gives a 0-1 range; 0 turns falloff off.
+WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.VoxelHit :: the comment and the wiki say Up points opposite gravity; near a planet it points into the ground.
+WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.WaterHit :: the comment and the wiki say Up points opposite gravity; near a planet it points into the ground.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AlwaysDraw :: the comment and the wiki say it stops culling; nothing reads it.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.AlwaysDraw :: the comment and the wiki say it stops culling; nothing reads it.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AccelerationDotReq :: the comment says the line draws above it; it draws below it.

@@ -29,8 +29,8 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.Particles`, `ContainerDefinit
 | `Eject` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 3 | zeroed |  | Particle for Ejection of type Particle. |
 | `WeaponEffect1Override` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 4 | zeroed |  | Replaces the weapon's Effect1 when firing this ammo. |
 | `ShieldHit` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 5 | zeroed |  | Particle on shield hits. |
-| `VoxelHit` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 6 | zeroed |  | Particle on terrain hits. |
-| `WaterHit` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 7 | zeroed |  | Particle on water hits. |
+| `VoxelHit` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 6 | zeroed |  | Particle on terrain hits. Its Up axis points down into the ground near a planet, with a fixed heading (quirks §16).; **Documented as:** the comment and the wiki say Up points opposite gravity; near a planet it points into the ground. |
+| `WaterHit` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 7 | zeroed |  | Particle on water hits. Its Up axis points down into the ground near a planet, with a fixed heading (quirks §16).; **Documented as:** the comment and the wiki say Up points opposite gravity; near a planet it points into the ground. |
 
 ## WeaponDefinition.AmmoDef.GraphicDef.LineDef
 

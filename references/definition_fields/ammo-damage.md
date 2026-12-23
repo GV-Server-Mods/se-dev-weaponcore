@@ -131,7 +131,7 @@ Reached as: `WeaponDefinition.Ammos[].AreaOfDamage.EndOfLife`, `ContainerDefinit
 | `Depth` | `float` | 4 | 0 | `1f` | Max depth, meters; 0 = the radius. |
 | `MaxAbsorb` | `float` | 5 | 0 | `64000f` | Soft cap on damage; with Pooled, cap per block. |
 | `Falloff` | [Falloff](#weapondefinitionammodefareaofdamagedeffalloff) | 6 | Legacy | `Pooled` | NoFalloff, Linear, Curve, InvCurve, Squeeze, Pooled or Exponential. |
-| `ArmOnlyOnHit` | `bool` | 7 | false | `false` | Detonates only after hitting something (not when shot down or timed out). |
+| `ArmOnlyOnHit` | `bool` | 7 | false | `false` | Detonates only if the round has hit something, at any point: one that went through a target still detonates at range end. Also limits fragments when Fragment.IgnoreArming is false (quirks §7). |
 | `MinArmingTime` | `int` | 8 | 0 | `100` | Ticks before it can detonate; also gates fragments. |
 | `NoVisuals` | `bool` | 9 | false | `false` | No explosion visuals. |
 | `NoSound` | `bool` | 10 | false | `false` | No explosion sound. |

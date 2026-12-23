@@ -275,6 +275,17 @@ class Audit(unittest.TestCase):
                 self.assertEqual('advline-no-material' in self.audit_extra_ammo(
                     'AmmoGraphics = new GraphicDef { AdvancedLines = new AdvBillboardsDef { %s }, },' % body), flagged)
 
+    @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
+    def test_fragments_that_ignore_hit_only_arming(self):
+        for arm_on_hit, ignore, count, flagged in (('true', 'true', 5, True), ('true', 'false', 5, False),
+                                                   ('false', 'true', 5, False), ('true', 'true', 0, False)):
+            with self.subTest(arm_on_hit=arm_on_hit, ignore=ignore, count=count):
+                codes = self.audit_extra_ammo(
+                    'AreaOfDamage = new AreaOfDamageDef { EndOfLife = new EndOfLifeDef { Enable = true, ArmOnlyOnHit = %s, }, },'
+                    'Fragment = new FragmentDef { AmmoRound = "Extra", Fragments = %d, IgnoreArming = %s, },'
+                    % (arm_on_hit, count, ignore))
+                self.assertEqual('fragment-ignores-arming' in codes, flagged)
+
     def audit_extra_ammo(self, body):
         """Audit the CoreParts template with one more ammo added; return the finding codes on that ammo."""
         import audit_coreparts, shutil

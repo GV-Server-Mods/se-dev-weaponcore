@@ -336,6 +336,7 @@ def check_ammo(audit: Audit, ammo: Member) -> None:
                   "server balance; not a defect, so don't set scales just to clear this.")
     if enum_name(get(a, "Trajectory.Guidance")) in ("Smart", "DetectSmart"):
         check_smart_steering(audit, ammo)
+    check_hit_only_fragments(audit, ammo)
     check_advanced_lines(audit, ammo)
     hit_name = string(get(a, "AmmoGraphics.Particles.Hit.Name"))
     if hit_name and not number(get(a, "AmmoGraphics.Particles.Hit.Extras.MaxDistance")):
@@ -353,6 +354,17 @@ def check_smart_steering(audit: Audit, ammo: Member) -> None:
                   "SteeringLimit > 0 with MinTurnSpeed 0: near a standstill the first steering tick can swing the "
                   "nose over 60 degrees and flip the model backwards. Set MinTurnSpeed (about 80 m/s), or steer with "
                   "DegreesPerSecLimit on the Workshop build. See quirks.md §8.")
+
+
+def check_hit_only_fragments(audit: Audit, ammo: Member) -> None:
+    end_of_life = get(ammo.value, "AreaOfDamage.EndOfLife")
+    fragment = get(ammo.value, "Fragment")
+    if is_true(get(end_of_life, "Enable")) and is_true(get(end_of_life, "ArmOnlyOnHit")) \
+            and (number(get(fragment, "Fragments")) or 0) > 0 and is_true(get(fragment, "IgnoreArming")):
+        audit.add("INFO", "fragment-ignores-arming", where(ammo),
+                  "EndOfLife.ArmOnlyOnHit is on but Fragment.IgnoreArming is true: the blast waits for a hit, the "
+                  "fragments also spawn at range end or when shot down. Set IgnoreArming = false if they should wait too. "
+                  "See quirks.md §7.")
 
 
 def check_advanced_lines(audit: Audit, ammo: Member) -> None:

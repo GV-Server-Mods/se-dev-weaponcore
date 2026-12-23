@@ -106,9 +106,9 @@ Reached as: `WeaponDefinition.Ammos[].Fragment`, `ContainerDefinition.WeaponDefs
 | `Fragments` | `int` | 2 | 0 | `100` | Projectiles spawned. |
 | `Radial` | `float` | 3 | 0 | `0f` | Start angle of the spread (90 = sideways). |
 | `BackwardDegrees` | `float` | 4 | 0 |  | Spread backwards (name only).; no read site found |
-| `Degrees` | `float` | 5 | 0 | `15` | Spread cone, degrees. |
+| `Degrees` | `float` | 5 | 0 | `15` | Spread cone, degrees: fragments leave from Radial to Radial + half of this off the flight direction. |
 | `Reverse` | `bool` | 6 | false | `false` | Spawns backwards. |
-| `IgnoreArming` | `bool` | 7 | false | `true` | Ignores the end-of-life arming rules. |
+| `IgnoreArming` | `bool` | 7 | false | `true` | Ignores the end-of-life arming rules (ArmOnlyOnHit, MinArmingTime): fragments then spawn on every end, hit or not (quirks §7). |
 | `DropVelocity` | `bool` | 8 | false | `false` | Fragments do not inherit the parent's velocity. |
 | `Offset` | `float` | 9 | 0 | `0f` | Spawn offset along the parent's path, meters (read from the parent). |
 | `MaxChildren` | `int` | 10 | 0 | `0` | Most fragment generations from the root; 0 = no limit. |
