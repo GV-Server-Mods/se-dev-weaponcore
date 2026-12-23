@@ -30,6 +30,16 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at We
 - **`AlwaysDraw` does nothing on advanced lines and trails.** It is copied (`:444`, `:578`) and never read; every piece is tested against the camera view (`:1022`). It works on the standard tracer and trail.
 - **A `Billboard` is a flat quad fixed to the round, not turned to the camera** (`:691-694`). Across the flight axis it is a full disc from behind and a thin line from the side, at full brightness at every angle between: the shader has no angle term (`Billboards.hlsl:106-147`). It is dropped when a 1 m sphere at its middle leaves the view (`:1092-1096`), so a big quad can vanish at the screen edge. `P2` equal to `P3` makes a triangle, and `RotateSpeed` needs a corner with X or Y other than 0 (`AmmoConstants.cs:758-760`).
 
+### Building a missile's flame
+
+[SOFT] recipe: built and looked at in game on four guided missiles (2026-12-20 to 12-21); the engine facts behind it are [HARD], in the section above and §17.
+
+- **Draw the flame from the tail with `AdvancedLines`, and turn the standard tracer off.** The standard tracer starts at the model's origin, so on a model with its origin at the nose the flame runs through the body. Set `UseModelRotation = true` and put `P0` at the tail: its Z is how far the tail lies behind the origin (read it from the model's bounding box). The flame then keeps its length at any speed.
+- **Leave `OnlyDrawIfAccelerationAligned` off for a flame that burns at cruise.** Use it for side thrusters.
+- **Keep every line, smoke lead-in included, shorter behind the tail than the launcher is deep.** Lines draw from the first tick, so a long one sticks out behind the launcher as the missile leaves.
+- **To fade a flame in at launch, spell the start-up out in `Materials`.** With `TimeRendered` 1 and no delay, list one entry per tick: the dimmer start-up textures first, then the normal loop repeated past `MaxLifeTime` (a shorter list plays the start-up again). Build it with a helper method: a 60 s missile needs about 3,700 entries a line. The dimmer frames need their own textures, since a material's `Color` does not tint these lines. [SOFT] built once, its look never judged in game: to prove it, watch a launch from the side at night, where the flame should brighten over the start-up entries instead of showing at full brightness from the first tick.
+- **For a glow seen from behind but not from the side, use a particle, not a `Billboard`:** `Rotation reference` Local, `Use Alpha Anisotropy` on, `Motion inheritance` 1 and `Motion interpolation` on so it stays with the missile. A `Billboard` disc shows as a bright thin oval from the side.
+
 ## 15. Particle effects: timer length, emitter places and drawing cost
 
 Citations here are decompiled game code (1.211.019) under `VRage.Render11/` unless they name `CoreSystems/` or a shader (`Content/Shaders/Transparent/GPUParticles/`).
