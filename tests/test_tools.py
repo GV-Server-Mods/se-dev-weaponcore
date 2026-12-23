@@ -261,6 +261,32 @@ class Audit(unittest.TestCase):
                 self.assertEqual('slaved-before-lead' in codes, flagged, codes)
 
     @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
+    def test_advanced_line_without_materials(self):
+        import audit_coreparts
+        cases = {
+            'Enable = true, AdvLines = new[] { new AdvBillboardsDef.Line { Width = 1f, } },': True,
+            'Enable = true, Billboards = new[] { new AdvBillboardsDef.Billboard { Materials = new string[] { }, } },': True,
+            'Enable = true, AdvTrails = new[] { new AdvBillboardsDef.Trail { Materials = new[] { "WeaponLaser", }, } },': False,
+            'Enable = true, AdvLines = new[] { new AdvBillboardsDef.Line { Materials = Ramp(10), } },': False,
+            'Enable = false, AdvLines = new[] { new AdvBillboardsDef.Line { Width = 1f, } },': False,
+        }
+        for body, flagged in cases.items():
+            with self.subTest(body=body):
+                self.assertEqual('advline-no-material' in self.audit_extra_ammo(
+                    'AmmoGraphics = new GraphicDef { AdvancedLines = new AdvBillboardsDef { %s }, },' % body), flagged)
+
+    def audit_extra_ammo(self, body):
+        """Audit the CoreParts template with one more ammo added; return the finding codes on that ammo."""
+        import audit_coreparts, shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            mod = Path(tmp) / 'CoreParts'
+            shutil.copytree(SOURCES.coreparts / 'Data' / 'Scripts' / 'CoreParts', mod)
+            write(str(mod), 'Extra.cs', 'namespace Scripts { partial class Parts {\n'
+                  'private AmmoDef Extra => new AmmoDef { AmmoRound = "Extra", %s };\n} }\n' % body)
+            audit = audit_coreparts.run(mod, SOURCES.weaponcore)
+            return {f.code for f in audit.findings if f.where.startswith('Extra.cs')}
+
+    @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
     def test_smart_steering_settings(self):
         import audit_coreparts, re, shutil
         cases = {

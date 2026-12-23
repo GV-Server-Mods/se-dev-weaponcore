@@ -512,14 +512,14 @@ WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Enable :: Turns advanced li
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.UseModelRotation :: Orients offsets to the projectile model instead of velocity.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.AdvLines :: Extra lines.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.AdvTrails :: Extra trails.
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboards :: Extra quads.
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AlwaysDraw :: Never culled.
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.OnlyDrawIfAccelerationAligned :: Draws only when acceleration lines up with the line (thruster flames).
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.WidthFade :: Width fades to 0 over TimeRendered.
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.ColorFade :: Color fades to 0 over TimeRendered.
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.LengthAffectedByAccelAlignment :: Scales length (and width) by acceleration alignment.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboards :: Extra quads, fixed to the round's frame and never turned to the camera (quirks §14).
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AlwaysDraw :: Does nothing: copied but never read, so it is still culled off screen (RunAv.cs:1022).
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.OnlyDrawIfAccelerationAligned :: Draws only while acceleration dotted with P1 - P0 is below AccelerationDotReq (thruster flames; quirks §14).
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.WidthFade :: Width fades to 0 over TimeRendered (each drawn line, not the round's life); nothing at TimeRendered 1.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.ColorFade :: Color fades to 0 over TimeRendered (each drawn line, not the round's life); nothing at TimeRendered 1.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.LengthAffectedByAccelAlignment :: Scales length (and width) by acceleration alignment; only with OnlyDrawIfAccelerationAligned.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AccelAccountForGrav :: Treats acceleration as if countering gravity.
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AccelerationDotReq :: Required alignment value for the acceleration check.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AccelerationDotReq :: Ceiling for that dot product: at or above it the line is skipped (RunAv.cs:435). At 0 a rear flame goes out at a steady cruise.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.VelocityInheritence :: Share of velocity the line keeps.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.TimeRendered :: Ticks each line lasts; 0 becomes 1.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.DelayBetweenSpawns :: Ticks skipped between new lines.
@@ -532,14 +532,14 @@ WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.MaxViewDistance :: Not
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AccelerationSizeMultiplier :: Scales the acceleration length; must not be 0.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.BlendType :: Ignored: WeaponCore always draws with Standard (RunAv.cs:1052).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.FactionColor :: Faction color option (multiplies the defined color).
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.Materials :: Materials, used in order per new line.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.Materials :: Materials; entry = (round age in ticks / (DelayBetweenSpawns + 1)) mod count, texture x running P0 to P1. Empty throws a divide-by-zero (quirks §14).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.P0 :: Start point (+X right, +Y up, +Z back).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.P1 :: End point.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.Color :: Line color.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.DelayBetweenSpawnsOffset :: Shifts which ticks spawn lines.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.WidthFade :: Width fades to 0 over TimeRendered.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.ColorFade :: Color fades to 0 over TimeRendered.
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.AlwaysDraw :: Never culled.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.AlwaysDraw :: Does nothing: copied but never read, so it is still culled off screen (RunAv.cs:1022).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.TimeRendered :: Ticks each trail piece lasts; 0 becomes 1.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.DelayBetweenSpawns :: Ticks skipped between pieces; the last piece stretches meanwhile.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.RotateSpeed :: Spin about the forward axis, degrees per second; one angle per frame for all rounds, so it stands still on fast-firing guns (quirks §14).
@@ -549,7 +549,7 @@ WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.MinViewDistance :: No
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.MaxViewDistance :: Not spawned when the camera is further.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.FactionColor :: Faction color option.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.BlendType :: Ignored: WeaponCore always draws with Standard (RunAv.cs:1052).
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.Materials :: Materials, used in order.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.Materials :: Materials, stepped with the round's age and the client's effects level (ClientAvLevel). Empty throws a divide-by-zero (quirks §14).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.P0 :: Offset from the projectile center.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.Color :: Trail color.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.DelayBetweenSpawnsOffset :: Shifts which ticks spawn pieces.
@@ -558,7 +558,7 @@ WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.MinViewDistance :
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.MaxViewDistance :: Not drawn when the camera is further.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.FactionColor :: Faction color option.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.BlendType :: Ignored: WeaponCore always draws with Standard (RunAv.cs:715).
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.Materials :: Materials, used in order.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.Materials :: Materials, one entry per tick of the round's age. Empty throws a divide-by-zero (quirks §14).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.P0 :: Corner 1.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.P1 :: Corner 2.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.P2 :: Corner 3.
@@ -882,6 +882,9 @@ WeaponDefinition.AmmoDef.EnergyMagazineSize :: the comment says shots; it counts
 WeaponDefinition.AmmoDef.DamageScaleDef.Characters :: the comment's shared note says 0 = no damage; 0 deals full damage.
 WeaponDefinition.AmmoDef.DamageScaleDef.Grids :: the comment promises a 4x small-vs-large buff and the wiki says -1 is 1x; only a 0.25x large-vs-small cut exists.
 WeaponDefinition.AmmoDef.DamageScaleDef.FallOffDef.MinMultipler :: the wiki gives a 0-1 range; 0 turns falloff off.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AlwaysDraw :: the comment and the wiki say it stops culling; nothing reads it.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.AlwaysDraw :: the comment and the wiki say it stops culling; nothing reads it.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AccelerationDotReq :: the comment says the line draws above it; it draws below it.
 WeaponDefinition.AmmoDef.TrajectoryDef.SpeedVariance :: the comment says it is subtracted; it is added.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.SteeringLimit :: the wiki says degrees per tick; it caps the heading-to-thrust angle.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelForwards :: the template's Structure.cs numbers the ModelRelativeTo values from 11 differently; write WeaponCore's integers.

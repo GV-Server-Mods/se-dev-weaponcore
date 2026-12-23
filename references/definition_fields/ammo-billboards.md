@@ -14,7 +14,7 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.AdvancedLines`, `ContainerDef
 | `UseModelRotation` | `bool` | 2 | false | `false` | Orients offsets to the projectile model instead of velocity. |
 | `AdvLines` | [Line[]](#weapondefinitionammodefgraphicdefadvbillboardsdefline) | 3 | null |  | Extra lines. |
 | `AdvTrails` | [Trail[]](#weapondefinitionammodefgraphicdefadvbillboardsdeftrail) | 4 | null |  | Extra trails. |
-| `Billboards` | [Billboard[]](#weapondefinitionammodefgraphicdefadvbillboardsdefbillboard) | 5 | null |  | Extra quads. |
+| `Billboards` | [Billboard[]](#weapondefinitionammodefgraphicdefadvbillboardsdefbillboard) | 5 | null |  | Extra quads, fixed to the round's frame and never turned to the camera (quirks §14). |
 
 ## WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line
 
@@ -22,13 +22,13 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.AdvancedLines.AdvLines[]`, `C
 
 | Field | Type | # | Default | Template | What it does |
 | --- | --- | --- | --- | --- | --- |
-| `AlwaysDraw` | `bool` | 1 | false | `false` | Never culled. |
-| `OnlyDrawIfAccelerationAligned` | `bool` | 2 | false | `false` | Draws only when acceleration lines up with the line (thruster flames). |
-| `WidthFade` | `bool` | 3 | false | `true` | Width fades to 0 over TimeRendered. |
-| `ColorFade` | `bool` | 4 | false | `false` | Color fades to 0 over TimeRendered. |
-| `LengthAffectedByAccelAlignment` | `bool` | 5 | false | `false` | Scales length (and width) by acceleration alignment. |
+| `AlwaysDraw` | `bool` | 1 | false | `false` | Does nothing: copied but never read, so it is still culled off screen (RunAv.cs:1022).; **Documented as:** the comment and the wiki say it stops culling; nothing reads it. |
+| `OnlyDrawIfAccelerationAligned` | `bool` | 2 | false | `false` | Draws only while acceleration dotted with P1 - P0 is below AccelerationDotReq (thruster flames; quirks §14). |
+| `WidthFade` | `bool` | 3 | false | `true` | Width fades to 0 over TimeRendered (each drawn line, not the round's life); nothing at TimeRendered 1. |
+| `ColorFade` | `bool` | 4 | false | `false` | Color fades to 0 over TimeRendered (each drawn line, not the round's life); nothing at TimeRendered 1. |
+| `LengthAffectedByAccelAlignment` | `bool` | 5 | false | `false` | Scales length (and width) by acceleration alignment; only with OnlyDrawIfAccelerationAligned. |
 | `AccelAccountForGrav` | `bool` | 6 | false | `false` | Treats acceleration as if countering gravity. |
-| `AccelerationDotReq` | `float` | 7 | 0 | `0f` | Required alignment value for the acceleration check. |
+| `AccelerationDotReq` | `float` | 7 | 0 | `0f` | Ceiling for that dot product: at or above it the line is skipped (RunAv.cs:435). At 0 a rear flame goes out at a steady cruise.; **Documented as:** the comment says the line draws above it; it draws below it. |
 | `VelocityInheritence` | `float` | 8 | 0 | `0f` | Share of velocity the line keeps. |
 | `TimeRendered` | `uint` | 9 | 0 | `1` | Ticks each line lasts; 0 becomes 1. |
 | `DelayBetweenSpawns` | `uint` | 10 | 0 | `0` | Ticks skipped between new lines. |
@@ -41,7 +41,7 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.AdvancedLines.AdvLines[]`, `C
 | `AccelerationSizeMultiplier` | `float` | 17 | 0 | `1f` | Scales the acceleration length; must not be 0. |
 | `BlendType` | `VRageRender.MyBillboard.BlendTypeEnum` | 18 | zeroed | `Standard` | Ignored: WeaponCore always draws with Standard (RunAv.cs:1052). |
 | `FactionColor` | [LineDef.FactionColor](ammo-graphics.md#weapondefinitionammodefgraphicdeflinedeffactioncolor) | 19 | DontUse | `DontUse` | Faction color option (multiplies the defined color). |
-| `Materials` | `string[]` | 20 | null | `["ProjectileTrailLine"]` | Materials, used in order per new line. |
+| `Materials` | `string[]` | 20 | null | `["ProjectileTrailLine"]` | Materials; entry = (round age in ticks / (DelayBetweenSpawns + 1)) mod count, texture x running P0 to P1. Empty throws a divide-by-zero (quirks §14). |
 | `P0` | `Vector3` | 21 | zeroed | `Vector(x:0f,y:0f,z:0f)` | Start point (+X right, +Y up, +Z back). |
 | `P1` | `Vector3` | 22 | zeroed | `Vector(x:0f,y:0f,z:0f)` | End point. |
 | `Color` | `Vector4` | 23 | zeroed | `Color(red:1f,green:1f,blue:1f,alpha:1f)` | Line color. |
@@ -55,7 +55,7 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.AdvancedLines.AdvTrails[]`, `
 | --- | --- | --- | --- | --- | --- |
 | `WidthFade` | `bool` | 1 | false | `true` | Width fades to 0 over TimeRendered. |
 | `ColorFade` | `bool` | 2 | false | `false` | Color fades to 0 over TimeRendered. |
-| `AlwaysDraw` | `bool` | 3 | false | `false` | Never culled. |
+| `AlwaysDraw` | `bool` | 3 | false | `false` | Does nothing: copied but never read, so it is still culled off screen (RunAv.cs:1022).; **Documented as:** the comment and the wiki say it stops culling; nothing reads it. |
 | `TimeRendered` | `uint` | 4 | 0 | `10` | Ticks each trail piece lasts; 0 becomes 1. |
 | `DelayBetweenSpawns` | `uint` | 5 | 0 | `1` | Ticks skipped between pieces; the last piece stretches meanwhile. |
 | `RotateSpeed` | `float` | 6 | 0 | `0f` | Spin about the forward axis, degrees per second; one angle per frame for all rounds, so it stands still on fast-firing guns (quirks §14). |
@@ -65,7 +65,7 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.AdvancedLines.AdvTrails[]`, `
 | `MaxViewDistance` | `float` | 10 | 0 | `0f` | Not spawned when the camera is further. |
 | `FactionColor` | [LineDef.FactionColor](ammo-graphics.md#weapondefinitionammodefgraphicdeflinedeffactioncolor) | 11 | DontUse | `DontUse` | Faction color option. |
 | `BlendType` | `VRageRender.MyBillboard.BlendTypeEnum` | 12 | zeroed | `Standard` | Ignored: WeaponCore always draws with Standard (RunAv.cs:1052). |
-| `Materials` | `string[]` | 13 | null | `["WeaponLaser"]` | Materials, used in order. |
+| `Materials` | `string[]` | 13 | null | `["WeaponLaser"]` | Materials, stepped with the round's age and the client's effects level (ClientAvLevel). Empty throws a divide-by-zero (quirks §14). |
 | `P0` | `Vector3` | 14 | zeroed | `Vector(x:0f,y:0f,z:0f)` | Offset from the projectile center. |
 | `Color` | `Vector4` | 15 | zeroed | `Color(red:1f,green:1f,blue:1f,alpha:1f)` | Trail color. |
 | `DelayBetweenSpawnsOffset` | `uint` | 16 | 0 | `0` | Shifts which ticks spawn pieces. |
@@ -81,7 +81,7 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.AdvancedLines.Billboards[]`, 
 | `MaxViewDistance` | `float` | 3 | 0 | `0f` | Not drawn when the camera is further. |
 | `FactionColor` | [LineDef.FactionColor](ammo-graphics.md#weapondefinitionammodefgraphicdeflinedeffactioncolor) | 4 | DontUse | `DontUse` | Faction color option. |
 | `BlendType` | `VRageRender.MyBillboard.BlendTypeEnum` | 5 | zeroed | `Standard` | Ignored: WeaponCore always draws with Standard (RunAv.cs:715). |
-| `Materials` | `string[]` | 6 | null | `["MaterialSquare"]` | Materials, used in order. |
+| `Materials` | `string[]` | 6 | null | `["MaterialSquare"]` | Materials, one entry per tick of the round's age. Empty throws a divide-by-zero (quirks §14). |
 | `P0` | `Vector3` | 7 | zeroed | `Vector(x:0f,y:0f,z:0f)` | Corner 1. |
 | `P1` | `Vector3` | 8 | zeroed | `Vector(x:0f,y:0f,z:0f)` | Corner 2. |
 | `P2` | `Vector3` | 9 | zeroed | `Vector(x:0f,y:0f,z:0f)` | Corner 3. |

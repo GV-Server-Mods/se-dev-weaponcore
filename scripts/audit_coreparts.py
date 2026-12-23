@@ -336,6 +336,7 @@ def check_ammo(audit: Audit, ammo: Member) -> None:
                   "server balance; not a defect, so don't set scales just to clear this.")
     if enum_name(get(a, "Trajectory.Guidance")) in ("Smart", "DetectSmart"):
         check_smart_steering(audit, ammo)
+    check_advanced_lines(audit, ammo)
     hit_name = string(get(a, "AmmoGraphics.Particles.Hit.Name"))
     if hit_name and not number(get(a, "AmmoGraphics.Particles.Hit.Extras.MaxDistance")):
         audit.add("INFO", "hit-particle-cull", where(ammo),
@@ -352,6 +353,22 @@ def check_smart_steering(audit: Audit, ammo: Member) -> None:
                   "SteeringLimit > 0 with MinTurnSpeed 0: near a standstill the first steering tick can swing the "
                   "nose over 60 degrees and flip the model backwards. Set MinTurnSpeed (about 80 m/s), or steer with "
                   "DegreesPerSecLimit on the Workshop build. See quirks.md §8.")
+
+
+def check_advanced_lines(audit: Audit, ammo: Member) -> None:
+    advanced = get(ammo.value, "AmmoGraphics.AdvancedLines")
+    if not is_true(get(advanced, "Enable")):
+        return
+    for name in ("AdvLines", "AdvTrails", "Billboards"):
+        entries = get(advanced, name)
+        for i, entry in enumerate(entries.items if isinstance(entries, ListNode) else []):
+            if not isinstance(entry, ObjNode):
+                continue  # built by a helper: its fields are not visible here
+            materials = entry.fields.get("Materials")
+            if materials is None or isinstance(materials, ListNode) and not materials.items:
+                audit.add("ERROR", "advline-no-material", where(ammo, entry.line),
+                          f"AdvancedLines.{name}[{i}] has no Materials: WeaponCore divides by zero when it draws the "
+                          "round. See quirks.md §14.")
 
 
 def check_enum_uses(audit: Audit, mod: ModParts, mod_schema: Schema | None) -> None:

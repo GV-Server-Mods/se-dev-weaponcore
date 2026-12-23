@@ -17,6 +17,8 @@ Rows for `AmmoDef` fields. Columns, sources and verdicts: `references/docs-vs-so
 | `DamageScales.Custom.SkipOthers` | NoSkip, Exclusive and Inclusive as below. | NoSkip scales the listed blocks; Exclusive damages only them; Inclusive spares them. | Same (`Session/SessionDamageMgr.cs:756-762`); a negative block `Modifier` means 1× (`AmmoConstants.cs:1321`). | agrees |
 | `AreaOfDamage.*.Depth` | 0 means the depth equals the radius. | Same (AOE-Update). | Same (`AmmoConstants.cs:1241-1243`). | agrees |
 | `ObjectsHit.MaxObjectsHit` | 0 is unlimited. | None. | Same (`AmmoConstants.cs:500`). | agrees |
+| `AdvancedLines` `AlwaysDraw` (lines, trails) | True stops the line being culled. | Same (Audio-Visual-Advanced-Billboards). | Copied and never read; every piece is tested against the camera view (`AudioVisual/RunAv.cs:444`, `:578`, `:1022`). | both wrong |
+| `AdvLines[].AccelerationDotReq` | The line draws when acceleration dotted with its direction is above it. | How aligned the line must be; no direction given. | The line is skipped at or above it (`AudioVisual/RunAv.cs:435`). | comment wrong |
 | `Trajectory.MaxLifeTime` | Ticks; 0 is off; the age must exceed it. | Set one so rounds don't drift forever (Ammo-Properties). | 0 becomes no limit (`AmmoConstants.cs:493`); removal when age > limit (`Projectiles/Projectiles.cs:315`). | agrees |
 | `Trajectory.SpeedVariance` | Subtracted from `DesiredSpeed`. | None. | A random value between `Start` and `End` is added; beams skip it (`Projectiles/Projectile.cs:268-273`). | comment wrong |
 | `Trajectory.RangeVariance` | Subtracted from `MaxTrajectory`. | None. | A random value between `Start` and `End` is subtracted (`Projectiles/Projectile.cs:225-230`). | agrees |
