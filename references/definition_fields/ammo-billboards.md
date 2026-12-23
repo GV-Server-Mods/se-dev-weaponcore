@@ -34,12 +34,12 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.AdvancedLines.AdvLines[]`, `C
 | `DelayBetweenSpawns` | `uint` | 10 | 0 | `0` | Ticks skipped between new lines. |
 | `P0RandomOffset` | `float` | 11 | 0 | `0f` | Random jitter of the start point. |
 | `P1RandomOffset` | `float` | 12 | 0 | `0f` | Random jitter of the end point. |
-| `Width` | `float` | 13 | 0 | `1f` | Line width. |
+| `Width` | `float` | 13 | 0 | `1f` | Half the drawn width in metres: the line reaches this far to each side (RunAv.cs:1035-1042). |
 | `RotateSpeed` | `float` | 14 | 0 | `0` | Spin about the forward axis, degrees per second; one angle per frame for all rounds, so it stands still on fast-firing guns (quirks §14). |
 | `MinViewDistance` | `float` | 15 | 0 | `0f` | Not drawn when the camera is closer than this. |
 | `MaxViewDistance` | `float` | 16 | 0 | `0f` | Not drawn when the camera is further than this (crude LOD). |
 | `AccelerationSizeMultiplier` | `float` | 17 | 0 | `1f` | Scales the acceleration length; must not be 0. |
-| `BlendType` | `VRageRender.MyBillboard.BlendTypeEnum` | 18 | zeroed | `Standard` | Billboard blend type. |
+| `BlendType` | `VRageRender.MyBillboard.BlendTypeEnum` | 18 | zeroed | `Standard` | Ignored: WeaponCore always draws with Standard (RunAv.cs:1052). |
 | `FactionColor` | [LineDef.FactionColor](ammo-graphics.md#weapondefinitionammodefgraphicdeflinedeffactioncolor) | 19 | DontUse | `DontUse` | Faction color option (multiplies the defined color). |
 | `Materials` | `string[]` | 20 | null | `["ProjectileTrailLine"]` | Materials, used in order per new line. |
 | `P0` | `Vector3` | 21 | zeroed | `Vector(x:0f,y:0f,z:0f)` | Start point (+X right, +Y up, +Z back). |
@@ -60,11 +60,11 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.AdvancedLines.AdvTrails[]`, `
 | `DelayBetweenSpawns` | `uint` | 5 | 0 | `1` | Ticks skipped between pieces; the last piece stretches meanwhile. |
 | `RotateSpeed` | `float` | 6 | 0 | `0f` | Spin about the forward axis, degrees per second; one angle per frame for all rounds, so it stands still on fast-firing guns (quirks §14). |
 | `P0RandomOffset` | `float` | 7 | 0 | `0f` | Random jitter of the trail point. |
-| `Width` | `float` | 8 | 0 | `1f` | Trail width. |
+| `Width` | `float` | 8 | 0 | `1f` | Half the drawn width in metres: the trail reaches this far to each side (RunAv.cs:1035-1042). |
 | `MinViewDistance` | `float` | 9 | 0 | `0f` | Not spawned when the camera is closer. |
 | `MaxViewDistance` | `float` | 10 | 0 | `0f` | Not spawned when the camera is further. |
 | `FactionColor` | [LineDef.FactionColor](ammo-graphics.md#weapondefinitionammodefgraphicdeflinedeffactioncolor) | 11 | DontUse | `DontUse` | Faction color option. |
-| `BlendType` | `VRageRender.MyBillboard.BlendTypeEnum` | 12 | zeroed | `Standard` | Billboard blend type. |
+| `BlendType` | `VRageRender.MyBillboard.BlendTypeEnum` | 12 | zeroed | `Standard` | Ignored: WeaponCore always draws with Standard (RunAv.cs:1052). |
 | `Materials` | `string[]` | 13 | null | `["WeaponLaser"]` | Materials, used in order. |
 | `P0` | `Vector3` | 14 | zeroed | `Vector(x:0f,y:0f,z:0f)` | Offset from the projectile center. |
 | `Color` | `Vector4` | 15 | zeroed | `Color(red:1f,green:1f,blue:1f,alpha:1f)` | Trail color. |
@@ -80,7 +80,7 @@ Reached as: `WeaponDefinition.Ammos[].AmmoGraphics.AdvancedLines.Billboards[]`, 
 | `MinViewDistance` | `float` | 2 | 0 | `0f` | Not drawn when the camera is closer. |
 | `MaxViewDistance` | `float` | 3 | 0 | `0f` | Not drawn when the camera is further. |
 | `FactionColor` | [LineDef.FactionColor](ammo-graphics.md#weapondefinitionammodefgraphicdeflinedeffactioncolor) | 4 | DontUse | `DontUse` | Faction color option. |
-| `BlendType` | `VRageRender.MyBillboard.BlendTypeEnum` | 5 | zeroed | `Standard` | Billboard blend type. |
+| `BlendType` | `VRageRender.MyBillboard.BlendTypeEnum` | 5 | zeroed | `Standard` | Ignored: WeaponCore always draws with Standard (RunAv.cs:715). |
 | `Materials` | `string[]` | 6 | null | `["MaterialSquare"]` | Materials, used in order. |
 | `P0` | `Vector3` | 7 | zeroed | `Vector(x:0f,y:0f,z:0f)` | Corner 1. |
 | `P1` | `Vector3` | 8 | zeroed | `Vector(x:0f,y:0f,z:0f)` | Corner 2. |

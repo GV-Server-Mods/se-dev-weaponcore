@@ -525,12 +525,12 @@ WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.TimeRendered :: Ticks 
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.DelayBetweenSpawns :: Ticks skipped between new lines.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.P0RandomOffset :: Random jitter of the start point.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.P1RandomOffset :: Random jitter of the end point.
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.Width :: Line width.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.Width :: Half the drawn width in metres: the line reaches this far to each side (RunAv.cs:1035-1042).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.RotateSpeed :: Spin about the forward axis, degrees per second; one angle per frame for all rounds, so it stands still on fast-firing guns (quirks §14).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.MinViewDistance :: Not drawn when the camera is closer than this.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.MaxViewDistance :: Not drawn when the camera is further than this (crude LOD).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AccelerationSizeMultiplier :: Scales the acceleration length; must not be 0.
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.BlendType :: Billboard blend type.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.BlendType :: Ignored: WeaponCore always draws with Standard (RunAv.cs:1052).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.FactionColor :: Faction color option (multiplies the defined color).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.Materials :: Materials, used in order per new line.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.P0 :: Start point (+X right, +Y up, +Z back).
@@ -544,11 +544,11 @@ WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.TimeRendered :: Ticks
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.DelayBetweenSpawns :: Ticks skipped between pieces; the last piece stretches meanwhile.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.RotateSpeed :: Spin about the forward axis, degrees per second; one angle per frame for all rounds, so it stands still on fast-firing guns (quirks §14).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.P0RandomOffset :: Random jitter of the trail point.
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.Width :: Trail width.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.Width :: Half the drawn width in metres: the trail reaches this far to each side (RunAv.cs:1035-1042).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.MinViewDistance :: Not spawned when the camera is closer.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.MaxViewDistance :: Not spawned when the camera is further.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.FactionColor :: Faction color option.
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.BlendType :: Billboard blend type.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.BlendType :: Ignored: WeaponCore always draws with Standard (RunAv.cs:1052).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.Materials :: Materials, used in order.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.P0 :: Offset from the projectile center.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.Color :: Trail color.
@@ -557,7 +557,7 @@ WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.RotateSpeed :: Sp
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.MinViewDistance :: Not drawn when the camera is closer.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.MaxViewDistance :: Not drawn when the camera is further.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.FactionColor :: Faction color option.
-WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.BlendType :: Billboard blend type.
+WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.BlendType :: Ignored: WeaponCore always draws with Standard (RunAv.cs:715).
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.Materials :: Materials, used in order.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.P0 :: Corner 1.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Billboard.P1 :: Corner 2.
