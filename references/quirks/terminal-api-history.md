@@ -7,7 +7,21 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at We
 - **A fixed weapon with unguided ammo has no targeting controls.** [HARD] `EntityComp/Controls/TerminalHelpers.cs:449-519` show target-type toggles only when the weapon tracks or has guided ammo.
 - **Weapon settings live in the block's mod storage and survive a subtype swap.** [HARD] `EntityComp/EntityData.cs:23-38` stores them under WeaponCore's storage GUID (`75bbb4f5-4fb9-4230-beef-bb79c9811501`); on load `ProtoWeapon.cs:28-45` turns off target types the new weapon cannot track. Shoot mode, ranges and overrides carry over into a replaced block.
 - **The shoot mode defaults to `AiShoot` ("Auto (AI Controlled)").** [HARD] `ProtoWeapon.cs:616`. See §10 for why that matters to scripts.
-- **The reticle and click-to-target work only while the camera is the cockpit's own.** [HARD] `Session/SessionRun.cs:205`. A mod that moves the camera (spectator view) turns them off.
+- **The reticle and click-to-target work only while the game's camera is the controlled cockpit's, a remote control's, a turret's or a camera block's.** [HARD] `Session/SessionRun.cs:205`. A mod that switches to its own camera (spectator view) turns them off.
+- **In third person and camera-block view WeaponCore aims from the camera, not the cockpit.** [HARD] `Ui/Targeting/TargetUiSelect.cs:103-113`: the target ray starts at the camera and runs through the pointer. In first person it runs along the cockpit's forward, unless Alt is held. So a plugin camera that leaves the cockpit in control and in third person aims WeaponCore where it looks.
+- **WeaponCore's client keys** [HARD] (defaults in `Definitions/SerializedConfigs/CoreSettings.cs:234-245`, read in `Ui/UiInput.cs:108-245`; players can rebind the named ones). Check a mod's or plugin's own bind against them:
+
+| Key | Does |
+| :--- | :--- |
+| Left mouse; right mouse | Fires; selects the target. |
+| Middle mouse (`MenuButton`) | Handheld weapons: paints or locks a target (§3). |
+| Mouse wheel; Page Down, Page Up (`CycleNextKey`, `CyclePrevKey`) | Next or previous target, unless the server sets `DisableTargetCycle`. Blocked while Ctrl or Shift is held (`TargetUiSelect.cs:381`); the wheel also while Alt is held, and in camera-block view (`:85`). |
+| Ctrl released in third person | Steps the reticle: none, dot, crosshair (`TargetUiSelect.cs:22-35`). |
+| Alt held, Shift released | Clears the focus target (`TargetUiSelect.cs:79`). |
+| Ctrl + R (`ControlKey`) | Weapon debug report, when not controlling a WeaponCore grid. |
+| Numpad 0 (`ActionKey`), Numpad . or Delete (`InfoKey`) | Held with the arrows or + and -, moves and sizes the HUD; switches the HUD's detail. Only while controlling a WeaponCore grid. |
+
+  So a plugin's own Alt + wheel is free, while a plain wheel also changes the target and Ctrl + wheel steps the reticle when Ctrl is released. `/`, `'` and `\` are bound by neither WeaponCore nor the game's defaults (`Sandbox.Game/Sandbox/MySandboxGame.cs:1155-1276`), which use every letter.
 - **[SOFT] Mods that rewrite block storage can wipe WeaponCore settings** (a ship-core mod did, 2024).
 
 ## 10. API calls
