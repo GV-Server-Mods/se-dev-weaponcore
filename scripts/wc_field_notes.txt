@@ -355,7 +355,7 @@ WeaponDefinition.ParticleDef.Color :: Tint.
 WeaponDefinition.ParticleDef.Offset :: Position offset. On `Particles.Hit` two values set the facing instead: double.MaxValue = along the flight, double.MinValue = gravity-aligned; anything else is world-aligned (quirks §16).
 WeaponDefinition.ParticleDef.Extras :: Scale, distance, duration, loop and chance options.
 WeaponDefinition.ParticleDef.ApplyToShield :: Also plays on shield hits.
-WeaponDefinition.ParticleDef.DisableCameraCulling :: Draws even when off camera; use sparingly.
+WeaponDefinition.ParticleDef.DisableCameraCulling :: Draws even when off camera, at the cost of drawing it unseen. Turn it on for a smoke-trail ammo particle, which otherwise stops and restarts as the player looks away and back (quirks §17); leave it off elsewhere.
 WeaponDefinition.AmmoDef.AmmoMagazine :: Magazine SubtypeId the weapon consumes; `Energy` for no physical ammo.
 WeaponDefinition.AmmoDef.AmmoRound :: The ammo's unique id: server overrides, fragments, patterns and tag assignments refer to it; also the terminal name unless TerminalName is set. Unique within a weapon.
 WeaponDefinition.AmmoDef.HybridRound :: Uses a physical magazine and energy per shot; rounds per box still come from the magazine's Capacity.

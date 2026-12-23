@@ -336,6 +336,7 @@ def check_ammo(audit: Audit, ammo: Member) -> None:
                   "server balance; not a defect, so don't set scales just to clear this.")
     if enum_name(get(a, "Trajectory.Guidance")) in ("Smart", "DetectSmart"):
         check_smart_steering(audit, ammo)
+    check_smoke_trail_culling(audit, ammo)
     check_hit_only_fragments(audit, ammo)
     check_advanced_lines(audit, ammo)
     hit_name = string(get(a, "AmmoGraphics.Particles.Hit.Name"))
@@ -360,6 +361,18 @@ def check_smart_steering(audit: Audit, ammo: Member) -> None:
                   "SteeringLimit > 0 with MinTurnSpeed 0: near a standstill the first steering tick can swing the "
                   "nose over 60 degrees and flip the model backwards. Set MinTurnSpeed (about 80 m/s), or steer with "
                   "DegreesPerSecLimit on the Workshop build. See quirks.md §8.")
+
+
+def check_smoke_trail_culling(audit: Audit, ammo: Member) -> None:
+    particle = get(ammo.value, "AmmoGraphics.Particles.Ammo")
+    name = string(get(particle, "Name")) or ""
+    if not re.search(r"smoke|trail", name, re.I) or is_true(get(particle, "DisableCameraCulling")):
+        return
+    if is_true(get(ammo.value, "AmmoGraphics.Lines.Trail.Enable")):
+        return  # a round with a standard trail counts as on screen once it has been seen
+    audit.add("INFO", "smoke-trail-culled", where(ammo),
+              f'Ammo particle "{name}" stops when the round leaves the screen and restarts when it returns, leaving a gap '
+              "in the smoke. Set Particles.Ammo.DisableCameraCulling = true. See quirks.md §17.")
 
 
 def check_hit_only_fragments(audit: Audit, ammo: Member) -> None:

@@ -69,7 +69,7 @@ Reached as: `WeaponDefinition.HardPoint.Graphics.Effect1`, `WeaponDefinition.Har
 | `Offset` | `Vector3D` | 3 | zeroed | `Vector(x:0,y:-1,z:0)` | Position offset. On `Particles.Hit` two values set the facing instead: double.MaxValue = along the flight, double.MinValue = gravity-aligned; anything else is world-aligned (quirks §16). |
 | `Extras` | [ParticleOptionDef](#weapondefinitionparticleoptiondef) | 4 | zeroed |  | Scale, distance, duration, loop and chance options. |
 | `ApplyToShield` | `bool` | 5 | false | `true` | Also plays on shield hits. |
-| `DisableCameraCulling` | `bool` | 6 | false | `false` | Draws even when off camera; use sparingly. |
+| `DisableCameraCulling` | `bool` | 6 | false | `false` | Draws even when off camera, at the cost of drawing it unseen. Turn it on for a smoke-trail ammo particle, which otherwise stops and restarts as the player looks away and back (quirks §17); leave it off elsewhere. |
 
 ## WeaponDefinition.ParticleOptionDef
 

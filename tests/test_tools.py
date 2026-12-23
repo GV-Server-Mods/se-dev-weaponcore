@@ -318,6 +318,17 @@ class Audit(unittest.TestCase):
                     'AmmoGraphics = new GraphicDef { AdvancedLines = new AdvBillboardsDef { %s }, },' % body), flagged)
 
     @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
+    def test_smoke_trail_that_stops_off_screen(self):
+        for name, no_cull, trail, flagged in (('MissileSmoke', 'false', 'false', True), ('MissileSmoke', 'true', 'false', False),
+                                              ('Rocket_Trail', 'false', 'true', False), ('BulletGlow', 'false', 'false', False)):
+            with self.subTest(name=name, no_cull=no_cull, trail=trail):
+                codes = self.audit_extra_ammo(
+                    'AmmoGraphics = new GraphicDef { Particles = new AmmoParticleDef { Ammo = new ParticleDef '
+                    '{ Name = "%s", DisableCameraCulling = %s, }, }, Lines = new LineDef { Trail = new TrailDef { Enable = %s, }, }, },'
+                    % (name, no_cull, trail))
+                self.assertEqual('smoke-trail-culled' in codes, flagged)
+
+    @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
     def test_fragments_that_ignore_hit_only_arming(self):
         for arm_on_hit, ignore, count, flagged in (('true', 'true', 5, True), ('true', 'false', 5, False),
                                                    ('false', 'true', 5, False), ('true', 'true', 0, False)):

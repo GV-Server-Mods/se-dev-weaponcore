@@ -18,6 +18,9 @@ Tags and citation rules: `references/quirks.md`. How the game reads the particle
 
 - **A higher light `Falloff` gives a flatter light, a lower one a light bunched at its centre.** The game turns the written number F into 1 / (0.001 + (F / 1.5)³) (`VRage.Render11/VRage/Render11/Scene/Components/MyLightComponent.cs:185-186`), and the shader fades by 1 / (1 + that x d²) times (1 - d⁴)³, d being distance / range (`Lighting/LightingModel.hlsli:18-27`). Brightness halfway out, against the centre: F 0.5 = 11%, F 1 = 45%, F 3 = 80%, F 25 = 82%.
 - **Light variance is rolled again every `Variance Timeout` seconds** (default 0.1), as plus or minus the written amount for range and intensity (`Particles/MyParticleLight.cs:137-185`).
+- **Start a light at `Falloff` 1 and tune it in game in a particle editor.** [SOFT] For a softer light, lower the intensity over a longer range; raising `Falloff` flattens it into a disc.
+- **Flicker little and often.** [SOFT] Start with `Variance Timeout` about 0.05 s, `Range var` up to about 10% of the range and `Intensity var` up to about 30% of the intensity. Larger swings strobe, a risk for players with photosensitive epilepsy.
+- **To fade a light in, key its intensity from 0 with `Loop` off and `DurationMin` and `DurationMax` 0.** It then rises once and holds. It rises again each time the round comes back on screen (below).
 
 ### Size and shape
 
@@ -46,3 +49,5 @@ Tags and citation rules: `references/quirks.md`. How the game reads the particle
 ### Off screen
 
 - **An ammo particle stops when its round leaves the screen and starts over when it returns** (`CoreSystems/AudioVisual/AvShot.cs:446-455`, `:1127-1137`). Particles already out live on for their `Life`; the light goes at once, nothing is emitted meanwhile, and start-up keys play again. It keeps playing with `Particles.Ammo.DisableCameraCulling` on (`:354-356`), within 15 m of the camera (`:363`), or, once the round has been on screen, with `Lines.Trail.Enable` on (`:337-339`). A particle kept playing holds its emitter places (§15).
+- **Turn `Particles.Ammo.DisableCameraCulling` on for a smoke trail, and leave it off for glows, lights and sparks.** Otherwise the trail has a gap wherever the player looked away, and restarts at the round when they look back. [SOFT] seen in game on a heavy missile (2026-12-20). **audit** (info, for particle names with "smoke" or "trail")
+- **A trail that shows as a chain of separate balls needs overlap, not motion settings:** use soft-edged frames and stretch `Emitter size` along the flight path. Keep `Motion inheritance` 0 on smoke, or the whole trail slides along with the round. [SOFT]
