@@ -305,6 +305,9 @@ class Audit(unittest.TestCase):
             (90, 0, 0, 0): {'advanced-launch-flip'},
             (90, 0, 80, 0): set(),
             (90, 0, 0, 15): set(),
+            (90, 0.5, 80, 0): {'lateral-thrust-unread'},
+            (0, 0.5, 0, 15): {'lateral-thrust-unread'},
+            (0, 0.5, 0, 0): set(),
         }
         for (limit, lateral, min_turn, dps), expected in cases.items():
             with self.subTest(limit=limit, lateral=lateral, min_turn=min_turn, dps=dps), tempfile.TemporaryDirectory() as tmp:
@@ -319,7 +322,7 @@ class Audit(unittest.TestCase):
                 src = re.sub(r'DegreesPerSecLimit = [\d.]+,', f'DegreesPerSecLimit = {dps},', src, count=1)
                 ammo.write_text(src, encoding='utf-8')
                 audit = audit_coreparts.run(mod, SOURCES.weaponcore)
-                codes = {f.code for f in audit.findings} & {'advanced-launch-flip'}
+                codes = {f.code for f in audit.findings} & {'advanced-launch-flip', 'lateral-thrust-unread'}
                 self.assertEqual(codes, expected)
 
     @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')

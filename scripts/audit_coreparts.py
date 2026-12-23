@@ -347,7 +347,13 @@ def check_ammo(audit: Audit, ammo: Member) -> None:
 def check_smart_steering(audit: Audit, ammo: Member) -> None:
     smarts = get(ammo.value, "Trajectory.Smarts")
     limit = number(get(smarts, "SteeringLimit")) or 0
-    if (number(get(smarts, "DegreesPerSecLimit")) or 0) > 0:
+    degrees_per_sec = number(get(smarts, "DegreesPerSecLimit")) or 0
+    lateral = number(get(smarts, "MaxLateralThrust")) or 0
+    if 0 < lateral < 1 and (limit > 0 or degrees_per_sec > 0):
+        audit.add("INFO", "lateral-thrust-unread", where(ammo),
+                  f"MaxLateralThrust = {lateral:g} is not read: "
+                  f"{'DegreesPerSecLimit' if degrees_per_sec > 0 else 'SteeringLimit'} is above 0. See quirks.md §8.")
+    if degrees_per_sec > 0:
         return  # degrees-per-second steering ignores SteeringLimit and turns the nose at a capped rate
     if limit > 0 and not number(get(smarts, "MinTurnSpeed")):
         audit.add("INFO", "advanced-launch-flip", where(ammo),

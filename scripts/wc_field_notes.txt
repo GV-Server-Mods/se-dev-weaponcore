@@ -739,7 +739,7 @@ WeaponDefinition.AmmoDef.TrajectoryDef.DragPerSecond :: Speed lost per second of
 WeaponDefinition.AmmoDef.TrajectoryDef.DragMinSpeed :: Drag never slows it below this, m/s.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.Inaccuracy :: Random miss distance in meters; 0 = perfect.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.Aggressiveness :: How hard it steers toward the target (3-5 is typical).
-WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxLateralThrust :: Turn limit for basic Smart ammo (SteeringLimit 0): below 1 it scales thrust down on sharp turns, 1 or more = unlimited, 0 means 0.0001. Same on master 6e01748 and the Workshop fork 4da52ab+ (the fork's radians-per-tick reading, 0b0b547 to edc89ad, was reverted; use DegreesPerSecLimit there).
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxLateralThrust :: Turn limit for basic Smart ammo: below 1 it scales thrust down on sharp turns, 1 or more = unlimited, 0 means 0.0001. Not read on Smart ammo with SteeringLimit (or DegreesPerSecLimit) above 0; DroneAdvanced always reads it, clamped 0-1. Same on master 6e01748 and the Workshop fork 4da52ab+ (the fork's radians-per-tick reading, 0b0b547 to edc89ad, was reverted; use DegreesPerSecLimit there).
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.TrackingDelay :: Distance flown, in shape diameters, before homing starts.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxChaseTime :: Ticks it chases one target before re-targeting.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.OverideTarget :: The projectile picks its own targets instead of the weapon's (upstream spelling).

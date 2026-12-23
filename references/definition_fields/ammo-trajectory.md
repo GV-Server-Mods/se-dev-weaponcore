@@ -38,7 +38,7 @@ Reached as: `WeaponDefinition.Ammos[].Trajectory.Smarts`, `ContainerDefinition.W
 | --- | --- | --- | --- | --- | --- |
 | `Inaccuracy` | `double` | 1 | 0 | `0f` | Random miss distance in meters; 0 = perfect. |
 | `Aggressiveness` | `double` | 2 | 0 | `3f` | How hard it steers toward the target (3-5 is typical). |
-| `MaxLateralThrust` | `double` | 3 | 0 | `0` | Turn limit for basic Smart ammo (SteeringLimit 0): below 1 it scales thrust down on sharp turns, 1 or more = unlimited, 0 means 0.0001. Same on master 6e01748 and the Workshop fork 4da52ab+ (the fork's radians-per-tick reading, 0b0b547 to edc89ad, was reverted; use DegreesPerSecLimit there). |
+| `MaxLateralThrust` | `double` | 3 | 0 | `0` | Turn limit for basic Smart ammo: below 1 it scales thrust down on sharp turns, 1 or more = unlimited, 0 means 0.0001. Not read on Smart ammo with SteeringLimit (or DegreesPerSecLimit) above 0; DroneAdvanced always reads it, clamped 0-1. Same on master 6e01748 and the Workshop fork 4da52ab+ (the fork's radians-per-tick reading, 0b0b547 to edc89ad, was reverted; use DegreesPerSecLimit there). |
 | `TrackingDelay` | `double` | 4 | 0 | `0` | Distance flown, in shape diameters, before homing starts. |
 | `MaxChaseTime` | `int` | 5 | 0 | `0` | Ticks it chases one target before re-targeting. |
 | `OverideTarget` | `bool` | 6 | false | `true` | The projectile picks its own targets instead of the weapon's (upstream spelling). |
