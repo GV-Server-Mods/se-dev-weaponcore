@@ -136,7 +136,7 @@ Reached as: `WeaponDefinition.Ammos[].AreaOfDamage.EndOfLife`, `ContainerDefinit
 | `NoVisuals` | `bool` | 9 | false | `false` | No explosion visuals. |
 | `NoSound` | `bool` | 10 | false | `false` | No explosion sound. |
 | `ParticleScale` | `float` | 11 | 0 | `1` | Explosion particle scale. |
-| `CustomParticle` | `string` | 12 | null | `"particleName"` | Explosion particle SubtypeId. |
+| `CustomParticle` | `string` | 12 | null | `"particleName"` | Explosion particle SubtypeId. It follows a moving target only until its SBC `DurationMin` ends (quirks §15). |
 | `CustomSound` | `string` | 13 | null | `"soundName"` | Explosion sound SubtypeId; `None` for silence. |
 | `Shape` | [AoeShape](#weapondefinitionammodefareaofdamagedefaoeshape) | 14 | Round | `Diamond` | Round or Diamond (cheaper). |
 

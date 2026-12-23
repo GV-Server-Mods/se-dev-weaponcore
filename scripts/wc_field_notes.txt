@@ -346,7 +346,7 @@ WeaponDefinition.HardPointDef.HardPointParticleDef.Effect1 :: First muzzle parti
 WeaponDefinition.HardPointDef.HardPointParticleDef.Effect2 :: Second muzzle particle.
 WeaponDefinition.ParticleOptionDef.Scale :: Particle scale.
 WeaponDefinition.ParticleOptionDef.MaxDistance :: Furthest distance it is drawn.
-WeaponDefinition.ParticleOptionDef.MaxDuration :: Ticks it plays.
+WeaponDefinition.ParticleOptionDef.MaxDuration :: Ticks an animation `EventParticles` particle plays; ignored on hit and muzzle effects, whose length is `DurationMin` in the particle SBC (quirks §15).
 WeaponDefinition.ParticleOptionDef.Loop :: Loops; match the particle SBC.
 WeaponDefinition.ParticleOptionDef.Restart :: Restarts on each trigger.
 WeaponDefinition.ParticleOptionDef.HitPlayChance :: Chance (0-1) the hit particle shows.
@@ -452,7 +452,7 @@ WeaponDefinition.AmmoDef.GraphicDef.Lines :: Tracer and trail.
 WeaponDefinition.AmmoDef.GraphicDef.Decals :: Hit decals by material.
 WeaponDefinition.AmmoDef.GraphicDef.AdvancedLines :: Multiple or offset lines, trails and billboards.
 WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.Ammo :: Particle that follows the projectile.
-WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.Hit :: Particle on hit.
+WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.Hit :: Particle on hit. It follows a moving target only until its SBC `DurationMin` ends (quirks §15).
 WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.Eject :: Particle for Ejection of type Particle.
 WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.WeaponEffect1Override :: Replaces the weapon's Effect1 when firing this ammo.
 WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.ShieldHit :: Particle on shield hits.
@@ -638,7 +638,7 @@ WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.MinArmingTime :: Ticks bef
 WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.NoVisuals :: No explosion visuals.
 WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.NoSound :: No explosion sound.
 WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.ParticleScale :: Explosion particle scale.
-WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.CustomParticle :: Explosion particle SubtypeId.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.CustomParticle :: Explosion particle SubtypeId. It follows a moving target only until its SBC `DurationMin` ends (quirks §15).
 WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.CustomSound :: Explosion sound SubtypeId; `None` for silence.
 WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.Shape :: Round or Diamond (cheaper).
 WeaponDefinition.AmmoDef.EwarDef.Enable :: Turns EWAR on and base and area damage off.
