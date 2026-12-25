@@ -842,7 +842,7 @@ WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.End5Value :: Threshold for En
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.DockOnEnd :: Ending the projectile here skips end-of-life effects and fragments.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AlternateModelForwardUp :: Model faces the stage's forward/up instead of the target.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelForwards :: Model forward reference (ModelRelativeTo; see the enum mismatch in quirks.md).
-WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelUp :: Model up reference (ModelRelativeTo).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelUp :: Model up reference (ModelRelativeTo; ModelNone = the muzzle's up at launch).
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelMaximumAngleToRotate :: Model turn rate limit, degrees per second (costlier than ModelRotateTime; needs AlternateModelForwardUp; not on the first stage).
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.WeightedIdListDef.ApproachId :: Stage index to jump to.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.WeightedIdListDef.Weight :: Random roll range; the highest roll wins.

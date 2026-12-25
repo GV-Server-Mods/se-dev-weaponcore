@@ -86,7 +86,7 @@ Reached as: `WeaponDefinition.Ammos[].Trajectory.Approaches[]`, `ContainerDefini
 | `DockOnEnd` | `bool` | 72 | false | `false` | Ending the projectile here skips end-of-life effects and fragments. |
 | `AlternateModelForwardUp` | `bool` | 73 | false | `false` | Model faces the stage's forward/up instead of the target. |
 | `ModelForwards` | [ModelRelativeTo](#weapondefinitionammodeftrajectorydefapproachdefmodelrelativeto) | 74 | ModelNone | `ModelTargetPredictedDirection` | Model forward reference (ModelRelativeTo; see the enum mismatch in quirks.md).; **Documented as:** the template's Structure.cs numbers the ModelRelativeTo values from 11 differently; write WeaponCore's integers. |
-| `ModelUp` | [ModelRelativeTo](#weapondefinitionammodeftrajectorydefapproachdefmodelrelativeto) | 75 | ModelNone | `ModelAcceleration` | Model up reference (ModelRelativeTo).; **Documented as:** the template's Structure.cs numbers the ModelRelativeTo values from 11 differently; write WeaponCore's integers. |
+| `ModelUp` | [ModelRelativeTo](#weapondefinitionammodeftrajectorydefapproachdefmodelrelativeto) | 75 | ModelNone | `ModelAcceleration` | Model up reference (ModelRelativeTo; ModelNone = the muzzle's up at launch).; **Documented as:** the template's Structure.cs numbers the ModelRelativeTo values from 11 differently; write WeaponCore's integers. |
 | `ModelMaximumAngleToRotate` | `float` | 76 | 0 | `0` | Model turn rate limit, degrees per second (costlier than ModelRotateTime; needs AlternateModelForwardUp; not on the first stage). |
 
 ## WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.WeightedIdListDef
