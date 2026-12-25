@@ -62,7 +62,7 @@ Reached as: `WeaponDefinition.Animations.Emissives[]`, `UpgradeDefinition.Animat
 | --- | --- | --- | --- | --- | --- |
 | `MovementType` | [MoveType](#weapondefinitionanimationdefrelmovemovetype) | 1 | Linear |  | Linear, ExpoDecay, ExpoGrowth, Delay, Show, Hide. |
 | `LinearPoints` | [XYZ[]](#weapondefinitionanimationdefrelmovexyz) | 2 | null |  | Translation waypoints. |
-| `Rotation` | [XYZ](#weapondefinitionanimationdefrelmovexyz) | 3 | zeroed |  | Rotation about the subpart's own center, degrees per axis. |
+| `Rotation` | [XYZ](#weapondefinitionanimationdefrelmovexyz) | 3 | zeroed |  | Rotation about the subpart dummy's position, on the parent's axes, degrees per axis. |
 | `RotAroundCenter` | [XYZ](#weapondefinitionanimationdefrelmovexyz) | 4 | zeroed |  | Rotation about CenterEmpty, degrees per axis. |
 | `TicksToMove` | `uint` | 5 | 0 |  | Duration of this move in ticks. |
 | `CenterEmpty` | `string` | 6 | null |  | Dummy to rotate around. |

@@ -196,7 +196,7 @@ WeaponDefinition.AnimationDef.EventParticle.LoopDelay :: Ticks between loops.
 WeaponDefinition.AnimationDef.EventParticle.ForceStop :: Stops the particle when the event ends.
 WeaponDefinition.AnimationDef.RelMove.MovementType :: Linear, ExpoDecay, ExpoGrowth, Delay, Show, Hide.
 WeaponDefinition.AnimationDef.RelMove.LinearPoints :: Translation waypoints.
-WeaponDefinition.AnimationDef.RelMove.Rotation :: Rotation about the subpart's own center, degrees per axis.
+WeaponDefinition.AnimationDef.RelMove.Rotation :: Rotation about the subpart dummy's position, on the parent's axes, degrees per axis.
 WeaponDefinition.AnimationDef.RelMove.RotAroundCenter :: Rotation about CenterEmpty, degrees per axis.
 WeaponDefinition.AnimationDef.RelMove.TicksToMove :: Duration of this move in ticks.
 WeaponDefinition.AnimationDef.RelMove.CenterEmpty :: Dummy to rotate around.
@@ -580,11 +580,11 @@ WeaponDefinition.AmmoDef.FragmentDef.Degrees :: Spread cone, degrees: fragments 
 WeaponDefinition.AmmoDef.FragmentDef.Reverse :: Spawns backwards.
 WeaponDefinition.AmmoDef.FragmentDef.IgnoreArming :: Ignores the end-of-life arming rules (ArmOnlyOnHit, MinArmingTime): fragments then spawn on every end, hit or not (quirks §7).
 WeaponDefinition.AmmoDef.FragmentDef.DropVelocity :: Fragments do not inherit the parent's velocity.
-WeaponDefinition.AmmoDef.FragmentDef.Offset :: Spawn offset along the parent's path, meters (read from the parent).
+WeaponDefinition.AmmoDef.FragmentDef.Offset :: Spawn offset along the parent's path, meters (read from the parent; applied before aiming).
 WeaponDefinition.AmmoDef.FragmentDef.MaxChildren :: Most fragment generations from the root; 0 = no limit.
 WeaponDefinition.AmmoDef.FragmentDef.TimedSpawns :: Spawns fragments on a timer while flying (needs Smart ammo).
 WeaponDefinition.AmmoDef.FragmentDef.FireSound :: Plays the weapon's fire sound per fragment spawn (name only).
-WeaponDefinition.AmmoDef.FragmentDef.AdvOffset :: XYZ spawn offset (read from the fragment ammo).
+WeaponDefinition.AmmoDef.FragmentDef.AdvOffset :: XYZ spawn offset (read from the fragment ammo; added after aiming).
 WeaponDefinition.AmmoDef.FragmentDef.ArmWhenHit :: Being shot arms the projectile.
 WeaponDefinition.AmmoDef.FragmentDef.AdvRotationOffset :: Rotates the fragment's direction (read from the fragment ammo).
 WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.Enable :: Turns timed spawns on; Smart ammo only.

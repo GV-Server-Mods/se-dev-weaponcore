@@ -33,3 +33,11 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at We
 - **Follower parts reset the shared target at their limits.** [HARD] `Session/SessionUpdate.cs:997` (`AimAi`): a part with `TrackTargets = false` and `TurretAttached = true` follows its turret's aim; when it hits its own limits it clears the shared target. Give followers limits at least as wide as the turret's and `DisableLosCheck = true`, or their own line-of-sight check blocks the shot. **audit** (info)
 - **`AimLeadingPrediction`: `Advanced` is the same as `Accurate`, and `Basic` still leads acceleration.** [HARD] No code tells `Advanced` from `Accurate` (every check is "not `Off`" or "above 1"). `Basic` turret aim still uses the target's acceleration and the projectile's acceleration time; it loses only the advanced grid and PD solvers (`WeaponTracking.cs:943-944`) and acceleration in the threat scan. Full trace: `references/docs-vs-source/aim-prediction.md`.
 - **`DeviateShotAngle` is a uniform random angle in a cone**, not a bell curve. [HARD] `EntityComp/Parts/Weapon/WeaponShoot.cs:211-230`.
+
+### Part animations (`AnimationDef`)
+
+- **A part turns about its subpart dummy's position, on the parent's axes**, whichever way the dummy itself is turned. [HARD] `Session/SessionAnimationMgr.cs:67-76`: the call meant to line the turn up with the dummy (`Matrix.AlignRotationToAxes`) returns the lined-up matrix, and WeaponCore drops it.
+- **A `Linear` turn stands still on its first tick**, also while the same move slides the part. [HARD] `SessionAnimationMgr.cs:643`, `:705`: progress is `j / (TicksToMove - 1)`, so turns chained one after another pause at every joint.
+- **`ExpoDecay` covers its biggest share on the first tick and `ExpoGrowth` on the last**, so they start or stop with a jump. [HARD] `SessionAnimationMgr.cs:436-475`, `:611-642`.
+- **One smooth curve shared by several parts takes one `TicksToMove = 1` move per tick**, each holding that tick's difference. [HARD] A one-tick move always runs in full (`SessionAnimationMgr.cs:702-703`).
+- **Animations play only if the camera is within 8 km of the block when the event fires.** [HARD] `EntityComp/Parts/Weapon/WeaponAv.cs:141-142`; WeaponCore's comment there exempts moves of the weapon's pivot.

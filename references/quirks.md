@@ -14,7 +14,7 @@ Behaviour that surprises modders, with the code that causes it. Read the section
 | 2 | Units, defaults and names | [`references/quirks/loading-units.md`](quirks/loading-units.md) |
 | 3 | Targeting | [`references/quirks/targeting-pd-aiming.md`](quirks/targeting-pd-aiming.md) |
 | 4 | Point defence and flares | [`references/quirks/targeting-pd-aiming.md`](quirks/targeting-pd-aiming.md) |
-| 5 | Aiming and turret parts | [`references/quirks/targeting-pd-aiming.md`](quirks/targeting-pd-aiming.md) |
+| 5 | Aiming, turret parts and part animations | [`references/quirks/targeting-pd-aiming.md`](quirks/targeting-pd-aiming.md) |
 | 6 | Firing, ammo use and reload | [`references/quirks/firing-damage-drones.md`](quirks/firing-damage-drones.md) |
 | 7 | Damage | [`references/quirks/firing-damage-drones.md`](quirks/firing-damage-drones.md) |
 | 8 | Guided ammo and drones | [`references/quirks/firing-damage-drones.md`](quirks/firing-damage-drones.md) |
