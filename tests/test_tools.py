@@ -352,6 +352,26 @@ class Audit(unittest.TestCase):
             return {f.code for f in audit.findings if f.where.startswith('Extra.cs')}
 
     @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
+    def test_approach_model_turning(self):
+        unread, sideways = 'model-turn-unread', 'bank-without-gravity'
+        bank = 'AlternateModelForwardUp = true, ModelUp = ModelAcceleration, '
+        cases = [
+            (0, bank + 'ModelMaximumAngleToRotate = 0, ', {unread}),
+            (0, bank + 'ModelRotateTime = 0, ', {unread}),
+            (0, bank + 'ModelMaximumAngleToRotate = 30, ', {sideways}),
+            (0, bank + 'ModelRotateTime = 60, ', {sideways}),
+            (0.001, bank + 'ModelMaximumAngleToRotate = 30, ', set()),
+            (0, bank + 'ModelMaximumAngleToRotate = BankRate, ', {sideways}),
+            (0, 'AlternateModelForwardUp = true, ModelUp = ModelRelativeToGravity, ModelMaximumAngleToRotate = 120, ', set()),
+            (0, 'AlternateModelForwardUp = false, ModelUp = ModelAcceleration, ', set()),
+        ]
+        for gravity, stage, expected in cases:
+            with self.subTest(gravity=gravity, stage=stage):
+                codes = self.audit_extra_ammo('Trajectory = new TrajectoryDef { GravityMultiplier = %sf, Approaches = new[] '
+                                              '{ new ApproachDef { %s} } }' % (gravity, stage))
+                self.assertEqual(codes & {unread, sideways}, expected)
+
+    @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
     def test_smart_steering_settings(self):
         import audit_coreparts, re, shutil
         cases = {

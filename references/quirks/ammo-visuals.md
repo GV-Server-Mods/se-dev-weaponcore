@@ -40,6 +40,24 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at We
 - **To fade a flame in at launch, spell the start-up out in `Materials`.** With `TimeRendered` 1 and no delay, list one entry per tick: the dimmer start-up textures first, then the normal loop repeated past `MaxLifeTime` (a shorter list plays the start-up again). Build it with a helper method: a 60 s missile needs about 3,700 entries a line. The dimmer frames need their own textures, since a material's `Color` does not tint these lines. [SOFT] built once, its look never judged in game: to prove it, watch a launch from the side at night, where the flame should brighten over the start-up entries instead of showing at full brightness from the first tick.
 - **For a glow seen from behind but not from the side, use a particle, not a `Billboard`:** `Rotation reference` Local, `Use Alpha Anisotropy` on, `Motion inheritance` 1 and `Motion interpolation` on so it stays with the missile. A `Billboard` disc shows as a bright thin oval from the side.
 
+### Level or bank a projectile's model
+
+A projectile's model keeps the muzzle's up all flight; an approach stage can turn it (`firing-damage-drones.md` §8). This changes how the model is drawn, not how the round flies. [HARD] throughout, at `6e01748` (the Workshop fork `a379304` leaves this code unchanged); `Projectile.cs` and `Projectiles.cs` are in `Projectiles/`.
+
+Set these on each approach stage that should turn the model:
+
+- `AlternateModelForwardUp = true`, so `ModelForwards` and `ModelUp` are read.
+- `ModelForwards = ModelNone` (the default): the nose follows the flight path.
+- `ModelMaximumAngleToRotate` or `ModelRotateTime` above 0. With both 0, `ModelForwards` and `ModelUp` are not read (`Projectile.cs:964`, `AmmoConstants.cs:2242`). **audit**
+- `ModelUp`, for one of:
+  - **Level:** `ModelRelativeToGravity` points up away from the planet's centre. With no planet near the shooter it is the muzzle's up (`Projectile.cs:1421`).
+  - **Bank like a plane:** `ModelAcceleration` points up along the change in velocity minus gravity: level in steady straight flight, leaning with any change of velocity, turns included. Gravity is subtracted only while `GravityMultiplier` is above 0 (`Projectile.cs:1487`), and then in full whatever the value, so 0.001 banks and adds only a thousandth of gravity to the flight. At 0 the model lies on its side in level turns. **audit** The gravity is the one at the gun at launch, and none outside the planet's atmosphere radius (`ProjectileGen.cs:197-207`, `Ai/AiDatabase.cs:237-252`); with none, the up is the acceleration alone, or the muzzle's up at a steady velocity.
+
+How the model moves to that up:
+
+- `ModelMaximumAngleToRotate`, in degrees per second, caps how fast the nose and the up each turn (`AmmoConstants.cs:2295`, `Projectiles.cs:403-433`), so the nose trails a path that turns faster. A later stage with neither field above 0, or the end of the last stage, puts the flight direction and the muzzle's up back in one frame (`Projectile.cs:990`, `Projectiles.cs:435-446`).
+- `ModelRotateTime`, in ticks, is read only while `ModelMaximumAngleToRotate` is 0 (`Projectile.cs:970`). The nose stays on the path, and the up blends from where it was into `ModelUp` over that time, then follows it with no cap (`Projectiles.cs:383-402`).
+
 ## 15. Particle effects: timer length, emitter places and drawing cost
 
 Citations here are decompiled game code (1.211.019) under `VRage.Render11/` unless they name `CoreSystems/` or a shader (`Content/Shaders/Transparent/GPUParticles/`).

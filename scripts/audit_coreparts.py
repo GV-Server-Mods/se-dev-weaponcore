@@ -336,6 +336,7 @@ def check_ammo(audit: Audit, ammo: Member) -> None:
                   "server balance; not a defect, so don't set scales just to clear this.")
     if enum_name(get(a, "Trajectory.Guidance")) in ("Smart", "DetectSmart"):
         check_smart_steering(audit, ammo)
+    check_model_turning(audit, ammo)
     check_smoke_trail_culling(audit, ammo)
     check_hit_only_fragments(audit, ammo)
     check_advanced_lines(audit, ammo)
@@ -361,6 +362,25 @@ def check_smart_steering(audit: Audit, ammo: Member) -> None:
                   "SteeringLimit > 0 with MinTurnSpeed 0: near a standstill the first steering tick can swing the "
                   "nose over 60 degrees and flip the model backwards. Set MinTurnSpeed (about 80 m/s), or steer with "
                   "DegreesPerSecLimit on the Workshop build. See quirks.md §8.")
+
+
+def check_model_turning(audit: Audit, ammo: Member) -> None:
+    stages = get(ammo.value, "Trajectory.Approaches")
+    for i, stage in enumerate(stages.items if isinstance(stages, ListNode) else []):
+        if not isinstance(stage, ObjNode) or not is_true(get(stage, "AlternateModelForwardUp")):
+            continue
+        turns = [get(stage, name) for name in ("ModelRotateTime", "ModelMaximumAngleToRotate")]
+        if all(turn is None or number(turn) == 0 for turn in turns):
+            audit.add("INFO", "model-turn-unread", where(ammo, stage.line),
+                      f"Approaches[{i}]: ModelForwards and ModelUp are not read while ModelRotateTime and "
+                      "ModelMaximumAngleToRotate are both 0. See quirks.md §14.")
+            continue
+        gravity = get(ammo.value, "Trajectory.GravityMultiplier")
+        if enum_name(get(stage, "ModelUp")) == "ModelAcceleration" and (gravity is None or number(gravity) == 0):
+            audit.add("INFO", "bank-without-gravity", where(ammo, stage.line),
+                      f"Approaches[{i}]: ModelUp = ModelAcceleration leaves gravity out while GravityMultiplier is 0, so "
+                      "the model lies on its side in level turns. Any value above 0 (such as 0.001) counts gravity "
+                      "in full. See quirks.md §14.")
 
 
 def check_smoke_trail_culling(audit: Audit, ammo: Member) -> None:
