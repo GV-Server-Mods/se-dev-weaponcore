@@ -134,7 +134,7 @@ Reached as: `WeaponDefinition.Ammos[].Fragment.TimedSpawns`, `ContainerDefinitio
 | `GroupSize` | `int` | 8 | 0 | `5` | Spawns per group. |
 | `GroupDelay` | `int` | 9 | 0 | `120` | Ticks between groups. |
 | `PointType` | [PointTypes](#weapondefinitionammodeffragmentdeftimedspawndefpointtypes) | 10 | Direct | `Predict` | Direct (straight at), Lead (always fire with lead) or Predict (only if it can hit). |
-| `DirectAimCone` | `float` | 11 | 0 | `0f` | Cone for Direct aiming, degrees. |
+| `DirectAimCone` | `float` | 11 | 0 | `0f` | Cone for Direct aiming, degrees; ignored with Lead and Predict (quirks §19). |
 
 ## WeaponDefinition.AmmoDef.PatternDef
 

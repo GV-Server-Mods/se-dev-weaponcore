@@ -49,7 +49,7 @@ Reached as: `WeaponDefinition.Ammos[].Trajectory.Approaches[]`, `ContainerDefini
 | `Orbit` | `bool` | 35 | false | `false` | Orbits the reference position. |
 | `OrbitRadius` | `double` | 36 | 0 | `0` | Orbit distance beyond the reference's size. |
 | `OffsetTime` | `int` | 37 | 0 | `0` | Ticks between offset radius changes. |
-| `OffsetMinRadius` | `double` | 38 | 0 | `0` | Smallest offset from the position. |
+| `OffsetMinRadius` | `double` | 38 | 0 | `0` | Smallest offset from the position. On an orbit, compare it with 0.16 x OrbitRadius, not with the radius (quirks §19). |
 | `NoTimedSpawns` | `bool` | 39 | false | `false` | No timed fragment spawns during this stage. |
 | `OffsetMaxRadius` | `double` | 40 | 0 | `0` | Largest offset from the position. |
 | `ForceRestart` | `bool` | 41 | false | `false` | Applies RestartCondition whenever the end is met. |

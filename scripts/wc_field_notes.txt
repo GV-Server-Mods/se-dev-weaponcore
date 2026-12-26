@@ -597,7 +597,7 @@ WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.PointAtTarget :: Fragments st
 WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.GroupSize :: Spawns per group.
 WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.GroupDelay :: Ticks between groups.
 WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.PointType :: Direct (straight at), Lead (always fire with lead) or Predict (only if it can hit).
-WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.DirectAimCone :: Cone for Direct aiming, degrees.
+WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.DirectAimCone :: Cone for Direct aiming, degrees; ignored with Lead and Predict (quirks §19).
 WeaponDefinition.AmmoDef.PatternDef.Patterns :: AmmoRounds fired or spawned in order instead of this ammo.
 WeaponDefinition.AmmoDef.PatternDef.Enable :: Turns the pattern on.
 WeaponDefinition.AmmoDef.PatternDef.TriggerChance :: Chance the pattern applies.
@@ -805,7 +805,7 @@ WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.DeAccelMulti :: Deceleration 
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.Orbit :: Orbits the reference position.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.OrbitRadius :: Orbit distance beyond the reference's size.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.OffsetTime :: Ticks between offset radius changes.
-WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.OffsetMinRadius :: Smallest offset from the position.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.OffsetMinRadius :: Smallest offset from the position. On an orbit, compare it with 0.16 x OrbitRadius, not with the radius (quirks §19).
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.NoTimedSpawns :: No timed fragment spawns during this stage.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.OffsetMaxRadius :: Largest offset from the position.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ForceRestart :: Applies RestartCondition whenever the end is met.
