@@ -46,3 +46,10 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at We
 - **Moves add up, and nothing snaps back.** [HARD] Each running animation adds its step to the part's current place (`SessionAnimationMgr.cs`, `ProcessAnimations`), so two at once stack, and every event must end where the next one expects the part.
 - **`WhileOn` has no way back.** [HARD] It plays 30 ticks after the block starts working, each time it does, power cuts included; when the block stops, WeaponCore only clears the event's flags (`EntityComp/EntityEvents.cs:163-172`). A door opened by `WhileOn` turns another full swing after every power cut.
 - **When `TurnOn` and `TurnOff` play.** [HARD] Both play when the terminal switch is used, and the weapon holds fire until `TurnOn` ends (`Session/SessionControls.cs:732-746`). `TurnOff` also plays one tick after a switched-off block enters the scene (`Init` instead if the block is on; `EntityComp/EntityRun.cs:237`, `WeaponAv.cs:128`). A newly built block never plays `TurnOn`.
+
+### Planning moving parts
+
+- **Count the moving parts an idea adds, and report the number before you build it.** Each subpart is an entity of its own, drawn once per material, so every part adds draw calls. [SOFT]
+- **Doors and other on/off poses: model the "on" pose and animate with `TurnOn` and `TurnOff`.** `TurnOff` moves the part to the "off" pose, `TurnOn` moves it back, and every other event ends where it began. Keep `WhileOn` for motion that never has to return, such as a spinning fan (above).
+- **`PreFire` plays once per burst or magazine, not once per shot.** [HARD] The `DelayUntilFire` count restarts only when the weapon stops shooting (`EntityComp/Parts/Weapon/WeaponState.cs:157`); `ShotsInBurst = 1` or a one-round magazine gives each shot its own. A `PreFire` set still running is not restarted (`WeaponAv.cs:285`).
+- **Test timelines without the game:** replay events that can overlap 0 to 100 ticks apart and check on every tick that no part leaves its range.
