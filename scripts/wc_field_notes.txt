@@ -440,7 +440,7 @@ WeaponDefinition.AmmoDef.ShapeDef.Shape :: SphereShape or LineShape (deprecated;
 WeaponDefinition.AmmoDef.ShapeDef.Diameter :: Sphere diameter, meters.
 WeaponDefinition.AmmoDef.ObjectsHitDef.MaxObjectsHit :: Most grids/projectiles damaged; 0 = no limit.
 WeaponDefinition.AmmoDef.ObjectsHitDef.CountBlocks :: Counts blocks, not just entities, toward MaxObjectsHit.
-WeaponDefinition.AmmoDef.ObjectsHitDef.SkipBlocksForAOE :: AoE hits do not count toward MaxObjectsHit.
+WeaponDefinition.AmmoDef.ObjectsHitDef.SkipBlocksForAOE :: AoE hits do not count toward MaxObjectsHit. Left false with CountBlocks on, a blast stops once it reaches MaxObjectsHit blocks (quirks §7).
 WeaponDefinition.AmmoDef.CustomBlocksDef.SubTypeId :: Block subtype.
 WeaponDefinition.AmmoDef.CustomBlocksDef.Modifier :: Damage multiplier against it.
 WeaponDefinition.AmmoDef.CustomBlocksDef.CutoffModifier :: Multiplier on BaseDamageCutoff against it.

@@ -78,7 +78,7 @@ Reached as: `WeaponDefinition.Ammos[].ObjectsHit`, `ContainerDefinition.WeaponDe
 | --- | --- | --- | --- | --- | --- |
 | `MaxObjectsHit` | `int` | 1 | 0 | `0` | Most grids/projectiles damaged; 0 = no limit. |
 | `CountBlocks` | `bool` | 2 | false | `false` | Counts blocks, not just entities, toward MaxObjectsHit. |
-| `SkipBlocksForAOE` | `bool` | 3 | false | `false` | AoE hits do not count toward MaxObjectsHit. |
+| `SkipBlocksForAOE` | `bool` | 3 | false | `false` | AoE hits do not count toward MaxObjectsHit. Left false with CountBlocks on, a blast stops once it reaches MaxObjectsHit blocks (quirks §7). |
 
 ## WeaponDefinition.AmmoDef.Randomize
 
