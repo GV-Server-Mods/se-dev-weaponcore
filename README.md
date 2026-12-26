@@ -13,7 +13,7 @@ The skill is built to load in any agent that reads Agent Skills. `SKILL.md` is a
 | [`SKILL.md`](./SKILL.md) | Workflow, defaults, which reference to read when |
 | `references/definition_model.md` | How definitions reach WeaponCore and which one wins |
 | `references/definition_fields.md` and `references/definition_fields/` | All 841 CoreParts definition fields in 141 types, in 13 parts by definition section: type, `ProtoMember` number, default when unset, template value, description, "Documented as" warnings. Generated from source |
-| `references/quirks.md` and `references/quirks/` | Verified pitfalls by area in six parts, fixed-upstream history, unconfirmed reports |
+| `references/quirks.md` and `references/quirks/` | Verified pitfalls by area in eight parts, fixed-upstream history, unconfirmed reports |
 | `references/docs-vs-source.md` and `references/docs-vs-source/` | What the CoreParts comments and the WeaponCore wiki say per field against what the source does, the aim prediction trace, behaviour neither covers, and a generated coverage count |
 | `references/api.md`, `references/api_methods.md` | Using the mod/plugin and PB APIs; every public method (generated) |
 | `scripts/how.py` | Prints the sections of the skill whose headings have the given words (`python <skill>/scripts/how.py locked smart`), for agents that read files whole |

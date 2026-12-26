@@ -46,7 +46,7 @@ A CoreParts mod is C# that fills one `ContainerDefinition` and sends it to Weapo
 | :--- | :--- |
 | `references/definition_model.md` | Starting or reorganising a mod: how definitions travel (mod message 7771), MasterConfig, which definition wins (`DefinitionPriority`, `PartName`, vanilla subtypes), server overrides. |
 | `references/definition_fields.md` | Looking up fields by section (generated): an index of 13 parts in `references/definition_fields/`, plus where the CoreParts template's `Structure.cs` differs from WeaponCore. |
-| `references/quirks.md` | Before tuning anything: index of verified pitfalls in six parts (loading and units; targeting, PD and aiming; firing, damage and drones; terminal, API, multiplayer, fixed-upstream history and unconfirmed reports; ammo visuals; particle files). |
+| `references/quirks.md` | Before tuning anything: index of verified pitfalls in eight parts (loading and units; targeting, PD and aiming; firing, damage and drones; terminal, API, multiplayer, fixed-upstream history and unconfirmed reports; ammo visuals; particle files; trails; drone flight). |
 | `references/docs-vs-source.md` | Before trusting a CoreParts comment or a wiki page: per-field verdicts, the aim prediction trace, behaviour neither doc covers, and a generated coverage count. |
 | `references/api.md` | Calling WeaponCore from a mod, Torch plugin or PB script: loading, readiness, networking. |
 | `references/api_methods.md` | Every public API method with signature and line (generated). |
