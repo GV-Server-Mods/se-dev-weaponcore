@@ -16,6 +16,8 @@ Tags and citation rules: `references/quirks.md`. How the game reads the particle
 - **Low shader quality makes a quarter of the particles.** [HARD] `VRageRender/MyGPUEmitters.cs:68-71`. An emitter whose rate x `Life` is below 4 blinks there.
 - **`Loop` on with `DurationMin` 0 restarts every frame**, so a light stays on its first key and never fades in. `Loop` off with `DurationMin` and `DurationMax` 0 plays the keys once and then holds the last one, without end.
 - **An ammo effect that ends by itself is let go.** WeaponCore keeps hold of an ammo particle only if it loops or its `DurationMax` is 0 (`CoreSystems/AudioVisual/AvShot.cs:1108-1110`); any other plays out where it was started, or on the round's model if it has one.
+- **An ammo or muzzle effect's pictures outlive it unless `Extras.Restart` is on.** `Restart` doesn't restart anything: it clears the live particles at once when the round ends (`CoreSystems/AudioVisual/AvShot.cs:1304`) or the gun stops firing (`CoreSystems/AudioVisual/RunAv.cs:1361`). Off, emitting stops but particles already out live their whole `Life`, and with `Motion inheritance` 1 they then hang still in the air. Turn it on for a short-lived round that carries an effect along, such as a drone's muzzle flash.
+- **A muzzle effect (`HardPoint.Graphics.Effect1`, `Effect2`) loops when its file says so, whatever `Extras.Loop` says** (`CoreSystems/AudioVisual/RunAv.cs:1385-1403`, `CoreSystems/EntityComp/Parts/Weapon/WeaponShoot.cs:185`). A looping file gives one effect from the first shot until firing stops, with its own rhythm. For a flash in step with every shot, use a file with `Loop` off and a `DurationMin` above 0, and vary it with random parts (`Angle var`, `Velocity var`), since atlas frames are the same at every shot.
 
 ### Lights
 
@@ -33,6 +35,7 @@ Tags and citation rules: `references/quirks.md`. How the game reads the particle
 - **Atlas frames follow the particle's age only** (`Render.hlsl:76`, `Globals.hlsli:185-190`), so particles of one age show one frame. Streaks animate too.
 - **`Use Alpha Anisotropy` fades a flat particle seen edge-on:** full to 60° off its face, then falling to nothing (`Render.hlsl:121-128`). It works only with `Rotation reference` Local or Local and camera.
 - **`Emitter size` and `Offset` are multiplied by the effect's scale** (`Emit.hlsl`, `r = emitter.Scale * ...`; `Particles/MyParticleGPUGeneration.cs:97`), so `Extras.Scale` moves and stretches the spawn region too.
+- **A streak's length grows with the square of `Extras.Scale`:** scale multiplies both its radius and its start speed (`Emit.hlsl:110`, `Globals.hlsli:288`). At 0.7 it is 0.7 as wide and 0.49 as long. When the length matters, make one effect per size and use it at scale 1.
 - **Keep `Distance scaling factor` at 0, or at most 0.001.** [SOFT] Higher values make an effect look far too large from a distance, streaks worst.
 - **Keep an ammo spark's spawn length under one tick of flight: |`Emitter size` Z| x `Extras.Scale` below `DesiredSpeed` / 60.** The first frame is drawn about that far from the muzzle, so a longer emitter puts sparks behind the shooter. [SOFT] seen in game on a pistol and two rifles (2026-12-22): 8 m at 400 m/s started behind the player, 4 m did not. A long vehicle barrel hides some excess.
 

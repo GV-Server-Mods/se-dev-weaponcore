@@ -80,8 +80,8 @@ Reached as: `WeaponDefinition.HardPoint.Graphics.Effect1.Extras`, `WeaponDefinit
 | `Scale` | `float` | 1 | 0 | `1f` | Particle scale. |
 | `MaxDistance` | `float` | 2 | 0 | `50` | Furthest distance it is drawn. |
 | `MaxDuration` | `float` | 3 | 0 | `0` | Ticks an animation `EventParticles` particle plays; ignored on hit and muzzle effects, whose length is `DurationMin` in the particle SBC (quirks §15). |
-| `Loop` | `bool` | 4 | false | `false` | Loops; match the particle SBC. |
-| `Restart` | `bool` | 5 | false | `false` | Restarts on each trigger. |
+| `Loop` | `bool` | 4 | false | `false` | Loops; match the particle SBC. Muzzle effects ignore it: the file's own Loop decides. |
+| `Restart` | `bool` | 5 | false | `false` | Clears an ammo or muzzle effect's live particles at once when the round ends or firing stops; off lets them live out their Life. |
 | `HitPlayChance` | `float` | 6 | 0 | `1f` | Chance (0-1) the hit particle shows. |
 
 ## WeaponDefinition.HardPointDef.OtherDef

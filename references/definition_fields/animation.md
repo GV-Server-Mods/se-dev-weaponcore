@@ -52,7 +52,7 @@ Reached as: `WeaponDefinition.Animations.Emissives[]`, `UpgradeDefinition.Animat
 | `EmptyNames` | `string[]` | 1 | null |  | Dummies the particle plays at. |
 | `MuzzleNames` | `string[]` | 2 | null |  | Muzzles that trigger it, or `Any`. |
 | `Particle` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 3 | zeroed |  | Particle and its options. |
-| `StartDelay` | `uint` | 4 | 0 |  | Ticks before the particle starts. |
+| `StartDelay` | `uint` | 4 | 0 |  | Ticks before the particle starts. Leave 0 on one that plays once: above 0 it never shows. |
 | `LoopDelay` | `uint` | 5 | 0 |  | Ticks between loops. |
 | `ForceStop` | `bool` | 6 | false |  | Stops the particle when the event ends. |
 

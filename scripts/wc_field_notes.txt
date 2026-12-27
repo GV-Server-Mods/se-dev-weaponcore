@@ -191,7 +191,7 @@ WeaponDefinition.AnimationDef.PartEmissive.IntensityRange :: Start and end inten
 WeaponDefinition.AnimationDef.EventParticle.EmptyNames :: Dummies the particle plays at.
 WeaponDefinition.AnimationDef.EventParticle.MuzzleNames :: Muzzles that trigger it, or `Any`.
 WeaponDefinition.AnimationDef.EventParticle.Particle :: Particle and its options.
-WeaponDefinition.AnimationDef.EventParticle.StartDelay :: Ticks before the particle starts.
+WeaponDefinition.AnimationDef.EventParticle.StartDelay :: Ticks before the particle starts. Leave 0 on one that plays once: above 0 it never shows.
 WeaponDefinition.AnimationDef.EventParticle.LoopDelay :: Ticks between loops.
 WeaponDefinition.AnimationDef.EventParticle.ForceStop :: Stops the particle when the event ends.
 WeaponDefinition.AnimationDef.RelMove.MovementType :: Linear, ExpoDecay, ExpoGrowth, Delay, Show, Hide.
@@ -347,8 +347,8 @@ WeaponDefinition.HardPointDef.HardPointParticleDef.Effect2 :: Second muzzle part
 WeaponDefinition.ParticleOptionDef.Scale :: Particle scale.
 WeaponDefinition.ParticleOptionDef.MaxDistance :: Furthest distance it is drawn.
 WeaponDefinition.ParticleOptionDef.MaxDuration :: Ticks an animation `EventParticles` particle plays; ignored on hit and muzzle effects, whose length is `DurationMin` in the particle SBC (quirks §15).
-WeaponDefinition.ParticleOptionDef.Loop :: Loops; match the particle SBC.
-WeaponDefinition.ParticleOptionDef.Restart :: Restarts on each trigger.
+WeaponDefinition.ParticleOptionDef.Loop :: Loops; match the particle SBC. Muzzle effects ignore it: the file's own Loop decides.
+WeaponDefinition.ParticleOptionDef.Restart :: Clears an ammo or muzzle effect's live particles at once when the round ends or firing stops; off lets them live out their Life.
 WeaponDefinition.ParticleOptionDef.HitPlayChance :: Chance (0-1) the hit particle shows.
 WeaponDefinition.ParticleDef.Name :: Particle SubtypeId.
 WeaponDefinition.ParticleDef.Color :: Tint.
