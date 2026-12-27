@@ -27,7 +27,8 @@ Behaviour that surprises modders, with the code that causes it. Read the section
 | 15 | Particle effects: timer length, emitter places and drawing cost | [`references/quirks/ammo-visuals.md`](quirks/ammo-visuals.md) |
 | 16 | Hit effects: when they play and which way they face | [`references/quirks/ammo-visuals.md`](quirks/ammo-visuals.md) |
 | 17 | Particle files: keys, loops, lights and emitters | [`references/quirks/particle-files.md`](quirks/particle-files.md) |
-| 18 | Advanced trails and flight sound | [`references/quirks/trails.md`](quirks/trails.md) |
+| 18 | Advanced trails | [`references/quirks/trails.md`](quirks/trails.md) |
 | 19 | Flying a round with approach stages | [`references/quirks/approach-flight.md`](quirks/approach-flight.md) |
+| 20 | Flight, pre-fire and scripted sound | [`references/quirks/sound.md`](quirks/sound.md) |
 
 Each part keeps the section numbers (§) above, so a pointer such as "quirks §4" names its row in this table.

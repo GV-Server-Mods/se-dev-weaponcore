@@ -323,7 +323,7 @@ WeaponDefinition.HardPointDef.HardPointAudioDef.HardPointRotationSound :: Sound 
 WeaponDefinition.HardPointDef.HardPointAudioDef.BarrelRotationSound :: Sound while barrels spin.
 WeaponDefinition.HardPointDef.HardPointAudioDef.FiringSound :: Firing sound (audio SubtypeId).
 WeaponDefinition.HardPointDef.HardPointAudioDef.FiringSoundPerShot :: Plays the firing sound per shot instead of looping; shots overlap, capped only by the cue's SoundLimit (quirks.md).
-WeaponDefinition.HardPointDef.HardPointAudioDef.PreFiringSound :: Sound during DelayUntilFire.
+WeaponDefinition.HardPointDef.HardPointAudioDef.PreFiringSound :: Sound during DelayUntilFire. Use a loopable cue with an End wave: any other is cut dead at the shot.
 WeaponDefinition.HardPointDef.HardPointAudioDef.FireSoundEndDelay :: Ticks the looped sound continues after firing stops.
 WeaponDefinition.HardPointDef.HardPointAudioDef.FireSoundNoBurst :: Keeps the loop playing through DelayAfterBurst in burst mode; in shot-delay mode the loop never stops for the pause.
 WeaponDefinition.HardPointDef.OtherDef.ConstructPartCap :: Max of this weapon per construct (connected grids); 0 = no cap.
