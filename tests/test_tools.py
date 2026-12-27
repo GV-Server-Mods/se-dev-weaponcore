@@ -303,6 +303,28 @@ class Audit(unittest.TestCase):
                 self.assertEqual('slaved-before-lead' in codes, flagged, codes)
 
     @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
+    def test_fixed_gun_against_projectiles(self):
+        import audit_coreparts, shutil
+        gun = """\
+            namespace Scripts {
+                partial class Parts {
+                    WeaponDefinition Gun { get { var w = Weapon75; w.HardPoint.PartName = "Gun";
+                        w.HardPoint.HardWare.MinAzimuth = 0; w.HardPoint.HardWare.MaxAzimuth = 0;
+                        w.HardPoint.HardWare.MinElevation = 0; w.HardPoint.HardWare.MaxElevation = 0;
+                        w.HardPoint.Other.AllowNoTargetFiring = %s; w.Ammos = new[] { AmmoType1 }; return w; } }
+                }
+            }
+            """
+        for player_fired in (True, False):
+            with self.subTest(player_fired=player_fired), tempfile.TemporaryDirectory() as tmp:
+                mod = Path(tmp) / 'CoreParts'
+                shutil.copytree(SOURCES.coreparts / 'Data' / 'Scripts' / 'CoreParts', mod)
+                write(str(mod), 'Gun.cs', gun % str(player_fired).lower())
+                audit = audit_coreparts.run(mod, SOURCES.weaponcore)
+                flagged = any(f.code == 'fixed-pd-dumb' and f.where.endswith('Gun') for f in audit.findings)
+                self.assertEqual(flagged, not player_fired)
+
+    @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
     def test_advanced_line_without_materials(self):
         import audit_coreparts
         cases = {

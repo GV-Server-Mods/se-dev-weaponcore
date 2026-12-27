@@ -269,7 +269,9 @@ def check_weapon(audit: Audit, member: Member, ammos: dict[str, Member]) -> None
                   "can block the shared turret's fire.")
     threats = list_names(get(w, "Targeting.Threats"))
     fixed = min_az == max_az == min_el == max_el == 0
-    check_weapon_ammos(audit, member, ammos, fixed and any(t.endswith("Projectiles") for t in threats))
+    player_fired = is_true(get(ai, "TrackTargets")) and is_true(get(w, "HardPoint.Other.AllowNoTargetFiring"))
+    check_weapon_ammos(audit, member, ammos,
+                       fixed and not player_fired and any(t.endswith("Projectiles") for t in threats))
 
 
 def check_rate_of_fire(audit: Audit, member: Member) -> None:
@@ -324,7 +326,8 @@ def check_weapon_ammos(audit: Audit, member: Member, ammos: dict[str, Member], f
                       "TargetLossDegree != 0 on DroneAdvanced ammo: orbiting drones drop their target when it is behind them.")
     if fixed_pd and not smart_any:
         audit.add("WARN", "fixed-pd-dumb", where(member),
-                  "Fixed weapon targets Projectiles but has no Smart/Drone ammo: WeaponCore never auto-fires it at projectiles.")
+                  "Fixed weapon targets Projectiles but has no Smart/Drone ammo: WeaponCore never auto-fires it at projectiles. "
+                  "For a gun players fire, set TrackTargets and AllowNoTargetFiring. See quirks.md §4.")
 
 
 def check_ammo(audit: Audit, ammo: Member) -> None:
