@@ -10,7 +10,7 @@ Reached as: `WeaponDefinition.Ammos[].Trajectory`, `ContainerDefinition.WeaponDe
 
 | Field | Type | # | Default | Template | What it does |
 | --- | --- | --- | --- | --- | --- |
-| `MaxTrajectory` | `float` | 1 | 0 | `1000f` | Furthest the projectile or beam travels, meters. Also caps the weapon's targeting range. |
+| `MaxTrajectory` | `float` | 1 | 0 | `1000f` | Metres the projectile or beam may fly, counted along its path (not distance from the launcher). Also caps the weapon's targeting range. |
 | `AccelPerSec` | `float` | 2 | 0 | `0f` | Acceleration, m/s per second; starts at the shooter's velocity. |
 | `DesiredSpeed` | `float` | 3 | 0 | `500` | Top speed, m/s. Very high speeds pass through terrain. |
 | `TargetLossDegree` | `float` | 4 | 0 | `80f` | Smart ammo drops a target that falls outside this cone from its nose; 0 = off. Breaks orbiting drones (quirks.md). |

@@ -42,7 +42,7 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at We
 
 ### Level or bank a projectile's model
 
-A projectile's model keeps the muzzle's up all flight; an approach stage can turn it (`firing-damage-drones.md` §8). This changes how the model is drawn, not how the round flies. [HARD] throughout, at `6e01748` (the Workshop fork `a379304` leaves this code unchanged); `Projectile.cs` and `Projectiles.cs` are in `Projectiles/`.
+A projectile's model keeps the muzzle's up all flight; an approach stage can turn it (`guided-ammo.md` §8). This changes how the model is drawn, not how the round flies. [HARD] throughout, at `6e01748` (the Workshop fork `a379304` leaves this code unchanged); `Projectile.cs` and `Projectiles.cs` are in `Projectiles/`.
 
 Set these on each approach stage that should turn the model:
 

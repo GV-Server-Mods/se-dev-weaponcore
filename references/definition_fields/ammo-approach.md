@@ -17,7 +17,7 @@ Reached as: `WeaponDefinition.Ammos[].Trajectory.Approaches[]`, `ContainerDefini
 | `EndCondition1` | [Conditions](#weapondefinitionammodeftrajectorydefapproachdefconditions) | 3 | Ignore | `DesiredElevation` | First end condition. |
 | `Up` | [UpRelativeTo](#weapondefinitionammodeftrajectorydefapproachdefuprelativeto) | 4 | UpRelativeToBlock | `UpRelativeToBlock` | Up reference for this stage. |
 | `PositionB` | [RelativeTo](#weapondefinitionammodeftrajectorydefapproachdefrelativeto) | 5 | Origin | `Surface` | Reference position B (Origin, Shooter, Target, Surface, MidPoint, PositionA, stored positions). |
-| `AngleOffset` | `double` | 6 | 0 | `0` | Rotates the up and forward directions (0-1). |
+| `AngleOffset` | `double` | 6 | 0 | `0` | Replaces Up and Forward with directions square to them, at this many half turns (1 = 180 degrees); 0 = off. |
 | `Start1Value` | `double` | 7 | 0 | `60` | Threshold for StartCondition1. |
 | `End1Value` | `double` | 8 | 0 | `1000` | Threshold for EndCondition1. |
 | `LeadDistance` | `double` | 9 | 0 | `40` | Extra lead along the forward direction, meters. |
@@ -26,11 +26,11 @@ Reached as: `WeaponDefinition.Ammos[].Trajectory.Approaches[]`, `ContainerDefini
 | `SpeedCapMulti` | `double` | 12 | 0 | `0.5` | Speed cap factor; keep it at or below 1. |
 | `AdjustPositionC` | `bool` | 13 | false | `false` | Re-reads PositionC every tick. |
 | `CanExpireOnceStarted` | `bool` | 14 | false | `false` | The stage may end the projectile once it has started. |
-| `AlternateParticle` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 15 | zeroed |  | Particle for this stage; blank keeps the default. |
+| `AlternateParticle` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 15 | zeroed |  | Particle for this stage; blank keeps the default. Plays only if the ammo has its own Particles.Ammo. |
 | `AlternateSound` | `string` | 16 | null | `"BoosterStageSound"` | Sound for this stage; blank keeps the default. |
 | `AlternateModel` | `string` | 17 | null | `""` | Model for this stage. |
 | `OnRestartRevertTo` | `int` | 18 | 0 |  | Stage to return to on restart (name only). |
-| `StartParticle` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 19 | zeroed |  | Particle when the stage starts. |
+| `StartParticle` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 19 | zeroed |  | Does nothing: WeaponCore never plays it. |
 | `AdjustPositionB` | `bool` | 20 | false | `false` | Re-reads PositionB every tick. |
 | `AdjustUp` | `bool` | 21 | false | `true` | Re-reads the up direction every tick. |
 | `PushLeadByTravelDistance` | `bool` | 22 | false | `true` | Moves the lead point by the distance flown. |
@@ -87,7 +87,7 @@ Reached as: `WeaponDefinition.Ammos[].Trajectory.Approaches[]`, `ContainerDefini
 | `AlternateModelForwardUp` | `bool` | 73 | false | `false` | Model faces the stage's forward/up instead of the target. |
 | `ModelForwards` | [ModelRelativeTo](#weapondefinitionammodeftrajectorydefapproachdefmodelrelativeto) | 74 | ModelNone | `ModelTargetPredictedDirection` | Model forward reference (ModelRelativeTo; see the enum mismatch in quirks.md).; **Documented as:** the template's Structure.cs numbers the ModelRelativeTo values from 11 differently; write WeaponCore's integers. |
 | `ModelUp` | [ModelRelativeTo](#weapondefinitionammodeftrajectorydefapproachdefmodelrelativeto) | 75 | ModelNone | `ModelAcceleration` | Model up reference (ModelRelativeTo; ModelNone = the muzzle's up at launch).; **Documented as:** the template's Structure.cs numbers the ModelRelativeTo values from 11 differently; write WeaponCore's integers. |
-| `ModelMaximumAngleToRotate` | `float` | 76 | 0 | `0` | Model turn rate limit, degrees per second (costlier than ModelRotateTime; needs AlternateModelForwardUp; not on the first stage). |
+| `ModelMaximumAngleToRotate` | `float` | 76 | 0 | `0` | Model turn rate limit, degrees per second (costlier than ModelRotateTime; needs AlternateModelForwardUp). On the first stage a normal limit swings the model in from the world's axes: use more than 10800 there. |
 
 ## WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.WeightedIdListDef
 

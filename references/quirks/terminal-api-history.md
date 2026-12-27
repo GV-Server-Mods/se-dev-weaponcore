@@ -69,7 +69,7 @@ Loading and method list: [`api.md`](../api.md) and [`api_methods.md`](../api_met
 
 Field reports this skill could not confirm in source at `6e01748`. Test before acting on them.
 
-- "Armor `DamageScales` do not apply to area damage" (2025): current source applies them per block (§7, `references/quirks/firing-damage-drones.md`).
+- "Armor `DamageScales` do not apply to area damage" (2025): current source applies them per block (§7, `references/quirks/firing-damage.md`).
 - `Beams.VirtualBeams`, `ConvergeBeams` and `RotateRealBeam` "broken": not traced.
 - Gatling turrets on enemy grids could not be picked by subsystem targeting (2022): not traced.
 - `DecayPerShot` not working on warheads (2023): not traced.

@@ -14,7 +14,7 @@ Behaviour in WeaponCore `6e01748` that neither the CoreParts comments nor the We
 | A `ModelName` without a leading backslash loads from the game's own content. | same file, "`ModelName` without a leading backslash loads from the game's own content" |
 | A fixed weapon auto-fires at projectiles only with Smart or Drone ammo. | `references/quirks/targeting-pd-aiming.md`, "A fixed weapon auto-fires at projectiles only with Smart or Drone ammo" |
 | Anti-smart flares decoy allied missiles too; only the flare's own construct is spared. | same file, "Anti-smart flares skip their own construct's missiles but hit everyone else's" |
-| A reload restarts the burst count, so `ShotsInBurst` counts from each new magazine. | `references/quirks/firing-damage-drones.md`, "A reload restarts the burst count" |
+| A reload restarts the burst count, so `ShotsInBurst` counts from each new magazine. | `references/quirks/firing-damage.md`, "A reload restarts the burst count" |
 | Muzzles fire in turn, not together. | same file, "Muzzles fire in turn, not all at once" |
 | End-of-life bursts take a flat `HealthHitModifier` from each projectile in the radius, with no falloff. | same file, "End-of-life bursts against projectiles hit each projectile in the radius for the flat `HealthHitModifier`, with no falloff" |
 | `ToggleWeaponFire` from the API is ignored while the weapon is on "Auto (AI Controlled)". | `references/quirks/terminal-api-history.md`, "`ToggleWeaponFire(on)` is ignored while the weapon is on `AiShoot`" |

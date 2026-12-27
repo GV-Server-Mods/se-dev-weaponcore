@@ -15,9 +15,9 @@ Behaviour that surprises modders, with the code that causes it. Read the section
 | 3 | Targeting | [`references/quirks/targeting-pd-aiming.md`](quirks/targeting-pd-aiming.md) |
 | 4 | Point defence and flares | [`references/quirks/targeting-pd-aiming.md`](quirks/targeting-pd-aiming.md) |
 | 5 | Aiming, turret parts and part animations | [`references/quirks/targeting-pd-aiming.md`](quirks/targeting-pd-aiming.md) |
-| 6 | Firing, ammo use and reload | [`references/quirks/firing-damage-drones.md`](quirks/firing-damage-drones.md) |
-| 7 | Damage | [`references/quirks/firing-damage-drones.md`](quirks/firing-damage-drones.md) |
-| 8 | Guided ammo and drones | [`references/quirks/firing-damage-drones.md`](quirks/firing-damage-drones.md) |
+| 6 | Firing, ammo use and reload | [`references/quirks/firing-damage.md`](quirks/firing-damage.md) |
+| 7 | Damage | [`references/quirks/firing-damage.md`](quirks/firing-damage.md) |
+| 8 | Guided ammo and drones | [`references/quirks/guided-ammo.md`](quirks/guided-ammo.md) |
 | 9 | Terminal, HUD and saved settings | [`references/quirks/terminal-api-history.md`](quirks/terminal-api-history.md) |
 | 10 | API calls | [`references/quirks/terminal-api-history.md`](quirks/terminal-api-history.md) |
 | 11 | Multiplayer and performance | [`references/quirks/terminal-api-history.md`](quirks/terminal-api-history.md) |

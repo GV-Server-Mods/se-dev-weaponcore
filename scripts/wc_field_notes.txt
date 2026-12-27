@@ -605,7 +605,7 @@ WeaponDefinition.AmmoDef.PatternDef.SkipParent :: Weapon mode: leaves this ammo 
 WeaponDefinition.AmmoDef.PatternDef.Random :: Randomizes how many fire at once, not the order.
 WeaponDefinition.AmmoDef.PatternDef.RandomMin :: Fewest when random.
 WeaponDefinition.AmmoDef.PatternDef.RandomMax :: Most when random.
-WeaponDefinition.AmmoDef.PatternDef.PatternSteps :: Ammos per shot, stepping through the list; ignored when Random.
+WeaponDefinition.AmmoDef.PatternDef.PatternSteps :: Ammos per shot, stepping through the list; ignored when Random. The first shot starts at entry number PatternSteps.
 WeaponDefinition.AmmoDef.PatternDef.Mode :: Weapon, Fragment, Both or Never.
 WeaponDefinition.AmmoDef.EjectionDef.Speed :: Ejection speed along the ejector dummy, m/s.
 WeaponDefinition.AmmoDef.EjectionDef.SpawnChance :: Chance per shot (0-1).
@@ -718,7 +718,7 @@ WeaponDefinition.AmmoDef.AmmoAudioDef.ShieldHitSound :: Shield hit sound.
 WeaponDefinition.AmmoDef.AmmoAudioDef.ShotSound :: Firing sound, used when the weapon's is empty.
 WeaponDefinition.AmmoDef.AmmoAudioDef.WaterHitSound :: Water hit sound (Water Mod).
 WeaponDefinition.AmmoDef.AmmoAudioDef.OverrideShotSound :: Always uses ShotSound over the weapon's.
-WeaponDefinition.AmmoDef.TrajectoryDef.MaxTrajectory :: Furthest the projectile or beam travels, meters. Also caps the weapon's targeting range.
+WeaponDefinition.AmmoDef.TrajectoryDef.MaxTrajectory :: Metres the projectile or beam may fly, counted along its path (not distance from the launcher). Also caps the weapon's targeting range.
 WeaponDefinition.AmmoDef.TrajectoryDef.AccelPerSec :: Acceleration, m/s per second; starts at the shooter's velocity.
 WeaponDefinition.AmmoDef.TrajectoryDef.DesiredSpeed :: Top speed, m/s. Very high speeds pass through terrain.
 WeaponDefinition.AmmoDef.TrajectoryDef.TargetLossDegree :: Smart ammo drops a target that falls outside this cone from its nose; 0 = off. Breaks orbiting drones (quirks.md).
@@ -773,7 +773,7 @@ WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.StartCondition1 :: First star
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.EndCondition1 :: First end condition.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.Up :: Up reference for this stage.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.PositionB :: Reference position B (Origin, Shooter, Target, Surface, MidPoint, PositionA, stored positions).
-WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AngleOffset :: Rotates the up and forward directions (0-1).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AngleOffset :: Replaces Up and Forward with directions square to them, at this many half turns (1 = 180 degrees); 0 = off.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.Start1Value :: Threshold for StartCondition1.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.End1Value :: Threshold for EndCondition1.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.LeadDistance :: Extra lead along the forward direction, meters.
@@ -782,11 +782,11 @@ WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AccelMulti :: Acceleration fa
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.SpeedCapMulti :: Speed cap factor; keep it at or below 1.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AdjustPositionC :: Re-reads PositionC every tick.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.CanExpireOnceStarted :: The stage may end the projectile once it has started.
-WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AlternateParticle :: Particle for this stage; blank keeps the default.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AlternateParticle :: Particle for this stage; blank keeps the default. Plays only if the ammo has its own Particles.Ammo.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AlternateSound :: Sound for this stage; blank keeps the default.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AlternateModel :: Model for this stage.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.OnRestartRevertTo :: Stage to return to on restart (name only).
-WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.StartParticle :: Particle when the stage starts.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.StartParticle :: Does nothing: WeaponCore never plays it.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AdjustPositionB :: Re-reads PositionB every tick.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AdjustUp :: Re-reads the up direction every tick.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.PushLeadByTravelDistance :: Moves the lead point by the distance flown.
@@ -843,7 +843,7 @@ WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.DockOnEnd :: Ending the proje
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AlternateModelForwardUp :: Model faces the stage's forward/up instead of the target.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelForwards :: Model forward reference (ModelRelativeTo; see the enum mismatch in quirks.md).
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelUp :: Model up reference (ModelRelativeTo; ModelNone = the muzzle's up at launch).
-WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelMaximumAngleToRotate :: Model turn rate limit, degrees per second (costlier than ModelRotateTime; needs AlternateModelForwardUp; not on the first stage).
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelMaximumAngleToRotate :: Model turn rate limit, degrees per second (costlier than ModelRotateTime; needs AlternateModelForwardUp). On the first stage a normal limit swings the model in from the world's axes: use more than 10800 there.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.WeightedIdListDef.ApproachId :: Stage index to jump to.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.WeightedIdListDef.Weight :: Random roll range; the highest roll wins.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.WeightedIdListDef.End1WeightMod :: Weight factor when EndCondition1 is met; 0 = off; double.MaxValue = pick at once.

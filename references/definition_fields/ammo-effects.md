@@ -149,7 +149,7 @@ Reached as: `WeaponDefinition.Ammos[].Pattern`, `ContainerDefinition.WeaponDefs[
 | `Random` | `bool` | 5 | false | `false` | Randomizes how many fire at once, not the order. |
 | `RandomMin` | `int` | 6 | 0 | `1` | Fewest when random. |
 | `RandomMax` | `int` | 7 | 0 | `1` | Most when random. |
-| `PatternSteps` | `int` | 8 | 0 | `1` | Ammos per shot, stepping through the list; ignored when Random. |
+| `PatternSteps` | `int` | 8 | 0 | `1` | Ammos per shot, stepping through the list; ignored when Random. The first shot starts at entry number PatternSteps. |
 | `Mode` | [PatternModes](#weapondefinitionammodefpatterndefpatternmodes) | 9 | Never | `Fragment` | Weapon, Fragment, Both or Never. |
 
 ## WeaponDefinition.AmmoDef.EwarDef

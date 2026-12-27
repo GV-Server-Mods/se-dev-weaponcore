@@ -1,6 +1,6 @@
 # WeaponCore quirks: flying a round with approach stages
 
-Tags and citation rules: `references/quirks.md`. Citations are `file:line` at the Workshop fork `a379304`, paths under `Data/Scripts/CoreSystems/`; `Projectile.cs` is in `Projectiles/`. Steering modes and drones in general: §8 ([`firing-damage-drones.md`](firing-damage-drones.md)). Turning the model: §14 ([`ammo-visuals.md`](ammo-visuals.md)).
+Tags and citation rules: `references/quirks.md`. Citations are `file:line` at the Workshop fork `a379304`, paths under `Data/Scripts/CoreSystems/`; `Projectile.cs` is in `Projectiles/`. Steering modes and drones in general: §8 ([`guided-ammo.md`](guided-ammo.md)). Turning the model: §14 ([`ammo-visuals.md`](ammo-visuals.md)).
 
 ## 19. Approach stages: how the round really steers
 
@@ -10,11 +10,13 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at th
 
 - **A round with `AccelPerSec` above 0 starts at `AccelPerSec` / 60 m/s plus the shooter's velocity** (`Projectile.cs:306-322`). No field sets a start speed; `AccelPerSec` 0 starts at `DesiredSpeed`.
 - **Every stage steers for the target's speed, even when its goal is not the target** (`Projectile.cs:668`, `:712-745`: the target's last velocity minus the round's). A moving target pulls the round sideways during a take-off or a patrol, and the value stays after the target is lost. The pull shrinks as the goal gets farther away. [SOFT, simulated] A target crossing at 100 m/s moved a straight run 72 m sideways with a `LeadDistance` of 500 m, and 2.4 m with 50,000 m.
-- **An orbiting round steers at a point 9 degrees further round the circle** (`Projectile.cs:1873`), only about 0.16 x `OrbitRadius` ahead: some 50 m on a 300 m orbit. `OffsetMinRadius` and `OffsetMaxRadius` move the circle's middle at once every `OffsetTime` ticks, so judge an offset against that distance, not against the radius.
+- **An orbiting round steers at a point 9 degrees further round the circle, always clockwise seen from above** (`Projectile.cs:1873`; the comment there says 5 degrees), only about 0.16 x `OrbitRadius` ahead: some 50 m on a 300 m orbit. It turns right to join whichever way is shorter, so a short orbit stage used to turn toward a target on its left turns away first. `OffsetMinRadius` and `OffsetMaxRadius` move the circle's middle at once every `OffsetTime` ticks, so judge an offset against that distance, not against the radius.
 
 ### Directions and conditions
 
 - **`ForwardRelativeToShooter` is the weapon block's Up**, and `ForwardRelativeToBlock` the muzzle's up at launch (`Projectile.cs:1050-1062`). No setting gives "ahead of the block".
+- **`AngleOffset` counts half turns, and replaces Up and Forward instead of turning them** (`Projectile.cs:1156-1177`). 1 is 180 degrees. Both directions become ones square to the old, at an angle fixed to the world, not to the round. With Up away from the planet, the new Up is level, which gives a stage a sideways direction. 0 switches it off: for "no angle" write 0.00001.
+- **The `DesiredElevation` condition is met between |value - tolerance| and value + tolerance, never near 0 when the value is smaller than its tolerance** (`:1570-1575` squares both limits). Value 0 with tolerance 600 never fires. For "anywhere below h", set value and tolerance both to h / 2.
 - **The distance conditions on `PositionB` and `PositionC` measure to a line when that position has a height offset**, not to the point (`Projectile.cs:1576-1600`): how far off the line through the position and its raised twin the round is.
 
 ### Ending a stage or a round
@@ -22,6 +24,12 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at th
 - **`ReloadRefund` gives no ammo back.** It only lowers the count of lifetime loads (`Projectile.cs:1700-1708`, `:1809-1815`).
 - **`DockOnEnd` ends the round quietly, with no fragments** (`:1761-1771`). The round does not go back into the launcher.
 - **A round shot down also spawns its on-end fragment** once it is older than `EndOfLife.MinArmingTime`, or at any age with `Fragment.IgnoreArming` (`:449`). When one round hands over to the next, set the arming time to about the hand-over time and leave `IgnoreArming` off.
+- **`MaxTrajectory` counts metres flown, not distance from the launcher** (`Projectiles/Projectiles.cs:322`). At 120 m/s a drone uses up 20,000 m in under 3 minutes, however near it circles. Set it to top speed x lifetime plus a margin. Only the weapon's own ammo sets the targeting range, so a fragment round can have a large value.
+
+### A stage's look
+
+- **`AlternateModel` swaps the round's model at once when the stage starts;** empty means the round's own `ModelName` (`AudioVisual/AvShot.cs:1178-1183`, `AmmoConstants.cs:2298-2308`). A projectile's parts can't be animated, so folded gear or a stopped propeller is a model of its own. On the launcher block, hiding a part does not hide a subpart nested in it: give that one its own `Hide` and `Show`.
+- **`AlternateParticle` plays only if the ammo has a `Particles.Ammo` of its own** (`AudioVisual/RunAv.cs:263-266`, `AvShot.cs:1300-1303`), **and `StartParticle` does nothing** (`AmmoConstants.cs:2243` fills a flag nothing reads). For smoke in one stage only, give the ammo a looping particle that emits nothing, and that stage the smoke.
 
 ### Timed fragments that aim
 
