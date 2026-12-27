@@ -50,7 +50,20 @@ The settings below follow from the code above; the flights were simulated, so ch
 - **Keep the nose on the path in turns:** hold `ModelMaximumAngleToRotate` above the path's own turn rate, about 57 x `AccelPerSec` x `AccelMulti` / speed degrees a second. Below it, the model slides sideways.
 - **Keep an orbit steady:** make the offsets small against 0.16 x `OrbitRadius`, and `OffsetTime` long.
 - **End a stage at a height above ground, to pull up:** `PositionB = Surface`, end condition `DesiredElevation`, with its value and `ElevationTolerance` both half the height. It needs a planet.
+- **Restart fire when the target's block dies** (§8, "Which target a round flies at"): end the firing stage on `SinceTimedSpawn` a little above the spawn interval, branch to a one-tick stage with `StartEvent = ForceRetarget`, then back. Start firing only inside `Proximity`, or it branches all the time.
 - **Fire timed fragments with `Lead` only when they point at the target:**
   1. A short chase stage with `StartEvent = StorePositionA` and `StoredStartType = Nothing` stores the round's own position.
   2. A one-tick stage with `Up = UpStoredStartPosition` (that stage's number), `PositionC = Target`, a `DesiredElevation` other than 0 and `LeadRotateElevatePositionC`. Its `DistanceFromPositionC` is then how far the target lies off the flight line. Add `DistanceToEndTrajectory` with a forward offset to reject a target behind.
   3. `RestartList` goes on to a firing stage (`NoTimedSpawns = false`) or back to the chase.
+
+### Turning like a plane
+
+From simulations of the steering code, engine test runs and planes flown in game at 80 to 140 m/s. [SOFT]: check the numbers on your own round.
+
+- **Never give a plane a goal almost straight behind it.** A round turns the shortest way to its goal in any direction and knows no level turn, so a small height difference makes a half loop or a dive. With the goal more than about 130 degrees off the nose, first fly a stage with a goal to the side at the same height (`AngleOffset` gives a level direction), then turn to the target.
+- **Keep `Aggressiveness` x speed² / distance to the goal below the stage's acceleration** (`AccelPerSec` x `AccelMulti`). Above it, a goal behind the round pushes it straight away, jerking left and right. At 120 m/s, `Aggressiveness` 2.3 and 60 m/s², a goal behind must be more than 550 m off. A turn-in goal some 3.5 km out, in the target's direction, rolls most evenly.
+- **To turn toward a target, aim at a point in its direction, never at an `Orbit`,** which always goes clockwise.
+- **Start an `Orbit` from inside its circle, flying outward.** Fly to the centre, on past it, and start about halfway out. A round that joins on its way in, or the wrong way round, has the orbit's goal close behind it, loops, and can hit the ground.
+- **Set a pull-up's height from the target, not from `Surface`.** `Elevation = Surface` measures at the goal's own place: with a goal past the target, over a valley, "180 m up" can lie below the round. Use `Elevation = Nothing` with `LeadRotateElevatePositionC` and `DesiredElevation` until the round is clear, then `Surface`. Put an overhead goal far up (4,000 m, not 400).
+- **Set `ModelMaximumAngleToRotate` to about 100 in flying stages.** It limits nose and wings together: at 60 the wings come late and the plane seems to slide sideways, at 240 it jerks. In a one-tick stage, and one tick after it, use about 30, or the wings shake.
+- **Use `ModelRelativeToGravity` where a dive starts.** `ModelAcceleration` rolls the plane onto its back there.
