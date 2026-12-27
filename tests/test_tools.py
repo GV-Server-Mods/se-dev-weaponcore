@@ -424,7 +424,8 @@ class Audit(unittest.TestCase):
     @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
     def test_rate_of_fire_on_whole_ticks(self):
         import audit_coreparts, re, shutil
-        cases = {1500: '1,800', 1000: '1,200', 2000: '3,600', 7200: '3,600', 700: None, 900: None, 3600: None, 0: None}
+        cases = {1500: '1,800', 1000: '1,200', 2000: '3,600', 7200: '3,600', 700: '720', 320: '327', 71: '72',
+                 514: None, 327: None, 900: None, 3600: None, 0: None}
         with tempfile.TemporaryDirectory() as tmp:
             mod = Path(tmp) / 'CoreParts'
             shutil.copytree(SOURCES.coreparts / 'Data' / 'Scripts' / 'CoreParts', mod)
@@ -447,7 +448,10 @@ class Audit(unittest.TestCase):
                 }
                 ''')
             audit = audit_coreparts.run(mod, SOURCES.weaponcore)
-            self.assertEqual([f.where.split()[-1] for f in audit.findings if f.code == 'rate-whole-ticks'], ['Shared'])
+            shared = [f for f in audit.findings if f.code == 'rate-whole-ticks']
+            self.assertEqual([(f.level, f.where.split()[-1]) for f in shared], [('WARN', 'Shared')])
+            self.assertIn('Write 1800 (as it fires now) or 1200', shared[0].text)
+            self.assertIn('BarrelSpinRate = 1500', shared[0].text)
 
     @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
     def test_objects_assigned_in_copied_definitions(self):

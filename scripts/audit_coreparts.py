@@ -280,11 +280,16 @@ def check_rate_of_fire(audit: Audit, member: Member) -> None:
     written = int(number(get(member.value, path)) or 0)
     if written < 1:
         return
-    fired = 3600 / max(3600 // written, 1)
-    if abs(fired / written - 1) > 0.05:
-        audit.add("INFO", "rate-whole-ticks", where(member),
-                  f"RateOfFire = {written} fires {fired:,.0f} a minute: shots land on whole ticks. WeaponCore's DPS and "
-                  "rate figures use the written number. See quirks.md §6.")
+    ticks = max(3600 // written, 1)
+    fired, slower = 3600 // ticks, 3600 // (ticks + 1)
+    if fired == written:
+        return
+    spin = "" if number(get(member.value, path.replace("RateOfFire", "BarrelSpinRate"))) else \
+        f" If its barrels spin, set BarrelSpinRate = {written} to keep their speed."
+    audit.add("WARN", "rate-whole-ticks", where(member),
+              f"RateOfFire = {written} fires {fired:,} a minute: shots land on whole ticks. Write {fired} (as it fires "
+              f"now) or {slower} (the next slower rate), so WeaponCore's DPS and rate figures are right.{spin} "
+              "See quirks.md §6.")
 
 
 def check_weapon_ammos(audit: Audit, member: Member, ammos: dict[str, Member], fixed_pd: bool) -> None:
