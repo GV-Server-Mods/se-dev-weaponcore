@@ -20,7 +20,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from build_wc_cache import compare_schemas
-from cs_schema import ListNode, Member, ObjNode, Raw, Schema, Value, parse_definition_files, parse_schema
+from cs_schema import (DefinitionParser, ListNode, Member, ObjNode, Raw, Schema, Value, parse_definition_files,
+                       parse_schema, tokenize)
 from wc_sources import WC_DEFS, find_sources
 
 LEVELS = {"INFO": 0, "WARN": 1, "ERROR": 2}
@@ -198,16 +199,18 @@ def set_path(node: ObjNode, path: str, value: Value) -> None:
         node = target
 
 
-def parse_assigned(expr: str, line: int) -> Value:
+def parse_assigned(expr: str, line: int, schema: Schema, path: Path) -> Value:
     expr = expr.strip()
-    array = re.match(r"new\s*\w*\s*\[\s*\]\s*\{(.*)\}\s*$", expr, re.S)
-    if array:
-        items = [Raw(x.strip(), line) for x in array.group(1).split(",") if x.strip()]
-        return ListNode(items, line)
-    return Raw(expr, line)
+    if not re.match(r"new\b", expr):
+        return Raw(expr, line)
+    tokens = tokenize(expr + ";")
+    for token in tokens:
+        token.line += line - 1
+    value, _ = DefinitionParser(tokens, schema, path).value(0, None, None)
+    return value
 
 
-def derived_members(files: list[Path], known: dict[str, Member]) -> list[Member]:
+def derived_members(files: list[Path], known: dict[str, Member], schema: Schema) -> list[Member]:
     """Resolve `Type Name { get { var x = Base; x.Path = value; ... return x; } }` copies of other definitions."""
     pending: list[tuple[str, str, str, str, Path, int, str]] = []
     for path in files:
@@ -226,7 +229,7 @@ def derived_members(files: list[Path], known: dict[str, Member]) -> list[Member]
             value = copy.deepcopy(known[base].value)
             if isinstance(value, ObjNode):
                 for a in re.finditer(rf"\b{var}\.([\w.\[\]]+)\s*=\s*([^;]+);", body):
-                    set_path(value, a.group(1), parse_assigned(a.group(2), line))
+                    set_path(value, a.group(1), parse_assigned(a.group(2), line, schema, path))
             member = Member(name, decl, value, path, line)
             known[name] = member
             found.append(member)
@@ -495,7 +498,7 @@ def run(mod_path: Path, wc_root: Path) -> Audit:
     mod_schema = check_schema(audit, mod, parse_schema(wc_file))
     schema = mod_schema or parse_schema(wc_file)
     members = parse_definition_files(mod.files, schema)
-    members += derived_members(mod.files, {m.name: m for m in members})
+    members += derived_members(mod.files, {m.name: m for m in members}, schema)
     part_order = check_master(audit, mod, members)
     check_enum_uses(audit, mod, mod_schema)
     ammos = ammo_lookup(members)

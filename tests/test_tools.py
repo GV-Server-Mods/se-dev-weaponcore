@@ -427,6 +427,24 @@ class Audit(unittest.TestCase):
             audit = audit_coreparts.run(mod, SOURCES.weaponcore)
             self.assertEqual([f.where.split()[-1] for f in audit.findings if f.code == 'rate-whole-ticks'], ['Shared'])
 
+    @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
+    def test_objects_assigned_in_copied_definitions(self):
+        import audit_coreparts
+        schema = cs_schema.parse_schema(SOURCES.weaponcore / 'Data/Scripts/CoreSystems/Definitions/CoreDefinitions.cs')
+        assigned = {
+            'new FragmentDef { AmmoRound = "Bomb, small", Fragments = 3, }': ('Fragments', '3'),
+            'new[] { new MountPointDef { SubtypeId = "A", DurabilityMod = 0.5f, }, new MountPointDef { SubtypeId = "B", } }':
+                ('SubtypeId', '"A"'),
+        }
+        for expr, (name, text) in assigned.items():
+            with self.subTest(expr=expr):
+                value = audit_coreparts.parse_assigned(expr, 12, schema, Path('Parts.cs'))
+                first = value.items[0] if isinstance(value, cs_schema.ListNode) else value
+                self.assertIsInstance(first, cs_schema.ObjNode)
+                self.assertEqual(first.fields[name].text, text)
+                self.assertEqual(first.fields[name].line, 12)
+        self.assertEqual(audit_coreparts.parse_assigned('Base.Speed * 2', 1, schema, Path('Parts.cs')).text, 'Base.Speed * 2')
+
 
 if __name__ == '__main__':
     unittest.main()
