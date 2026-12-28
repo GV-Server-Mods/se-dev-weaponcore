@@ -21,6 +21,12 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at th
 
 - **Make the cue loopable, or it is chopped off as the weapon fires.** WeaponCore stops it at the shot (`EntityComp/Parts/Weapon/WeaponAv.cs:467-479`). The game cuts a cue with `Loopable` false dead, and fades a loopable one out over a few updates, then plays its `End` wave (`VRage.Audio/MySourceVoice.cs:375-394`). Give it `<Loopable>true</Loopable>`, a `Loop` wave and an `End` wave, which may be a short silence.
 
+### Sound files: `.xwm` and `.wav`
+
+- **A loop works as `.xwm` once it fills whole blocks.** `xWMAEncode` pads the last block with silence, up to 46 ms at 44.1 kHz, so an ordinary converted loop has a hole each round. Resample the loop, and a `Start` wave it follows, to a multiple of 2048 samples first. One-shots need nothing. (Measured with the game's own encoder and sound library.)
+- **Encode every `.xwm` at 48 kbit/s (`-b 48000`), as all of the game's are.** The game shares voices between sounds by encoding, channels and sample rate and ignores the bitrate (`VRage.Audio/MyWaveFormat.cs`, `Equals`; `MyCueBank.cs`, `GetVoicePool`), and a voice made for one bitrate plays another as silence. One odd file can silence other cues too.
+- **A cue's `Start`, `Loop` and `End` waves must share one encoding,** or the game leaves a part out ("Inconsistent encodings", `MyCueBank.cs`, `GetVoice`). The file ending doesn't tell: many of the game's `.xwm` files hold ADPCM, and 16-bit and float `.wav` don't mix either.
+
 ### Changing a playing sound's pitch from a mod script
 
 - **A mod can't touch the voice:** `emitter.Sound` and its `FrequencyRatio` are off the whitelist. `MyEntity3DSoundEmitter` with `SetPosition`, `SetVelocity`, `VolumeMultiplier`, `PlaySound` and `StopSound` is allowed.
