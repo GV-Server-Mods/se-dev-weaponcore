@@ -773,13 +773,13 @@ WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.StartCondition1 :: First star
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.EndCondition1 :: First end condition.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.Up :: Up reference for this stage.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.PositionB :: Reference position B (Origin, Shooter, Target, Surface, MidPoint, PositionA, stored positions).
-WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AngleOffset :: Replaces Up and Forward with directions square to them, at this many half turns (1 = 180 degrees); 0 = off.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AngleOffset :: Replaces Up and Forward with directions square to them, at this many half turns (1 = 180 degrees); 0 = off unless AngleVariance is set.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.Start1Value :: Threshold for StartCondition1.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.End1Value :: Threshold for EndCondition1.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.LeadDistance :: Extra lead along the forward direction, meters.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.DesiredElevation :: Height above the elevation reference, meters.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AccelMulti :: Acceleration factor in this stage.
-WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.SpeedCapMulti :: Speed cap factor; keep it at or below 1.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.SpeedCapMulti :: Factor on the round's speed limit; above 1 lets it fly faster than DesiredSpeed, below 1 cuts the speed at once.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AdjustPositionC :: Re-reads PositionC every tick.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.CanExpireOnceStarted :: The stage may end the projectile once it has started.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AlternateParticle :: Particle for this stage; blank keeps the default. Plays only if the ammo has its own Particles.Ammo.
@@ -821,7 +821,7 @@ WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.LeadRotateElevatePositionC ::
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.NoElevationLead :: Leaves lead out of the elevation maths (name only).
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.IgnoreAntiSmart :: Anti-smart effects cannot retarget this stage.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.HeatRefund :: Heat refunded to the weapon on the start/end event.
-WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AngleVariance :: Random range added to AngleOffset; 0,0 = off.
+WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.AngleVariance :: Random range added to AngleOffset, rolled at the stage start and kept for later stages with an angle; 0,0 = off.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ReloadRefund :: Refunds a reload (for MaxReloads).
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelRotateTime :: Ticks for the model to turn to the target; 0 = off, 1 = instant.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.Forward :: Forward reference for this stage.

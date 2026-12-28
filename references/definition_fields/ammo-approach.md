@@ -17,13 +17,13 @@ Reached as: `WeaponDefinition.Ammos[].Trajectory.Approaches[]`, `ContainerDefini
 | `EndCondition1` | [Conditions](#weapondefinitionammodeftrajectorydefapproachdefconditions) | 3 | Ignore | `DesiredElevation` | First end condition. |
 | `Up` | [UpRelativeTo](#weapondefinitionammodeftrajectorydefapproachdefuprelativeto) | 4 | UpRelativeToBlock | `UpRelativeToBlock` | Up reference for this stage. |
 | `PositionB` | [RelativeTo](#weapondefinitionammodeftrajectorydefapproachdefrelativeto) | 5 | Origin | `Surface` | Reference position B (Origin, Shooter, Target, Surface, MidPoint, PositionA, stored positions). |
-| `AngleOffset` | `double` | 6 | 0 | `0` | Replaces Up and Forward with directions square to them, at this many half turns (1 = 180 degrees); 0 = off. |
+| `AngleOffset` | `double` | 6 | 0 | `0` | Replaces Up and Forward with directions square to them, at this many half turns (1 = 180 degrees); 0 = off unless AngleVariance is set. |
 | `Start1Value` | `double` | 7 | 0 | `60` | Threshold for StartCondition1. |
 | `End1Value` | `double` | 8 | 0 | `1000` | Threshold for EndCondition1. |
 | `LeadDistance` | `double` | 9 | 0 | `40` | Extra lead along the forward direction, meters. |
 | `DesiredElevation` | `double` | 10 | 0 | `100` | Height above the elevation reference, meters. |
 | `AccelMulti` | `double` | 11 | 0 | `1.5` | Acceleration factor in this stage. |
-| `SpeedCapMulti` | `double` | 12 | 0 | `0.5` | Speed cap factor; keep it at or below 1. |
+| `SpeedCapMulti` | `double` | 12 | 0 | `0.5` | Factor on the round's speed limit; above 1 lets it fly faster than DesiredSpeed, below 1 cuts the speed at once. |
 | `AdjustPositionC` | `bool` | 13 | false | `false` | Re-reads PositionC every tick. |
 | `CanExpireOnceStarted` | `bool` | 14 | false | `false` | The stage may end the projectile once it has started. |
 | `AlternateParticle` | [ParticleDef](hardpoint-other.md#weapondefinitionparticledef) | 15 | zeroed |  | Particle for this stage; blank keeps the default. Plays only if the ammo has its own Particles.Ammo. |
@@ -65,7 +65,7 @@ Reached as: `WeaponDefinition.Ammos[].Trajectory.Approaches[]`, `ContainerDefini
 | `NoElevationLead` | `bool` | 51 | false |  | Leaves lead out of the elevation maths (name only). |
 | `IgnoreAntiSmart` | `bool` | 52 | false | `false` | Anti-smart effects cannot retarget this stage. |
 | `HeatRefund` | `double` | 53 | 0 | `0` | Heat refunded to the weapon on the start/end event. |
-| `AngleVariance` | [Randomize](ammo.md#weapondefinitionammodefrandomize) | 54 | zeroed | `Random(0,0)` | Random range added to AngleOffset; 0,0 = off. |
+| `AngleVariance` | [Randomize](ammo.md#weapondefinitionammodefrandomize) | 54 | zeroed | `Random(0,0)` | Random range added to AngleOffset, rolled at the stage start and kept for later stages with an angle; 0,0 = off. |
 | `ReloadRefund` | `bool` | 55 | false | `false` | Refunds a reload (for MaxReloads). |
 | `ModelRotateTime` | `int` | 56 | 0 | `0` | Ticks for the model to turn to the target; 0 = off, 1 = instant. |
 | `Forward` | [FwdRelativeTo](#weapondefinitionammodeftrajectorydefapproachdeffwdrelativeto) | 57 | ForwardElevationDirection | `ForwardElevationDirection` | Forward reference for this stage. |
