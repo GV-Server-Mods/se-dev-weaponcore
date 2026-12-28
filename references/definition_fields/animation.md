@@ -21,7 +21,7 @@ Reached as: `WeaponDefinition.Animations.AnimationSets[]`, `UpgradeDefinition.An
 
 | Field | Type | # | Default | Template | What it does |
 | --- | --- | --- | --- | --- | --- |
-| `SubpartId` | `string[]` | 1 | null |  | Subparts this set moves. |
+| `SubpartId` | `string[]` | 1 | null |  | Subparts this set moves; "None" is the block itself, for lamps (Emissives). |
 | `BarrelId` | `string` | 2 | null |  | Muzzle the set belongs to, or `Any`. |
 | `StartupFireDelay` | `uint` | 3 | 0 |  | Ticks to wait before the first shot when this set plays.; no read site found |
 | `AnimationDelays` | `Dictionary<EventTriggers, uint>` | 4 | null |  | Delay in ticks per event before the animation starts (the `Delays(...)` helper). |

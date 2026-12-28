@@ -172,7 +172,7 @@ WeaponDefinition.AnimationDef.AnimationSets :: Subpart animation sets tied to we
 WeaponDefinition.AnimationDef.Emissives :: Named emissive presets that animations can switch on.
 WeaponDefinition.AnimationDef.HeatingEmissiveParts :: Subparts whose emissive glows with heat.
 WeaponDefinition.AnimationDef.EventParticles :: Particles played on weapon events, per event.
-WeaponDefinition.AnimationDef.PartAnimationSetDef.SubpartId :: Subparts this set moves.
+WeaponDefinition.AnimationDef.PartAnimationSetDef.SubpartId :: Subparts this set moves; "None" is the block itself, for lamps (Emissives).
 WeaponDefinition.AnimationDef.PartAnimationSetDef.BarrelId :: Muzzle the set belongs to, or `Any`.
 WeaponDefinition.AnimationDef.PartAnimationSetDef.StartupFireDelay :: Ticks to wait before the first shot when this set plays.
 WeaponDefinition.AnimationDef.PartAnimationSetDef.AnimationDelays :: Delay in ticks per event before the animation starts (the `Delays(...)` helper).
