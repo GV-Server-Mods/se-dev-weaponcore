@@ -43,6 +43,9 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at th
 - **To fade a model out as it disappears, set `Render.FadeOut = true` on its entity from a client script.** WeaponCore has no field for it, but removes models with `RemoveRenderObjects()`, which passes the flag to the renderer (`AvShot.cs:1395`, `:1470`; `MyRenderComponent.cs:120-126`).
   - Subscribe to `MyEntities.OnEntityAdd` in `LoadData` and match `entity.Model.AssetName`. The entities are pooled, so once is enough.
   - Every stage change removes the model, even when the next stage uses the same file (`AvShot.cs:1168-1187`), so a fading model leaves a ghost standing at each one. Give the last stage a model file of its own and set the flag only on that.
+- **A round's model never gets the launcher's block paint.** [HARD] fork `a379304`: WeaponCore builds the entity itself and sets no color on it (`AmmoConstants.cs:1494-1507`).
+  - To paint it, find its entity as for the fade above and set `Render.EnableColorMaskHsv = true` and `Render.ColorMaskHsv`; the render component keeps the color each time WeaponCore shows the model again (`MyRenderComponent.cs:105`).
+  - The value is hue, saturation - 0.8, brightness - 0.45, all 0 to 1, and the model needs a paintable (`_Colorable`) material. The color belongs to the model, not to the block that fired it. [SOFT] The painted look has not been checked in game.
 - **`AlternateParticle` plays only if the ammo has a `Particles.Ammo` of its own** (`AudioVisual/RunAv.cs:263-266`, `AvShot.cs:1300-1303`), **and `StartParticle` does nothing** (`AmmoConstants.cs:2243` fills a flag nothing reads). For smoke in one stage only, give the ammo a looping particle that emits nothing, that stage the smoke, and the stage after it the empty particle again: a stage without an `AlternateParticle` keeps the last one running (`AvShot.cs:1191-1195`).
 
 ### Timed fragments that aim
