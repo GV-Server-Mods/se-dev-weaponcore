@@ -30,5 +30,6 @@ Behaviour that surprises modders, with the code that causes it. Read the section
 | 18 | Advanced trails | [`references/quirks/trails.md`](quirks/trails.md) |
 | 19 | Flying a round with approach stages | [`references/quirks/approach-flight.md`](quirks/approach-flight.md) |
 | 20 | Flight, pre-fire and scripted sound | [`references/quirks/sound.md`](quirks/sound.md) |
+| 21 | A drone sortie from launch to landing | [`references/quirks/drone-recipes.md`](quirks/drone-recipes.md) |
 
 Each part keeps the section numbers (§) above, so a pointer such as "quirks §4" names its row in this table.
