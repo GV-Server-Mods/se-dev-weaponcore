@@ -105,7 +105,7 @@ Reached as: `WeaponDefinition.HardPoint.Other`, `ContainerDefinition.WeaponDefs[
 | `ProhibitSGTargeting` | `bool` | 13 | false | `false` | Never targets small grids. |
 | `ProhibitSubsystemChanges` | `bool` | 14 | false | `false` | Players cannot change the subsystem list. |
 | `DisableOwnGridLosCheck` | `bool` | 15 | false | `false` | Skips LOS checks against its own grid.; no read site found |
-| `AllowNoTargetFiring` | `bool` | 16 | false | `false` | Smart ammo fired with no target flies normally (retargetable) instead of in test mode. |
+| `AllowNoTargetFiring` | `bool` | 16 | false | `false` | The trigger works with no target, on a gun that needs one (guided ammo or TrackTargets). Smart ammo fired so flies normally (retargetable) instead of in test mode. |
 
 ## WeaponDefinition.UpgradeValues
 

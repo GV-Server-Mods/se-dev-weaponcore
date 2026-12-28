@@ -87,7 +87,7 @@ Reached as: `WeaponDefinition.HardPoint.Ai`, `ContainerDefinition.WeaponDefs[].H
 
 | Field | Type | # | Default | Template | What it does |
 | --- | --- | --- | --- | --- | --- |
-| `TrackTargets` | `bool` | 1 | false | `true` | The part looks for targets itself. Off for fixed guns that only fire on command, and for parts that follow another. |
+| `TrackTargets` | `bool` | 1 | false | `true` | The part looks for targets itself. On for a fixed gun whose unguided rounds should hurt drones and missiles (quirks §4); off for parts that follow another. |
 | `TurretAttached` | `bool` | 2 | false | `true` | The part has azimuth/elevation subparts to move. |
 | `TurretController` | `bool` | 3 | false | `true` | The part steers the turret for all parts on the block. |
 | `PrimaryTracking` | `bool` | 4 | false | `true` | The part's target is shared with the other parts on the block. |

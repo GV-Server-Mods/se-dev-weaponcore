@@ -286,7 +286,7 @@ WeaponDefinition.HardPointDef.UiDef.UiSetTagsDef.Enable :: Turns the player-edit
 WeaponDefinition.HardPointDef.UiDef.UiSetTagsDef.ProjectileTagsList :: Tags shown to the player.
 WeaponDefinition.HardPointDef.UiDef.UiSetTagsDef.ListIsBlacklist :: Reads the list as a blacklist.
 WeaponDefinition.HardPointDef.UiDef.UiSetTagsDef.AllowUserWhitelistChange :: Lets the player switch between white- and blacklist.
-WeaponDefinition.HardPointDef.AiDef.TrackTargets :: The part looks for targets itself. Off for fixed guns that only fire on command, and for parts that follow another.
+WeaponDefinition.HardPointDef.AiDef.TrackTargets :: The part looks for targets itself. On for a fixed gun whose unguided rounds should hurt drones and missiles (quirks §4); off for parts that follow another.
 WeaponDefinition.HardPointDef.AiDef.TurretAttached :: The part has azimuth/elevation subparts to move.
 WeaponDefinition.HardPointDef.AiDef.TurretController :: The part steers the turret for all parts on the block.
 WeaponDefinition.HardPointDef.AiDef.PrimaryTracking :: The part's target is shared with the other parts on the block.
@@ -341,7 +341,7 @@ WeaponDefinition.HardPointDef.OtherDef.ProhibitLGTargeting :: Never targets larg
 WeaponDefinition.HardPointDef.OtherDef.ProhibitSGTargeting :: Never targets small grids.
 WeaponDefinition.HardPointDef.OtherDef.ProhibitSubsystemChanges :: Players cannot change the subsystem list.
 WeaponDefinition.HardPointDef.OtherDef.DisableOwnGridLosCheck :: Skips LOS checks against its own grid.
-WeaponDefinition.HardPointDef.OtherDef.AllowNoTargetFiring :: Smart ammo fired with no target flies normally (retargetable) instead of in test mode.
+WeaponDefinition.HardPointDef.OtherDef.AllowNoTargetFiring :: The trigger works with no target, on a gun that needs one (guided ammo or TrackTargets). Smart ammo fired so flies normally (retargetable) instead of in test mode.
 WeaponDefinition.HardPointDef.HardPointParticleDef.Effect1 :: First muzzle particle.
 WeaponDefinition.HardPointDef.HardPointParticleDef.Effect2 :: Second muzzle particle.
 WeaponDefinition.ParticleOptionDef.Scale :: Particle scale.

@@ -49,3 +49,22 @@ Read at the Workshop fork `a379304`.
 - **`TimedSpawns.Interval` 1 spawns every 2 ticks.** [HARD] The test is "more than `Interval` ticks since the last one" (`Projectile.cs:554`).
 - **`AdvRotationOffset` is in degrees: X yaw, Y pitch**, on the same axes as `AdvOffset`, and read from the fragment's own ammo. [HARD] `AmmoConstants.cs:1072-1079`, `Projectile.cs:3528-3537`. With `PointAtTarget = false` rounds leave along the parent's flight, so this turns guns set apart to meet at a chosen range.
 - **Spread is one value for the whole pattern:** the parent's `Fragment.Degrees`, a full cone, so twice a weapon's `DeviateShotAngle` (§7). [HARD]
+
+### Drone guns: aimed or fixed forward
+
+Read at the Workshop fork `a379304`. A drone's gun is a timed fragment of the drone round (above). Offer the creator both and let them pick. To let players' guns shoot the drone itself down, see `references/quirks/targeting-pd-aiming.md` ("Shooting down drones and missiles").
+
+| | Aimed | Fixed forward |
+| :--- | :--- | :--- |
+| `TimedSpawns.PointAtTarget` | `true`, with `Proximity` above 0 | `false`: rounds leave along the drone's flight |
+| Who aims | Each round, at the target | The flying, so the approach stages must point at the target |
+| Gains | Hits from any flight path | Misses look natural; guns can converge (`AdvRotationOffset`, above) |
+| Costs | [SOFT] Can hit too well to look real; fire pauses when the target block dies ("Which target a round flies at") | [SOFT] Needs an aim check and bursts, or it fires at empty sky (`references/quirks/approach-flight.md`, "Timed fragments that aim") |
+
+- **Gunship or fighter:** pick one of three. [HARD]
+  - **Aimed, `PointType = Lead`:** leads a moving target and fires all round, for an orbiting gunship, hover drone or bomber turret. `DirectAimCone` is ignored with `Lead` (`AmmoConstants.cs:1096-1097`), so a narrower arc takes stage distance checks (`references/quirks/approach-flight.md`, "How to build it").
+  - **Aimed, `PointType = Direct` with `DirectAimCone` above 0:** fires only within that many degrees either side of the flight path, at the target's centre with no lead (`MathFuncs.cs:37-53`, `Projectile.cs:3007-3012`).
+  - **Fixed forward:** shoots straight along the nose, and the drone's flight does the aiming.
+- **`PointAtTarget` does nothing while `Proximity` is 0:** the rounds leave along the drone's flight. [HARD] `Projectile.cs:3455`.
+- **`Proximity` above 0 also holds fire** until the drone has a target that close, aimed or not. [HARD] `Projectile.cs:2064-2082`.
+- **Muzzle flash:** a particle on the launcher or at the spawn point is left behind by a fast drone. Fire it as its own round beside each shot: no damage, `Guidance = None`, the flash as `Particles.Ammo`, and `AccelPerSec` above 0 so it starts at the drone's speed (`Projectile.cs:312-317`, [HARD]). [SOFT] About as long as the gun looks right, on blocks too.

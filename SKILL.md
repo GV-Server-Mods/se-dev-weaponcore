@@ -36,7 +36,7 @@ A CoreParts mod is C# that fills one `ContainerDefinition` and sends it to Weapo
 - **Zero means a fallback:** `AimingTolerance` 0 = 180°; `DurabilityMod` 0 = 0.25 (large) / 0.05 (small) damage taken; `InventoryFillAmount` 0 = 75%; `MaxTargetDistance` 0 = the ammo's `MaxTrajectory`; `Characters` 0 = full damage; `FallOff.MinMultipler` 0 = no falloff.
 - **Prediction:** `Advanced` behaves exactly like `Accurate`.
 - **Smart steering (Workshop fork since `4da52ab`):** `DegreesPerSecLimit` above 0 turns the nose at most that many degrees per second and overrides `SteeringLimit` and `MaxLateralThrust`, which work as on master again (`MaxLateralThrust` 1 or more = unlimited). A Workshop copy of the first `4da52ab` upload (2026-12-21, before 17:30 UTC) drops Smart ammo without `DegreesPerSecLimit` to 1 m/s at its speed cap. With `SteeringLimit` above 0, set `MinTurnSpeed` (about 80 m/s) or the model can flip at launch (quirks §8).
-- **Point defence:** `LockedSmartOnly` is inverted; use `DisableSupportingPD = true`. A fixed weapon fires at missiles on its own only with Smart or Drone ammo.
+- **Point defence:** `LockedSmartOnly` is inverted; use `DisableSupportingPD = true`. Fixed guns: self-fire at missiles needs Smart/Drone ammo; hits need `TrackTargets` (quirks §4).
 - **Damage:** large-grid weapons deal 25% to small grids only when both grid scales are below 0; there is no 4× buff.
 - **API:** `ToggleWeaponFire` is ignored in "Auto (AI Controlled)" shoot mode (a mod can set the mode with the terminal property `WC_Shoot Mode`), and waits for a target on guided ammo and turrets.
 
