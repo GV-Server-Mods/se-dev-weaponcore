@@ -16,7 +16,7 @@ import copy
 import math
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -33,6 +33,7 @@ DEF_TYPES = {"WeaponDefinition": "PartDefinitions", "ArmorDefinition": "ArmorDef
              "ProjectileTagDefinition": "ProjectileTags"}
 SHIFTED_ENUM_NAMES = ("ModelRelativeToOriginDirection", "ModelAcceleration")
 COMMENT_RE = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
+STRING_RE = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 CALL_RE = re.compile(r"\b(" + "|".join(COMPILE_CALLS) + r")\s*\(([^;]*)\)\s*;", re.S)
 DERIVED_RE = re.compile(
     r"\b(?P<type>WeaponDefinition|AmmoDef|ArmorDefinition|UpgradeDefinition|SupportDefinition)\s+(?P<name>\w+)\s*"
@@ -140,6 +141,14 @@ def check_schema(audit: Audit, mod: ModParts, wc_schema: Schema) -> Schema | Non
     return mod_schema
 
 
+def names_used_elsewhere(mod: ModParts, members: list[Member]) -> set[str]:
+    """Definitions some other code names, such as a listed property that returns them or a method that builds them."""
+    code = "\n".join(STRING_RE.sub('""', COMMENT_RE.sub("", p.read_text(encoding="utf-8-sig"))) for p in mod.files)
+    uses = Counter(re.findall(r"\w+", code))
+    declared = Counter(m.name for m in members)
+    return {name for name, count in declared.items() if uses[name] > count}
+
+
 def check_master(audit: Audit, mod: ModParts, members: list[Member]) -> list[str]:
     """Check MasterConfig's calls; return the names passed to the last PartDefinitions(...), in order."""
     if mod.master is None:
@@ -159,9 +168,10 @@ def check_master(audit: Audit, mod: ModParts, members: list[Member]) -> list[str
         if count > 1:
             audit.add("ERROR", "master-repeat", mod.master.name,
                       f"{call}(...) is called {count} times; each call replaces the list, so only the last one loads.")
+    used = names_used_elsewhere(mod, members)
     for member in members:
         call = DEF_TYPES.get(member.declared_type)
-        if call and member.name not in listed[call]:
+        if call and member.name not in listed[call] and member.name not in used:
             audit.add("WARN", "not-in-master", where(member),
                       f"{member.declared_type} is never passed to {call}(...), so WeaponCore never receives it.")
     return part_order

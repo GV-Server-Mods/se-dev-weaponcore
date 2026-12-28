@@ -374,6 +374,33 @@ class Audit(unittest.TestCase):
             return {f.code for f in audit.findings if f.where.startswith('Extra.cs')}
 
     @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
+    def test_definition_reached_through_a_method(self):
+        import audit_coreparts, shutil
+        shared = """\
+            namespace Scripts {
+                partial class Parts {
+                    WeaponDefinition Listed => Build("Listed");
+                    WeaponDefinition Shared => new WeaponDefinition { HardPoint = new HardPointDef { PartName = "Forgotten" } };
+                    WeaponDefinition Forgotten => new WeaponDefinition { HardPoint = new HardPointDef { PartName = "Forgotten" } }; // Forgotten
+                    WeaponDefinition Build(string name) {
+                        WeaponDefinition local = new WeaponDefinition { HardPoint = new HardPointDef { PartName = name } };
+                        local.Ammos = Shared.Ammos;
+                        return local;
+                    }
+                }
+            }
+            """
+        with tempfile.TemporaryDirectory() as tmp:
+            mod = Path(tmp) / 'CoreParts'
+            shutil.copytree(SOURCES.coreparts / 'Data' / 'Scripts' / 'CoreParts', mod)
+            write(str(mod), 'Shared.cs', shared)
+            (mod / 'MasterConfig.cs').write_text(
+                'namespace Scripts { partial class Parts { internal Parts() { PartDefinitions(Weapon75, Listed); } } }\n', encoding='utf-8')
+            audit = audit_coreparts.run(mod, SOURCES.weaponcore)
+        flagged = {f.where.split()[-1] for f in audit.findings if f.code == 'not-in-master' and f.where.startswith('Shared.cs')}
+        self.assertEqual(flagged, {'Forgotten'})
+
+    @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
     def test_drone_target_loss_only_below_90(self):
         import audit_coreparts, re, shutil
         with tempfile.TemporaryDirectory() as tmp:
