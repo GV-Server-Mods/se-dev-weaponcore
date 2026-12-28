@@ -30,6 +30,7 @@ Tags and citation rules: `references/quirks.md`. How the game reads the particle
 ### Size and shape
 
 - **`Distance scaling factor` multiplies a particle's size by 1 + factor x metres from the camera** (`Render.hlsl:72`; default 0). At 1 km, 0.001 doubles it and 0.01 makes it 11 times larger. A streak grows in length as well as width.
+- **A particle fades out as it nears a surface behind it, over 0.3 m x `Soft particle distance scale`** (default 1; `Math.hlsli:249-256`). A lamp on a hull therefore loses its middle: use about 0.05 for a hard edge, or a `Camera bias`, which moves the emitter that many metres, times the effect's scale, toward the viewer (`MyGPUEmitter.cs:172-177`).
 - **`Radius var` is not a random spread:** every particle's size is multiplied by 1 + `Radius var` (`Globals.hlsli:288`).
 - **A streak is 2 x radius wide and radius x speed x `Streak multiplier` long, reaching forward from the particle** (`Render.hlsl:81-90`). Its length runs along the texture cell's **vertical** axis, the cell's top at the particle. Streaks ignore rotation, `Angle`, thickness and alpha anisotropy, and work only with `Rotation reference` Camera (`VRage.Render/VRage/Render/Particles/MyParticleGPUGenerationData.cs:962-967`).
 - **Atlas frames follow the particle's age only** (`Render.hlsl:76`, `Globals.hlsli:185-190`), so particles of one age show one frame. Streaks animate too.

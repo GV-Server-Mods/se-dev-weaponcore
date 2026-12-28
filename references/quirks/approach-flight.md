@@ -38,13 +38,26 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at th
 
 ### A stage's look
 
-- **`AlternateModel` swaps the round's model at once when the stage starts;** empty means the round's own `ModelName` (`AudioVisual/AvShot.cs:1178-1183`, `AmmoConstants.cs:2298-2308`). A projectile's parts can't be animated, so folded gear or a stopped propeller is a model of its own. Each stage that names one makes 64 model entities up front, for each weapon (`AmmoConstants.cs:2318`), so give the round itself the model most stages use. On the launcher block, hiding a part does not hide a subpart nested in it: give that one its own `Hide` and `Show`.
-- **`AlternateParticle` plays only if the ammo has a `Particles.Ammo` of its own** (`AudioVisual/RunAv.cs:263-266`, `AvShot.cs:1300-1303`), **and `StartParticle` does nothing** (`AmmoConstants.cs:2243` fills a flag nothing reads). For smoke in one stage only, give the ammo a looping particle that emits nothing, and that stage the smoke.
+- **`AlternateModel` swaps the round's model at once when the stage starts;** empty means the round's own `ModelName` (`AudioVisual/AvShot.cs:1178-1183`, `AmmoConstants.cs:2298-2308`). A projectile's parts can't be animated, so folded gear or a stopped propeller is a model of its own. Each stage that names one makes 64 model entities up front, for each weapon (`AmmoConstants.cs:2318`). On the launcher block, hiding a part does not hide a subpart nested in it: give that one its own `Hide` and `Show`.
+- **Name an `AlternateModel` in every stage, or in none that can end the round.** A round that ends or is shot down in a stage with one hands that model to the pool of the round's own `ModelName`, and the next round of that ammo wears it in every stage without an `AlternateModel` (`AvShot.cs:1475-1478`).
+- **To fade a model out as it disappears, set `Render.FadeOut = true` on its entity from a client script.** WeaponCore has no field for it, but removes models with `RemoveRenderObjects()`, which passes the flag to the renderer (`AvShot.cs:1395`, `:1470`; `MyRenderComponent.cs:120-126`).
+  - Subscribe to `MyEntities.OnEntityAdd` in `LoadData` and match `entity.Model.AssetName`. The entities are pooled, so once is enough.
+  - Every stage change removes the model, even when the next stage uses the same file (`AvShot.cs:1168-1187`), so a fading model leaves a ghost standing at each one. Give the last stage a model file of its own and set the flag only on that.
+- **`AlternateParticle` plays only if the ammo has a `Particles.Ammo` of its own** (`AudioVisual/RunAv.cs:263-266`, `AvShot.cs:1300-1303`), **and `StartParticle` does nothing** (`AmmoConstants.cs:2243` fills a flag nothing reads). For smoke in one stage only, give the ammo a looping particle that emits nothing, that stage the smoke, and the stage after it the empty particle again: a stage without an `AlternateParticle` keeps the last one running (`AvShot.cs:1191-1195`).
 
 ### Timed fragments that aim
 
 - **`TimedSpawns.DirectAimCone` works only with `PointType = Direct`** (`Definitions/SerializedConfigs/AmmoConstants.cs:1096`), and `Direct` aims at the target's centre with no lead. With `Lead` the cone is ignored, so a gun plane fires sideways and backwards.
-- **The cone is tested against the stage's goal, not the target** (`Projectile.cs:3478-3506`).
+- **The cone is tested against the stage's goal, not the target**, and holds fire with `PointAtTarget` off too (`Projectile.cs:3452-3506`).
+
+### Dropping a bomb
+
+- **A round has one timed-spawn setup,** so guns and a single bomb need two rounds, or a bomb dropped as the end fragment.
+- **A fragment keeps the parent's velocity** unless `DropVelocity` is set (`ProjectileTypes.cs:593`). With `AccelPerSec` 0 its `DesiredSpeed` comes on top at once.
+- **Gravity is read once, at the launcher, and handed down.** The weapon reads it only when the ammo it launches, or that ammo's own fragment, has a `GravityMultiplier` above 0 (`AmmoConstants.cs:403-417`, `:520`, `ProjectileGen.cs:195-207`). For a bomb two hand-overs down, give the launched round 0.001.
+- **Spawns run before the stage logic in a tick** (`Projectile.cs:553-558`, `:710`), so a drop leaves one tick after its stage's start condition is met, and `RelativeSpawns` does not count a spawn in the stage's first tick (`:1007`). End a one-tick drop stage on `RelativeLifetime` 0.
+- **`StoredStartType = Target` stores the point the stage steers for, not the target** (`:1441-1447`, `:1713-1717`).
+- **A lead without `Lead`:** store the target's position in one stage; in a later one set `PositionB` to it, `PositionC = Target`, `Elevation = Target`, `Up = UpElevationDirection`, `ElevationRelativeToC = true` and `DesiredElevation` 0. The goal is then as far past the target as the target has moved since (`:1346-1351`, `:1390-1398`). [SOFT]: worked out from the code, not flown.
 
 ### How to build it
 
