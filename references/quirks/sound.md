@@ -33,3 +33,33 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at th
 - **Bend the pitch with a claimed speed.** The game multiplies a 3D voice's pitch by a Doppler factor held between 0.9 and 1 (`VRage.Audio/MyXAudio2.cs`, `Apply3D`), worked out from `emitter.Velocity`, so a claimed receding speed lowers it smoothly by up to 10%. For more range, use several audio definitions of one wave with different `<Pitch>` values, each less than 1 / 0.9 from the next.
   - Pass the emitter's constructor a `dopplerScaler` of 0.001 to take the listener's own speed out, and claim 343.5 x (1 / factor - 1) / 0.001 m/s along the line from listener to emitter.
 - **Follow rounds with the API's `AddMonitorProjectile`.** It reports every round of that weapon, fragments included. An exception in the end callback is not caught (`Projectiles/ProjectileTypes.cs:118`), and the monitors are lost when the weapon is removed, so sign up again now and then.
+
+### An engine sound that holds up in a fight
+
+Start with `TravelSound` and tell the user what it can and cannot do. Write a sound script only if they ask for what it cannot.
+
+**It can:**
+
+- [HARD] **Play an intro once, loop, then end.** With `Loopable` true the game queues `<Start>`, then `<Loop>` on repeat (`VRage.Audio/MySourceVoice.cs:263-274`, `MyInMemoryWave.cs:55-58`, `MyWaveBank.cs:84-89`), and WeaponCore plays `<End>` as the round dies (`AudioVisual/AvShot.cs:1373-1383`). Without `Loopable`, `<Start>` plays alone.
+- [HARD] **Wait a fixed time before the engine is heard.** Put the silence at the front of the `<Start>` file: it plays once, while silence in `<Loop>` comes round on every pass. [SOFT] Not yet listened to in game.
+  - The file fixes the wait, whatever the distance, and afterwards the sound comes from where the round is by then (`AudioVisual/RunAv.cs:154`).
+  - A round that dies during the wait is heard only as `<End>`, at once.
+  - Every restart waits again. Give later approach stages an `AlternateSound` cue without `Start`; a stage change during the wait then cuts it short.
+  - Leave `StreamSound` off: a streamed cue's `<Start>` repeats too, so `<Loop>` is never reached (`VRage.Audio/MyWaveBank.cs:118-131`, `MyInMemoryWave.cs:55-58`).
+  - Give the silent-fronted file to `Start` only: the game loads a file once, and the first cue to list it decides whether it loops (`MyWaveBank.cs:73-90`).
+
+**It cannot** (see "A round's `TravelSound`" above):
+
+- carry on through an approach stage change. [SOFT] A drone with many stages stutters;
+- bend its pitch as the round changes speed, dives or passes;
+- keep a delay or a near/far mix in step with the distance as the round flies.
+
+**Opt-in: an engine script,** for a user who wants one of those. [SOFT] recipe, tuned by ear on one propeller fighter. Leave `TravelSound` empty and play the engine from a small client-only script fed by `AddMonitorProjectile` and `GetProjectileState`.
+
+- **Take start, run-up, loops and stop from one engine's recordings.** Mixed engines sound mismatched. Join two recordings where the loudest notes match, not where the engine speeds do, and leave their speed alone: a slowed one sounds stretched.
+- **List each loop at several starting points,** and take another one at each pitch step. A sound always starts at its beginning, so a close pass repeats the same opening a dozen times.
+- **Bend the pitch with speed, more in a dive and less in a climb.** A drone's speed hardly changes, so speed alone leaves the engine flat.
+- **For the sound's travel time, play from where the drone was when the sound left it** (about 3 s per km), at that moment's pitch and loudness. The script holds that wait, so the loop files carry no silence.
+- **Cross from near to far slowly,** on an S-curve from 300 to 1,500 m. A cubed curve changed over in 2 s and stood out.
+- **At a hand-over, match the new round to the ended one by position,** so the engine plays on.
+- **Guns: one sound for each shot, delayed by distance, with a separate distant cue.** Cap how many play at once.
