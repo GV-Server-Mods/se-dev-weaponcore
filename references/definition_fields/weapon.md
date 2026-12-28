@@ -78,7 +78,7 @@ Reached as: `WeaponDefinition.Targeting`, `ContainerDefinition.WeaponDefs[].Targ
 | `AllowSwitchTargetPriority` | `bool` | 24 | false | `false` | Terminal toggle between closest and random targeting. |
 | `AllowFireDistribution` | `bool` | 25 | false | `false` | Point defense only: terminal toggle for the fire distribution system (costly; pair with CycleTargets 0). |
 | `AdvancedFireDistribution` | `bool` | 26 | false | `false` | With fire distribution: adds an angle-cost slider (even more costly). |
-| `ProjectileTagsList` | `string[]` | 27 | null | `["namespace1:tag1", "namespace1:tag2", …` | Projectile tags the weapon filters on (`namespace:tag`; built-in `wc:dumb`, `wc:smart`, `wc:drone`, `wc:mine`, `wc:travelto`). Not a priority list. |
+| `ProjectileTagsList` | `string[]` | 27 | null | `["namespace1:tag1", "namespace1:tag2", …` | Projectile tags the weapon filters on (`namespace:tag`; built-in `wc:dumb`, `wc:smart`, `wc:drone`, `wc:mine`, `wc:travelto`). Not a priority list; an unknown tag is dropped with no message. |
 | `ProjectileTagsMeaning` | [WhitelistSystem](#weapondefinitiontargetingdefwhitelistsystem) | 28 | BlacklistOr | `BlacklistOr` | How the tag list is read: BlacklistOr, BlacklistAnd, WhitelistOr, WhitelistAnd. |
 | `ValidControlModes` | [ControlModes[]](#weapondefinitiontargetingdefcontrolmodes) | 29 | null | `[Automatic, Manual, Painter]` | Control modes a player may pick (Automatic, Manual, Painter); flags. |
 

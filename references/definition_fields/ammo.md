@@ -68,7 +68,7 @@ Reached as: `WeaponDefinition.Ammos[].Shape`, `ContainerDefinition.WeaponDefs[].
 | Field | Type | # | Default | Template | What it does |
 | --- | --- | --- | --- | --- | --- |
 | `Shape` | [Shapes](#weapondefinitionammodefshapedefshapes) | 1 | LineShape | `LineShape` | SphereShape or LineShape (deprecated; becomes a speed-sized sphere). |
-| `Diameter` | `double` | 2 | 0 | `1` | Sphere diameter, meters. |
+| `Diameter` | `double` | 2 | 0 | `1` | Size in meters. SphereShape halves it twice: against other projectiles the hit radius is Diameter / 4. |
 
 ## WeaponDefinition.AmmoDef.ObjectsHitDef
 

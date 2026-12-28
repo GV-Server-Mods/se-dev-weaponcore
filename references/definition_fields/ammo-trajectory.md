@@ -13,7 +13,7 @@ Reached as: `WeaponDefinition.Ammos[].Trajectory`, `ContainerDefinition.WeaponDe
 | `MaxTrajectory` | `float` | 1 | 0 | `1000f` | Metres the projectile or beam may fly, counted along its path (not distance from the launcher). Also caps the weapon's targeting range. |
 | `AccelPerSec` | `float` | 2 | 0 | `0f` | Acceleration, m/s per second; starts at the shooter's velocity. |
 | `DesiredSpeed` | `float` | 3 | 0 | `500` | Top speed, m/s. Very high speeds pass through terrain. |
-| `TargetLossDegree` | `float` | 4 | 0 | `80f` | Smart ammo drops a target that falls outside this cone from its nose; 0 = off. Breaks orbiting drones (quirks.md). |
+| `TargetLossDegree` | `float` | 4 | 0 | `80f` | Smart ammo drops a target that falls outside this cone from its nose; 0 or 90 = off. Below 90 it breaks orbiting drones (quirks.md). |
 | `TargetLossTime` | `int` | 5 | 0 | `0` | Ticks without a target before it gives up; 0 = off. |
 | `MaxLifeTime` | `int` | 6 | 0 | `900` | Lifetime in ticks; 0 = off. Always set one. |
 | `DeaccelTime` | `int` | 7 | 0 | `0` | EWAR and mines: ticks to slow to a stop at range end. |
@@ -42,7 +42,7 @@ Reached as: `WeaponDefinition.Ammos[].Trajectory.Smarts`, `ContainerDefinition.W
 | `TrackingDelay` | `double` | 4 | 0 | `0` | Distance flown, in shape diameters, before homing starts. |
 | `MaxChaseTime` | `int` | 5 | 0 | `0` | Ticks it chases one target before re-targeting. |
 | `OverideTarget` | `bool` | 6 | false | `true` | The projectile picks its own targets instead of the weapon's (upstream spelling). |
-| `MaxTargets` | `int` | 7 | 0 | `0` | Targets it may switch through before ending; 0 = unlimited, 1 = keep the first. |
+| `MaxTargets` | `int` | 7 | 0 | `0` | Targets it may switch through before ending; 0 = unlimited, 1 = a launched round gives up when it loses its first. |
 | `NoTargetExpire` | `bool` | 8 | false | `false` | Dies at TargetLossTime if it never had a target. |
 | `Roam` | `bool` | 9 | false | `false` | Roams the area after losing its target. |
 | `KeepAliveAfterTargetLoss` | `bool` | 10 | false | `false` | Survives losing its target instead of dying early. |

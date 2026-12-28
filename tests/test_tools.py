@@ -374,6 +374,22 @@ class Audit(unittest.TestCase):
             return {f.code for f in audit.findings if f.where.startswith('Extra.cs')}
 
     @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
+    def test_drone_target_loss_only_below_90(self):
+        import audit_coreparts, re, shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            mod = Path(tmp) / 'CoreParts'
+            shutil.copytree(SOURCES.coreparts / 'Data' / 'Scripts' / 'CoreParts', mod)
+            ammo = mod / 'Weapon75ammo.cs'
+            src = ammo.read_text(encoding='utf-8').replace('Guidance = None, // Options:', 'Guidance = DroneAdvanced, // Options:', 1)
+            for degrees, flagged in ((0, False), (45, True), (89, True), (90, False), (180, False)):
+                with self.subTest(degrees=degrees):
+                    text, changed = re.subn(r'TargetLossDegree = [\d.]+f?,', f'TargetLossDegree = {degrees},', src, count=1)
+                    self.assertEqual(changed, 1)
+                    ammo.write_text(text, encoding='utf-8')
+                    codes = {f.code for f in audit_coreparts.run(mod, SOURCES.weaponcore).findings}
+                    self.assertEqual('drone-target-loss' in codes, flagged)
+
+    @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
     def test_approach_model_turning(self):
         unread, sideways = 'model-turn-unread', 'bank-without-gravity'
         bank = 'AlternateModelForwardUp = true, ModelUp = ModelAcceleration, '

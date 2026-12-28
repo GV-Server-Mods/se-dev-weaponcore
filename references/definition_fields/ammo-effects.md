@@ -116,7 +116,7 @@ Reached as: `WeaponDefinition.Ammos[].Fragment`, `ContainerDefinition.WeaponDefs
 | `FireSound` | `bool` | 12 | false |  | Plays the weapon's fire sound per fragment spawn (name only).; no read site found |
 | `AdvOffset` | `Vector3D` | 13 | zeroed | `Vector(x:0,y:0,z:0)` | XYZ spawn offset (read from the fragment ammo; added after aiming). |
 | `ArmWhenHit` | `bool` | 14 | false | `false` | Being shot arms the projectile. |
-| `AdvRotationOffset` | `Vector2D` | 15 | zeroed | `Vector2(x:0,y:0)` | Rotates the fragment's direction (read from the fragment ammo). |
+| `AdvRotationOffset` | `Vector2D` | 15 | zeroed | `Vector2(x:0,y:0)` | Turns the fragment's direction, in degrees: X yaw, Y pitch (read from the fragment ammo). |
 
 ## WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef
 

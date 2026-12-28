@@ -149,7 +149,7 @@ WeaponDefinition.TargetingDef.CycleBlocks :: Blocks checked per acquire attempt 
 WeaponDefinition.TargetingDef.AllowSwitchTargetPriority :: Terminal toggle between closest and random targeting.
 WeaponDefinition.TargetingDef.AllowFireDistribution :: Point defense only: terminal toggle for the fire distribution system (costly; pair with CycleTargets 0).
 WeaponDefinition.TargetingDef.AdvancedFireDistribution :: With fire distribution: adds an angle-cost slider (even more costly).
-WeaponDefinition.TargetingDef.ProjectileTagsList :: Projectile tags the weapon filters on (`namespace:tag`; built-in `wc:dumb`, `wc:smart`, `wc:drone`, `wc:mine`, `wc:travelto`). Not a priority list.
+WeaponDefinition.TargetingDef.ProjectileTagsList :: Projectile tags the weapon filters on (`namespace:tag`; built-in `wc:dumb`, `wc:smart`, `wc:drone`, `wc:mine`, `wc:travelto`). Not a priority list; an unknown tag is dropped with no message.
 WeaponDefinition.TargetingDef.ProjectileTagsMeaning :: How the tag list is read: BlacklistOr, BlacklistAnd, WhitelistOr, WhitelistAnd.
 WeaponDefinition.TargetingDef.ValidControlModes :: Control modes a player may pick (Automatic, Manual, Painter); flags.
 WeaponDefinition.TargetingDef.ExportTargets :: Retired: commented out in both WeaponCore and CoreParts. Use Communications.
@@ -437,7 +437,7 @@ WeaponDefinition.AmmoDef.DamageScaleDef.ShieldDef.HeatModifier :: Share of shiel
 WeaponDefinition.AmmoDef.DamageScaleDef.DeformDef.DeformType :: HitBlock, AllDamagedBlocks or NoDeform.
 WeaponDefinition.AmmoDef.DamageScaleDef.DeformDef.DeformDelay :: Ticks between deformation events.
 WeaponDefinition.AmmoDef.ShapeDef.Shape :: SphereShape or LineShape (deprecated; becomes a speed-sized sphere).
-WeaponDefinition.AmmoDef.ShapeDef.Diameter :: Sphere diameter, meters.
+WeaponDefinition.AmmoDef.ShapeDef.Diameter :: Size in meters. SphereShape halves it twice: against other projectiles the hit radius is Diameter / 4.
 WeaponDefinition.AmmoDef.ObjectsHitDef.MaxObjectsHit :: Most grids/projectiles damaged; 0 = no limit.
 WeaponDefinition.AmmoDef.ObjectsHitDef.CountBlocks :: Counts blocks, not just entities, toward MaxObjectsHit.
 WeaponDefinition.AmmoDef.ObjectsHitDef.SkipBlocksForAOE :: AoE hits do not count toward MaxObjectsHit. Left false with CountBlocks on, a blast stops once it reaches MaxObjectsHit blocks (quirks §7).
@@ -586,7 +586,7 @@ WeaponDefinition.AmmoDef.FragmentDef.TimedSpawns :: Spawns fragments on a timer 
 WeaponDefinition.AmmoDef.FragmentDef.FireSound :: Plays the weapon's fire sound per fragment spawn (name only).
 WeaponDefinition.AmmoDef.FragmentDef.AdvOffset :: XYZ spawn offset (read from the fragment ammo; added after aiming).
 WeaponDefinition.AmmoDef.FragmentDef.ArmWhenHit :: Being shot arms the projectile.
-WeaponDefinition.AmmoDef.FragmentDef.AdvRotationOffset :: Rotates the fragment's direction (read from the fragment ammo).
+WeaponDefinition.AmmoDef.FragmentDef.AdvRotationOffset :: Turns the fragment's direction, in degrees: X yaw, Y pitch (read from the fragment ammo).
 WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.Enable :: Turns timed spawns on; Smart ammo only.
 WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.Interval :: Ticks between spawns (0 = every tick).
 WeaponDefinition.AmmoDef.FragmentDef.TimedSpawnDef.StartTime :: Ticks of flight before spawning starts.
@@ -721,7 +721,7 @@ WeaponDefinition.AmmoDef.AmmoAudioDef.OverrideShotSound :: Always uses ShotSound
 WeaponDefinition.AmmoDef.TrajectoryDef.MaxTrajectory :: Metres the projectile or beam may fly, counted along its path (not distance from the launcher). Also caps the weapon's targeting range.
 WeaponDefinition.AmmoDef.TrajectoryDef.AccelPerSec :: Acceleration, m/s per second; starts at the shooter's velocity.
 WeaponDefinition.AmmoDef.TrajectoryDef.DesiredSpeed :: Top speed, m/s. Very high speeds pass through terrain.
-WeaponDefinition.AmmoDef.TrajectoryDef.TargetLossDegree :: Smart ammo drops a target that falls outside this cone from its nose; 0 = off. Breaks orbiting drones (quirks.md).
+WeaponDefinition.AmmoDef.TrajectoryDef.TargetLossDegree :: Smart ammo drops a target that falls outside this cone from its nose; 0 or 90 = off. Below 90 it breaks orbiting drones (quirks.md).
 WeaponDefinition.AmmoDef.TrajectoryDef.TargetLossTime :: Ticks without a target before it gives up; 0 = off.
 WeaponDefinition.AmmoDef.TrajectoryDef.MaxLifeTime :: Lifetime in ticks; 0 = off. Always set one.
 WeaponDefinition.AmmoDef.TrajectoryDef.DeaccelTime :: EWAR and mines: ticks to slow to a stop at range end.
@@ -743,7 +743,7 @@ WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxLateralThrust :: Turn limit 
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.TrackingDelay :: Distance flown, in shape diameters, before homing starts.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxChaseTime :: Ticks it chases one target before re-targeting.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.OverideTarget :: The projectile picks its own targets instead of the weapon's (upstream spelling).
-WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxTargets :: Targets it may switch through before ending; 0 = unlimited, 1 = keep the first.
+WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.MaxTargets :: Targets it may switch through before ending; 0 = unlimited, 1 = a launched round gives up when it loses its first.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.NoTargetExpire :: Dies at TargetLossTime if it never had a target.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.Roam :: Roams the area after losing its target.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.KeepAliveAfterTargetLoss :: Survives losing its target instead of dying early.

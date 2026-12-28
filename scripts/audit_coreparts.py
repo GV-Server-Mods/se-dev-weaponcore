@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import math
 import re
 import sys
 from collections import defaultdict
@@ -326,9 +327,9 @@ def check_weapon_ammos(audit: Audit, member: Member, ammos: dict[str, Member], f
                     audit.add("ERROR", "pattern-missing", where(ammo),
                               f'Pattern entry "{pat}" is not the AmmoRound of any ammo in {member.name}.Ammos.')
         loss = number(get(a, "Trajectory.TargetLossDegree")) or 0
-        if guidance == "DroneAdvanced" and loss != 0:
+        if guidance == "DroneAdvanced" and loss and math.cos(math.radians(loss)) > 1e-6:
             audit.add("WARN", "drone-target-loss", where(ammo),
-                      "TargetLossDegree != 0 on DroneAdvanced ammo: orbiting drones drop their target when it is behind them.")
+                      "TargetLossDegree below 90 on DroneAdvanced ammo: orbiting drones drop their target when it is behind them.")
     if fixed_pd and not smart_any:
         audit.add("WARN", "fixed-pd-dumb", where(member),
                   "Fixed weapon targets Projectiles but has no Smart/Drone ammo: WeaponCore never auto-fires it at projectiles. "
