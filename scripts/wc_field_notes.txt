@@ -382,10 +382,10 @@ WeaponDefinition.AmmoDef.IgnoreWater :: Passes through water (Water Mod).
 WeaponDefinition.AmmoDef.AreaOfDamage :: Splash damage on block hit and at end of life; hits only the grid or character struck (and nearby projectiles).
 WeaponDefinition.AmmoDef.Ewar :: Electronic-warfare effect. Enabling it turns base and area damage off.
 WeaponDefinition.AmmoDef.IgnoreVoxels :: Passes through terrain.
-WeaponDefinition.AmmoDef.Synchronize :: Server-to-client sync for guided projectiles (see SynchronizeDef).
+WeaponDefinition.AmmoDef.Synchronize :: Does nothing: declared but never read. Set the Sync block instead.
 WeaponDefinition.AmmoDef.HeatModifier :: Changes the heat the weapon gets per shot with this ammo.
 WeaponDefinition.AmmoDef.NpcSafe :: Author's flag that the ammo suits NPC use.
-WeaponDefinition.AmmoDef.Sync :: Older sync options block (name only).
+WeaponDefinition.AmmoDef.Sync :: Server-to-client sync for guided projectiles (fields under SynchronizeDef). Multiplayer only; the other fields need Full.
 WeaponDefinition.AmmoDef.NoGridOrArmorScaling :: Skips grid-size and armor scaling, so DamageScales can be left out.
 WeaponDefinition.AmmoDef.TerminalName :: Ammo name in the terminal; falls back to AmmoRound. Duplicates across ammos are fine.
 WeaponDefinition.AmmoDef.BaseDamageCutoff :: Most damage applied per block, letting the rest carry into later blocks; 0 = off.

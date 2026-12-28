@@ -38,10 +38,10 @@ Reached as: `WeaponDefinition.Ammos[]`, `ContainerDefinition.WeaponDefs[].Ammos[
 | `AreaOfDamage` | [AreaOfDamageDef](ammo-damage.md#weapondefinitionammodefareaofdamagedef) | 24 | zeroed |  | Splash damage on block hit and at end of life; hits only the grid or character struck (and nearby projectiles). |
 | `Ewar` | [EwarDef](ammo-effects.md#weapondefinitionammodefewardef) | 25 | zeroed |  | Electronic-warfare effect. Enabling it turns base and area damage off. |
 | `IgnoreVoxels` | `bool` | 26 | false | `false` | Passes through terrain. |
-| `Synchronize` | `bool` | 27 | false |  | Server-to-client sync for guided projectiles (see SynchronizeDef).; no read site found |
+| `Synchronize` | `bool` | 27 | false |  | Does nothing: declared but never read. Set the Sync block instead.; no read site found |
 | `HeatModifier` | `double` | 28 | 0 | `-1f` | Changes the heat the weapon gets per shot with this ammo. |
 | `NpcSafe` | `bool` | 29 | false | `false` | Author's flag that the ammo suits NPC use. |
-| `Sync` | [SynchronizeDef](#weapondefinitionammodefsynchronizedef) | 30 | zeroed |  | Older sync options block (name only). |
+| `Sync` | [SynchronizeDef](#weapondefinitionammodefsynchronizedef) | 30 | zeroed |  | Server-to-client sync for guided projectiles (fields under SynchronizeDef). Multiplayer only; the other fields need Full. |
 | `NoGridOrArmorScaling` | `bool` | 31 | false | `true` | Skips grid-size and armor scaling, so DamageScales can be left out. |
 | `TerminalName` | `string` | 32 | null | `""` | Ammo name in the terminal; falls back to AmmoRound. Duplicates across ammos are fine. |
 | `BaseDamageCutoff` | `float` | 33 | 0 | `50` | Most damage applied per block, letting the rest carry into later blocks; 0 = off. |
