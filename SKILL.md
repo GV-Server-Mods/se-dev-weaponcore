@@ -26,8 +26,9 @@ A CoreParts mod is C# that fills one `ContainerDefinition` and sends it to Weapo
 1. **Before WeaponCore work**, run `python <skill>/scripts/check_wc_sync.py`. Exit 1: upstream moved, so run `scripts/Update-WcSkill.ps1` and recheck the quirks and docs-vs-source rows it names. On a WARNING, read the files it lists.
 2. **Look up every field you set** with `python <skill>/scripts/query_wc_fields.py <name>` (`--type HardwareDef`, `--search orbit`, `--api GetMaxWeaponRange`). It prints type, number, default, template value, description and where WeaponCore reads it. A **Documented as** note means the comments or wiki mislead.
 3. **Read the quirks part for your area** before tuning targeting, PD, turrets, guided ammo or damage.
-4. **Change one thing at a time** and lint with `python <skill>/scripts/audit_coreparts.py --path <mod>/Data/Scripts/CoreParts --min WARN` before loading the world.
-5. **In game**, WeaponCore's debug report (Ctrl+R at a weapon) and its logs under `%AppData%\SpaceEngineers\Storage\<Workshop ID>.sbm_*` show load errors, priority overrides ("was overriden for ...") and per-weapon state. For a definition that "does nothing", check the log for its `PartName`, then MasterConfig, then priority, then `Structure.cs` numbering.
+4. **Say so before you build** what no definition field can do: it needs a custom script. Name what it adds and what skipping it costs; they choose.
+5. **Change one thing at a time** and lint with `python <skill>/scripts/audit_coreparts.py --path <mod>/Data/Scripts/CoreParts --min WARN` before loading the world.
+6. **In game**, WeaponCore's debug report (Ctrl+R at a weapon) and its logs under `%AppData%\SpaceEngineers\Storage\<Workshop ID>.sbm_*` show load errors, priority overrides ("was overriden for ...") and per-weapon state. For a definition that "does nothing", check the log for its `PartName`, then MasterConfig, then priority, then `Structure.cs` numbering.
 
 ## Defaults that bite
 
@@ -35,7 +36,7 @@ A CoreParts mod is C# that fills one `ContainerDefinition` and sends it to Weapo
 - **Units:** `RotateRate`/`ElevateRate` are radians per tick (0.03 ≈ 103°/s); angle limits are degrees; times are ticks. Shots land on whole ticks: `RateOfFire` 1500 fires 1800 (quirks §6).
 - **Zero means a fallback:** `AimingTolerance` 0 = 180°; `DurabilityMod` 0 = 0.25 (large) / 0.05 (small) damage taken; `InventoryFillAmount` 0 = 75%; `MaxTargetDistance` 0 = the ammo's `MaxTrajectory`; `Characters` 0 = full damage; `FallOff.MinMultipler` 0 = no falloff.
 - **Prediction:** `Advanced` behaves exactly like `Accurate`.
-- **Smart steering (Workshop fork since `4da52ab`):** `DegreesPerSecLimit` above 0 turns the nose at most that many degrees per second and overrides `SteeringLimit` and `MaxLateralThrust`, which work as on master again (`MaxLateralThrust` 1 or more = unlimited). A Workshop copy of the first `4da52ab` upload (2026-12-21, before 17:30 UTC) drops Smart ammo without `DegreesPerSecLimit` to 1 m/s at its speed cap. With `SteeringLimit` above 0, set `MinTurnSpeed` (about 80 m/s) or the model can flip at launch (quirks §8).
+- **Smart steering (Workshop fork since `4da52ab`):** `DegreesPerSecLimit` above 0 turns the nose at most that many degrees per second and overrides `SteeringLimit` and `MaxLateralThrust`, which work as on master again (`MaxLateralThrust` 1 or more = unlimited). With `SteeringLimit` above 0, set `MinTurnSpeed` (about 80 m/s) or the model can flip at launch (quirks §8).
 - **Point defence:** `LockedSmartOnly` is inverted; use `DisableSupportingPD = true`. Fixed guns: self-fire at missiles needs Smart/Drone ammo; hits need `TrackTargets` (quirks §4).
 - **Damage:** large-grid weapons deal 25% to small grids only when both grid scales are below 0; there is no 4× buff.
 - **API:** `ToggleWeaponFire` is ignored in "Auto (AI Controlled)" shoot mode (a mod can set the mode with the terminal property `WC_Shoot Mode`), and waits for a target on guided ammo and turrets.
