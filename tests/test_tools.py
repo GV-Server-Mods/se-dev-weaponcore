@@ -362,6 +362,39 @@ class Audit(unittest.TestCase):
                     % (arm_on_hit, count, ignore))
                 self.assertEqual('fragment-ignores-arming' in codes, flagged)
 
+    @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
+    def test_same_effect_for_hit_and_blast(self):
+        for hit, blast, no_visuals, flagged in (('Boom', 'Boom', 'false', True), ('Spark', 'Boom', 'false', False),
+                                                ('Boom', 'Boom', 'true', False), ('', '', 'false', False)):
+            with self.subTest(hit=hit, blast=blast, no_visuals=no_visuals):
+                codes = self.audit_extra_ammo(
+                    'AreaOfDamage = new AreaOfDamageDef { EndOfLife = new EndOfLifeDef { Enable = true, NoVisuals = %s, '
+                    'CustomParticle = "%s", }, }, AmmoGraphics = new GraphicDef { Particles = new AmmoParticleDef '
+                    '{ Hit = new ParticleDef { Name = "%s", }, }, },' % (no_visuals, blast, hit))
+                self.assertEqual('double-blast' in codes, flagged)
+
+    @unittest.skipUnless(HAVE_CLONES, 'needs the WeaponCore and CoreParts clones')
+    def test_many_fragments_with_their_own_blast(self):
+        import audit_coreparts, shutil
+        gun = """\
+            namespace Scripts {
+                partial class Parts {
+                    WeaponDefinition Gun { get { var w = Weapon75; w.HardPoint.PartName = "Gun"; w.Ammos = new[] { Shell, Shard }; return w; } }
+                    AmmoDef Shell => new AmmoDef { AmmoRound = "Shell", Fragment = new FragmentDef { AmmoRound = "Shard", Fragments = %d, }, };
+                    AmmoDef Shard => new AmmoDef { AmmoRound = "Shard", AreaOfDamage = new AreaOfDamageDef { EndOfLife = new EndOfLifeDef
+                        { Enable = true, NoVisuals = %s, ArmOnlyOnHit = %s, CustomParticle = "Boom", }, }, };
+                }
+            }
+            """
+        for count, no_visuals, on_hit, flagged in ((30, 'false', 'false', True), (30, 'true', 'false', False),
+                                                   (30, 'false', 'true', False), (3, 'false', 'false', False)):
+            with self.subTest(count=count, no_visuals=no_visuals, on_hit=on_hit), tempfile.TemporaryDirectory() as tmp:
+                mod = Path(tmp) / 'CoreParts'
+                shutil.copytree(SOURCES.coreparts / 'Data' / 'Scripts' / 'CoreParts', mod)
+                write(str(mod), 'Gun.cs', gun % (count, no_visuals, on_hit))
+                audit = audit_coreparts.run(mod, SOURCES.weaponcore)
+                self.assertEqual(any(f.code == 'fragment-blasts' for f in audit.findings), flagged)
+
     def audit_extra_ammo(self, body):
         """Audit the CoreParts template with one more ammo added; return the finding codes on that ammo."""
         import audit_coreparts, shutil

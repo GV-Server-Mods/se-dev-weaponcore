@@ -31,6 +31,7 @@ COMPILE_CALLS = ("PartDefinitions", "ArmorDefinitions", "SupportDefinitions", "U
 DEF_TYPES = {"WeaponDefinition": "PartDefinitions", "ArmorDefinition": "ArmorDefinitions",
              "SupportDefinition": "SupportDefinitions", "UpgradeDefinition": "UpgradeDefinitions",
              "ProjectileTagDefinition": "ProjectileTags"}
+MANY_FRAGMENTS = 10
 SHIFTED_ENUM_NAMES = ("ModelRelativeToOriginDirection", "ModelAcceleration")
 COMMENT_RE = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 STRING_RE = re.compile(r'"(?:[^"\\\n]|\\.)*"')
@@ -331,6 +332,9 @@ def check_weapon_ammos(audit: Audit, member: Member, ammos: dict[str, Member], f
         elif frag_count > 0 and frag_round and frag_round not in rounds:
             audit.add("ERROR", "fragment-missing", where(ammo),
                       f'Fragment.AmmoRound "{frag_round}" is not the AmmoRound of any ammo in {member.name}.Ammos.')
+        fragment = ammos.get(rounds.get(frag_round or "", ""))
+        if fragment is not None:
+            check_fragment_blasts(audit, ammo, fragment, frag_count)
         if is_true(get(a, "Pattern.Enable")):
             for pat in [p.strip('"') for p in list_names(get(a, "Pattern.Patterns"))]:
                 if pat and pat not in rounds:
@@ -344,6 +348,32 @@ def check_weapon_ammos(audit: Audit, member: Member, ammos: dict[str, Member], f
         audit.add("WARN", "fixed-pd-dumb", where(member),
                   "Fixed weapon targets Projectiles but has no Smart/Drone ammo: WeaponCore never auto-fires it at projectiles. "
                   "For a gun players fire, set TrackTargets and AllowNoTargetFiring. See quirks.md §4.")
+
+
+def blast_particle(ammo: Member) -> str:
+    """The particle this ammo's EndOfLife draws, or "" when it draws none."""
+    end_of_life = get(ammo.value, "AreaOfDamage.EndOfLife")
+    if not is_true(get(end_of_life, "Enable")) or is_true(get(end_of_life, "NoVisuals")):
+        return ""
+    return string(get(end_of_life, "CustomParticle")) or ""
+
+
+def check_fragment_blasts(audit: Audit, parent: Member, fragment: Member, count: float) -> None:
+    particle = blast_particle(fragment)
+    if count < MANY_FRAGMENTS or not particle or is_true(get(fragment.value, "AreaOfDamage.EndOfLife.ArmOnlyOnHit")):
+        return
+    audit.add("INFO", "fragment-blasts", where(parent),
+              f'Each of the {count:g} {fragment.name} fragments plays its own EndOfLife effect "{particle}", hit or not, '
+              "and the game draws 1,024 particle emitters in all. If the parent's blast is the picture, set "
+              "EndOfLife.NoVisuals = true on the fragment. See quirks.md §7.")
+
+
+def check_double_blast(audit: Audit, ammo: Member) -> None:
+    particle = blast_particle(ammo)
+    if particle and particle == string(get(ammo.value, "AmmoGraphics.Particles.Hit.Name")):
+        audit.add("INFO", "double-blast", where(ammo),
+                  f'"{particle}" is both the Hit particle and EndOfLife.CustomParticle: every hit draws it twice. '
+                  "Leave one of them empty. See quirks.md §7.")
 
 
 def check_ammo(audit: Audit, ammo: Member) -> None:
@@ -361,6 +391,7 @@ def check_ammo(audit: Audit, ammo: Member) -> None:
     check_model_turning(audit, ammo)
     check_smoke_trail_culling(audit, ammo)
     check_hit_only_fragments(audit, ammo)
+    check_double_blast(audit, ammo)
     check_advanced_lines(audit, ammo)
     hit_name = string(get(a, "AmmoGraphics.Particles.Hit.Name"))
     if hit_name and not number(get(a, "AmmoGraphics.Particles.Hit.Extras.MaxDistance")):
