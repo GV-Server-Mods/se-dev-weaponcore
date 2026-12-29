@@ -39,6 +39,17 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at th
 - **A 3D cue takes mono files only;** a stereo one is left out with an error (`MyWaveBank.cs`, `CheckWaveErrors`).
 - **A cue's `Start`, `Loop` and `End` waves must share one encoding,** or the game leaves a part out ("Inconsistent encodings", `MyCueBank.cs`, `GetVoice`). The file ending doesn't tell: many of the game's `.xwm` files hold ADPCM, and 16-bit and float `.wav` don't mix either.
 
+### Sounds for a fight with many guns
+
+[SOFT] advice, built on the 128-sound limit above.
+
+- **Give distant shots a format of their own,** so a big fight can't use up the places the player's own guns and near shots need. In a simulated 4v4 dogfight the player's guns lost 9 to 28% of their shots when near and distant shots shared one format, and none with two.
+  - Good spares: mono `.xwm` at 22.05 kHz (`-b 20000`), or 16-bit mono `.wav`, where each sample rate is a format of its own (44 to 64 KB a second).
+  - No spare: ADPCM, whose sample rates all share one set of 128. By ear, 16 kHz is too dull for gunshots and 11 kHz unusable.
+- **Keep a list in the mod's notes of which sound uses which format,** and update it with every sound you add or convert. Nothing in game shows that a format is full: shots just go missing.
+- **A firing loop can be built from single shots,** one every `3600 / rate` ticks at the rate the gun really fires (§6). Never lay two nearly identical shots a few milliseconds apart: they comb-filter and sound hollow. Vary the shots instead.
+- **A single-shot gun's distant sound still wants a delay.** A short silence at the front of the file feels right even though one fixed wait can't match every distance.
+
 ### Changing a playing sound's pitch from a mod script
 
 - **A mod can't touch the voice:** `emitter.Sound` and its `FrequencyRatio` are off the whitelist. `MyEntity3DSoundEmitter` with `SetPosition`, `SetVelocity`, `VolumeMultiplier`, `PlaySound` and `StopSound` is allowed.
