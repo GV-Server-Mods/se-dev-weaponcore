@@ -21,10 +21,22 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at th
 
 - **Make the cue loopable, or it is chopped off as the weapon fires.** WeaponCore stops it at the shot (`EntityComp/Parts/Weapon/WeaponAv.cs:467-479`). The game cuts a cue with `Loopable` false dead, and fades a loopable one out over a few updates, then plays its `End` wave (`VRage.Audio/MySourceVoice.cs:375-394`). Give it `<Loopable>true</Loopable>`, a `Loop` wave and an `End` wave, which may be a short silence.
 
+### Hit, burst and splash sounds
+
+- **An `EndOfLife.CustomSound` plays only while the round is on screen, and never with `NoVisuals` on** (`AudioVisual/AvShot.cs:1304-1322`). A bomb that lands behind the player is silent. `AmmoAudio.HitSound` has no screen test (`:995-1023`), so a round that bursts on contact is heard from every side with its burst there. It then also sounds when it hits before it is armed. With both set, both play.
+  - A round that bursts in the air has no hit and needs the end-of-life sound. If it draws a tracer, `Lines.Tracer.AlwaysDraw = true` counts it as on screen (`:324-325`).
+- **`WaterHitSound`, like the voxel, player, shield and floating-object sounds, plays only on a round that also has a `HitSound`**, and replaces it (`:995-1011`). The `HitSound`'s one `HitPlayChance` roll and its range count for all of them. Water hits need the Water Mod and `IgnoreWater` off. Without a `WaterHitSound`, water plays the `HitSound`, ricochets included.
+
 ### Sound files: `.xwm` and `.wav`
 
-- **A loop works as `.xwm` once it fills whole blocks.** `xWMAEncode` pads the last block with silence, up to 46 ms at 44.1 kHz, so an ordinary converted loop has a hole each round. Resample the loop, and a `Start` wave it follows, to a multiple of 2048 samples first. One-shots need nothing. (Measured with the game's own encoder and sound library.)
+- **A loop works as `.xwm` only if it decodes to exactly its own length.** `xWMAEncode` pads the last block with silence, up to 46 ms at 44.1 kHz, so an ordinary converted loop has a hole each round. Resample the loop, and a `Start` wave it follows, to a multiple of 2048 samples first. One-shots need nothing. (Measured with the game's own encoder and sound library.)
+  - **Whole blocks are not enough for sharp shots.** Of 120 gunfire loops cut to whole blocks, 110 still came out 512 to 960 near-silent samples (12 to 22 ms) too long; a steady engine loop came out exact. Decode each file (`xWMAEncode in.xwm out.wav`) and compare its sample count with the source. [SOFT] That the gap is heard in game.
+  - **ADPCM keeps a loop's length**, and many of the game's own loops use it. Make the cue's `Start`, `Loop` and `End` with the Mod SDK's `Tools/AdpcmEncode.exe -b 512 in.wav out.wav`, `Start` and `Loop` a whole number of 512-sample blocks. The game's sound library refuses longer blocks, which some other encoders write.
 - **Encode every `.xwm` at 48 kbit/s (`-b 48000`), as all of the game's are.** The game shares voices between sounds by encoding, channels and sample rate and ignores the bitrate (`VRage.Audio/MyWaveFormat.cs`, `Equals`; `MyCueBank.cs`, `GetVoicePool`), and a voice made for one bitrate plays another as silence. One odd file can silence other cues too.
+- **At most 128 sounds of one format play at once; the next one is not played at all**, near or far, the player's own gun included (`VRage.Audio/MySourceVoicePool.cs`, `NextAvailable`). A format is encoding, channels and sample rate; ADPCM counts as one whatever its rate. Game, HUD and music sounds have separate pools, and a mod's sounds share theirs with the game's own and every other mod's of that format.
+  - **`SoundLimit` frees none of the 128.** The game only mutes the voices past the limit, and they play on to their end (`Update` in the same file).
+- **`xWMAEncode` picks the sample rate from the bitrate, without a warning.** For mono, `-b 48000` and `-b 32000` always give 44.1 kHz, and `-b 20000` gives 22.05 or 32 kHz. (Measured.)
+- **A 3D cue takes mono files only;** a stereo one is left out with an error (`MyWaveBank.cs`, `CheckWaveErrors`).
 - **A cue's `Start`, `Loop` and `End` waves must share one encoding,** or the game leaves a part out ("Inconsistent encodings", `MyCueBank.cs`, `GetVoice`). The file ending doesn't tell: many of the game's `.xwm` files hold ADPCM, and 16-bit and float `.wav` don't mix either.
 
 ### Changing a playing sound's pitch from a mod script
