@@ -21,14 +21,21 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at th
 
 - **Make the cue loopable, or it is chopped off as the weapon fires.** WeaponCore stops it at the shot (`EntityComp/Parts/Weapon/WeaponAv.cs:467-479`). The game cuts a cue with `Loopable` false dead, and fades a loopable one out over a few updates, then plays its `End` wave (`VRage.Audio/MySourceVoice.cs:375-394`). Give it `<Loopable>true</Loopable>`, a `Loop` wave and an `End` wave, which may be a short silence.
 
+### How far a round is heard
+
+- **A round that starts beyond the sync distance makes no sound or effect at all, not even where it lands next to the player.** WeaponCore measures once, from the camera to the round's start point (`Projectiles/Projectile.cs:133`), against the world's `SyncDistance` in multiplayer and `ViewDistance` in single player (`Session/SessionInit.cs:58`). A longer `MaxDistance` helps only rounds that start inside it. A fragment is measured from where it spawns.
+- **A per-shot firing sound ends at the longest `MaxTrajectory` of the weapon's ammos** (`AudioVisual/AvShot.cs:1057`, `Definitions/CoreSystems.cs:709-764`), or at the cue's own range if that is shorter. WeaponCore reads the cue's `MaxDistance` for this only when the sound definition is named `Arc` plus the name in the weapon (`ArcMyShot` for `FiringSound = "MyShot"`), so name a cue that must carry past the gun's range that way. A looping firing sound (`FiringSoundPerShot = false`) has only the cue's range.
+
 ### Hit, burst and splash sounds
 
 - **An `EndOfLife.CustomSound` plays only while the round is on screen, and never with `NoVisuals` on** (`AudioVisual/AvShot.cs:1304-1322`). A bomb that lands behind the player is silent. `AmmoAudio.HitSound` has no screen test (`:995-1023`), so a round that bursts on contact is heard from every side with its burst there. It then also sounds when it hits before it is armed. With both set, both play.
   - A round that bursts in the air has no hit and needs the end-of-life sound. If it draws a tracer, `Lines.Tracer.AlwaysDraw = true` counts it as on screen (`:324-325`).
 - **`WaterHitSound`, like the voxel, player, shield and floating-object sounds, plays only on a round that also has a `HitSound`**, and replaces it (`:995-1011`). The `HitSound`'s one `HitPlayChance` roll and its range count for all of them. Water hits need the Water Mod and `IgnoreWater` off. Without a `WaterHitSound`, water plays the `HitSound`, ricochets included.
+  - For an `UnderwaterOnly` round a water hit is the round **leaving** the water (`Projectiles/ProjectileHits.cs:351`), so a torpedo's `WaterHitSound` plays only when it breaks the surface.
 
 ### Sound files: `.xwm` and `.wav`
 
+- **A world reload picks up changed sound files and cues; the game needs no restart.** Loading a world reads the audio definitions and their wave files again (`Sandbox.Game/Sandbox/Definitions/MyDefinitionManager.cs:5196-5219`, `VRage.Audio/MyXAudio2.cs:981-999`).
 - **A loop works as `.xwm` only if it decodes to exactly its own length.** `xWMAEncode` pads the last block with silence, up to 46 ms at 44.1 kHz, so an ordinary converted loop has a hole each round. Resample the loop, and a `Start` wave it follows, to a multiple of 2048 samples first. One-shots need nothing. (Measured with the game's own encoder and sound library.)
   - **Whole blocks are not enough for sharp shots.** Of 120 gunfire loops cut to whole blocks, 110 still came out 512 to 960 near-silent samples (12 to 22 ms) too long; a steady engine loop came out exact. Decode each file (`xWMAEncode in.xwm out.wav`) and compare its sample count with the source. [SOFT] That the gap is heard in game.
   - **ADPCM keeps a loop's length**, and many of the game's own loops use it. Make the cue's `Start`, `Loop` and `End` with the Mod SDK's `Tools/AdpcmEncode.exe -b 512 in.wav out.wav`, `Start` and `Loop` a whole number of 512-sample blocks. The game's sound library refuses longer blocks, which some other encoders write.

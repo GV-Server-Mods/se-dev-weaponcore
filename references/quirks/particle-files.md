@@ -6,6 +6,8 @@ Tags and citation rules: `references/quirks.md`. How the game reads the particle
 
 [HARD], read in code, unless a bullet is tagged [SOFT]. Short paths: `Particles/` is `VRage.Render11/VRage/Render11/Particles/`; `Render.hlsl`, `Emit.hlsl`, `Globals.hlsli` and `Simulation.hlsli` are in `Transparent/GPUParticles/`.
 
+A changed particle `.sbc` needs only a world reload, not a game restart: the game empties its particle library as a world closes (`Sandbox.Game/Sandbox/Game/World/MySession.cs:4959`) and fills it from the files at the next load (`Sandbox.Game/Sandbox/Definitions/MyDefinitionManager.cs:6184-6224`).
+
 ### Time
 
 - **Outer keys are seconds; keys inside a `Value2D` are fractions of each particle's life.** Nothing rescales either by `Length` or `DurationMin` (`VRageRender/Animations/MyAnimatedProperty.cs:735`, `Globals.hlsli:238-241`). Values run in a straight line between keys. A `Particles per second` key at 0.02 in a 5 s effect is reached after 0.02 s, about one frame.
