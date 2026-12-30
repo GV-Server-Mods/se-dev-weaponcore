@@ -38,6 +38,8 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at th
 
 - **A hand-over round starts with no memory.** Stored positions, run counts, the random angle and its age are empty (`ProjectileTypes.cs:317-345`); velocity, muzzle up, last target and the lock on its grid carry over (`:560-668`). Positions stored with a `...LocalPosition` type sit in the frame of the grid the launcher is on, so they follow a ship that moves or turns (`Projectile.cs:1793-1799`).
 - **`RestartList` picks in this order** (`AmmoConstants.cs:2362-2425`): the first entry whose met end condition has weight `double.MaxValue`, else the highest roll, else, if every roll is 0, the entry run least. With no list, or every entry at `MaxRuns`, the round restarts at stage 0.
+  - **An `EndNWeightMod` multiplies the entry's `Weight`; it is not added** (`:2400-2413`). An entry with `Weight` 0 and a mod of 1000 always rolls 0, and an entry with a `Weight` above 0 can win while its condition isn't met.
+  - To say "when this condition is met, go there", give the mod `double.MaxValue`. The first such entry in the list wins, so put distance checks nearest first.
 - **After the last stage the model turns to face its travel**, which can flip a slow round backwards. End the round from a stage that restarts to itself, never by running out of stages (`Projectile.cs:711`, `:1829-1841`).
 
 ### A stage's look
