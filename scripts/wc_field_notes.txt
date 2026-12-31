@@ -639,7 +639,7 @@ WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.NoVisuals :: No explosion 
 WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.NoSound :: No explosion sound.
 WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.ParticleScale :: Explosion particle scale.
 WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.CustomParticle :: Explosion particle SubtypeId. It follows a moving target only until its SBC `DurationMin` ends (quirks §15).
-WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.CustomSound :: Explosion sound SubtypeId; `None` for silence.
+WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.CustomSound :: Explosion sound SubtypeId. Empty plays the game's `WepSmallMissileExpl`, except on fragments; `None` for silence.
 WeaponDefinition.AmmoDef.AreaOfDamageDef.EndOfLifeDef.Shape :: Round or Diamond (cheaper).
 WeaponDefinition.AmmoDef.EwarDef.Enable :: Turns EWAR on and base and area damage off.
 WeaponDefinition.AmmoDef.EwarDef.Type :: EnergySink, Emp, Offense, Nav, Dot, AntiSmart, JumpNull, Anchor, Tractor, Pull, Push (and newer types in the enum).
@@ -715,9 +715,9 @@ WeaponDefinition.AmmoDef.AmmoAudioDef.VoxelHitSound :: Terrain hit sound.
 WeaponDefinition.AmmoDef.AmmoAudioDef.PlayerHitSound :: Character hit sound.
 WeaponDefinition.AmmoDef.AmmoAudioDef.FloatingHitSound :: Floating object hit sound.
 WeaponDefinition.AmmoDef.AmmoAudioDef.ShieldHitSound :: Shield hit sound.
-WeaponDefinition.AmmoDef.AmmoAudioDef.ShotSound :: Firing sound, used when the weapon's is empty.
+WeaponDefinition.AmmoDef.AmmoAudioDef.ShotSound :: Firing sound for this ammo; replaces the weapon's whenever it is set.
 WeaponDefinition.AmmoDef.AmmoAudioDef.WaterHitSound :: Water hit sound (Water Mod).
-WeaponDefinition.AmmoDef.AmmoAudioDef.OverrideShotSound :: Always uses ShotSound over the weapon's.
+WeaponDefinition.AmmoDef.AmmoAudioDef.OverrideShotSound :: Never uses the weapon's firing sound, even with ShotSound empty (then the shot is silent).
 WeaponDefinition.AmmoDef.TrajectoryDef.MaxTrajectory :: Metres the projectile or beam may fly, counted along its path (not distance from the launcher). Also caps the weapon's targeting range.
 WeaponDefinition.AmmoDef.TrajectoryDef.AccelPerSec :: Acceleration, m/s per second; starts at the shooter's velocity.
 WeaponDefinition.AmmoDef.TrajectoryDef.DesiredSpeed :: Top speed, m/s. Very high speeds pass through terrain.

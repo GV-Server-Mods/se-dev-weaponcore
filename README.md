@@ -56,6 +56,7 @@ python scripts/check_wc_sync.py
 
 - [se-dev-mes](https://github.com/GV-Server-Mods/se-dev-mes): Modular Encounters Systems NPCs, including how MES drives WeaponCore weapons.
 - [se-dev-blender](https://github.com/GV-Server-Mods/se-dev-blender): block and turret models in Blender; `tools/check_skill.py` and `scripts/how.py` here are adapted from it.
+- [se-dev-audio](https://github.com/GV-Server-Mods/se-dev-audio): finding, making and encoding sounds for any Space Engineers mod. Which WeaponCore field plays which sound is here, in quirks §20.
 - [CometWorks skills](https://github.com/CometWorks/skills): `se-dev-mod`, `se-dev-game-code` and others for general mod work.
 
 ## Licences

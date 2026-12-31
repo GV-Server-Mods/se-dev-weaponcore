@@ -116,9 +116,9 @@ Reached as: `WeaponDefinition.Ammos[].AmmoAudio`, `ContainerDefinition.WeaponDef
 | `PlayerHitSound` | `string` | 6 | null | `""` | Character hit sound. |
 | `FloatingHitSound` | `string` | 7 | null | `""` | Floating object hit sound. |
 | `ShieldHitSound` | `string` | 8 | null | `""` | Shield hit sound. |
-| `ShotSound` | `string` | 9 | null | `""` | Firing sound, used when the weapon's is empty. |
+| `ShotSound` | `string` | 9 | null | `""` | Firing sound for this ammo; replaces the weapon's whenever it is set. |
 | `WaterHitSound` | `string` | 10 | null | `""` | Water hit sound (Water Mod). |
-| `OverrideShotSound` | `bool` | 11 | false | `false` | Always uses ShotSound over the weapon's. |
+| `OverrideShotSound` | `bool` | 11 | false | `false` | Never uses the weapon's firing sound, even with ShotSound empty (then the shot is silent). |
 
 ## WeaponDefinition.AmmoDef.EjectionDef
 
