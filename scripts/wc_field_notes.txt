@@ -147,7 +147,7 @@ WeaponDefinition.TargetingDef.EvictUniqueTargets :: Pushes UniqueTargetPerWeapon
 WeaponDefinition.TargetingDef.CycleTargets :: Targets checked per acquire attempt before waiting for the next tick; 0 = all.
 WeaponDefinition.TargetingDef.CycleBlocks :: Blocks checked per acquire attempt before waiting; 0 = all.
 WeaponDefinition.TargetingDef.AllowSwitchTargetPriority :: Terminal toggle between closest and random targeting.
-WeaponDefinition.TargetingDef.AllowFireDistribution :: Point defense only: terminal toggle for the fire distribution system (costly; pair with CycleTargets 0).
+WeaponDefinition.TargetingDef.AllowFireDistribution :: Point defense only: terminal toggle, off at first, for the fire distribution system (costly; pair with CycleTargets 0). Moves turrets off a live target only from Workshop fork df11cd7 on (quirks/targeting-pd-aiming.md).
 WeaponDefinition.TargetingDef.AdvancedFireDistribution :: With fire distribution: adds an angle-cost slider (even more costly).
 WeaponDefinition.TargetingDef.ProjectileTagsList :: Projectile tags the weapon filters on (`namespace:tag`; built-in `wc:dumb`, `wc:smart`, `wc:drone`, `wc:mine`, `wc:travelto`). Not a priority list; an unknown tag is dropped with no message.
 WeaponDefinition.TargetingDef.ProjectileTagsMeaning :: How the tag list is read: BlacklistOr, BlacklistAnd, WhitelistOr, WhitelistAnd.
@@ -400,6 +400,10 @@ WeaponDefinition.AmmoDef.SynchronizeDef.OnHitDeath :: With Full: server tells cl
 WeaponDefinition.AmmoDef.SynchronizeDef.PositionSyncInterval :: With Full: ticks between position/velocity updates; 0 = off.
 WeaponDefinition.AmmoDef.SynchronizeDef.PositionPatchWindow :: With Full: ticks a client takes to blend to a corrected position; below the sync interval.
 WeaponDefinition.AmmoDef.SynchronizeDef.PositionUpdateOnRandomize :: With Full: sends an update whenever homing offsets re-roll.
+# Pending Ash-LikeSnow/WeaponCore merge (in CoreParts 52449ce and Workshop fork df11cd7, ProtoMembers 7 to 9):
+# WeaponDefinition.AmmoDef.SynchronizeDef.SyncApproachChanges :: With Full: the server sends each approach stage change and clients follow it instead of ending stages themselves.
+# WeaponDefinition.AmmoDef.SynchronizeDef.UseAltPositionPatch :: With Full: eases position errors out like a spring, with no jump in speed; PositionPatchWindow is then ignored.
+# WeaponDefinition.AmmoDef.SynchronizeDef.AltPatchTimeConstant :: With UseAltPositionPatch: how fast the error closes; higher is quicker and rougher; 0 = 6.
 WeaponDefinition.AmmoDef.DamageScaleDef.MaxIntegrity :: Blocks above this integrity are immune; 0 = off.
 WeaponDefinition.AmmoDef.DamageScaleDef.DamageVoxels :: Damages terrain.
 WeaponDefinition.AmmoDef.DamageScaleDef.Characters :: Character damage multiplier; 0 or less becomes 1 (full damage). Use a small positive value to cut damage.
@@ -733,7 +737,7 @@ WeaponDefinition.AmmoDef.TrajectoryDef.Mines :: Mine behaviour for Detect* guida
 WeaponDefinition.AmmoDef.TrajectoryDef.GravityMultiplier :: Natural gravity pull on the projectile; above 0 to enable.
 WeaponDefinition.AmmoDef.TrajectoryDef.MaxTrajectoryTime :: Ticks of firing before beams reach full range (name only).
 WeaponDefinition.AmmoDef.TrajectoryDef.Approaches :: Ordered flight stages for Smart ammo; when the last ends, plain Smart homing resumes.
-WeaponDefinition.AmmoDef.TrajectoryDef.TotalAcceleration :: Delta-v budget (m/s) for thrust and turning, Smart only; 0 = unlimited.
+WeaponDefinition.AmmoDef.TrajectoryDef.TotalAcceleration :: Delta-v budget (m/s) for thrust and turning, for Smart rounds and unguided rounds that accelerate; 0 = unlimited. Counted wrongly, so it lasts far longer, before Workshop fork df11cd7 (quirks/terminal-api-history.md, section 12).
 WeaponDefinition.AmmoDef.TrajectoryDef.OnHit :: Effects that tick after a hit (stick, proc fragments).
 WeaponDefinition.AmmoDef.TrajectoryDef.DragPerSecond :: Speed lost per second of age; turrets cannot lead dumb ammo with drag reliably.
 WeaponDefinition.AmmoDef.TrajectoryDef.DragMinSpeed :: Drag never slows it below this, m/s.

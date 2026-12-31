@@ -1,6 +1,6 @@
 {
  "metadata": {
-  "generated_at": "2026-12-30",
+  "generated_at": "2026-12-31",
   "weaponcore": {
    "repo": "Ash-LikeSnow/WeaponCore",
    "sha": "6e01748a62b0f23b9acf161324c1e13cc04d3b85",
@@ -15,19 +15,19 @@
   },
   "coreparts": {
    "repo": "Ash-LikeSnow/CoreParts",
-   "sha": "1954d58ab2481103bea431eef7e1538599909870",
-   "date": "2026-12-21",
-   "subject": "Merge pull request #53 from BDCarrillo/master",
+   "sha": "52449ceca4b58d4c8eb0b33c5794b59453b90627",
+   "date": "2026-12-31",
+   "subject": "Merge pull request #54 from BDCarrillo/master",
    "hashes": {
-    "Data/Scripts/CoreParts/script/Structure.cs": "f55ff22085e50660",
+    "Data/Scripts/CoreParts/script/Structure.cs": "e4f5ee04d4a8f57b",
     "Data/Scripts/CoreParts/script/PartCompile.cs": "feeb70f51a8d1342",
     "Data/Scripts/CoreParts/script/Slave.cs": "299649e9b4081c5a"
    }
   },
   "wiki": {
    "repo": "Ash-LikeSnow/WeaponCore.wiki",
-   "sha": "6c321da2aea459122a60d6f5c23999ad88ef3c53",
-   "date": "2026-12-21",
+   "sha": "f9964d34547190102b06e95912d77776c61cdcb1",
+   "date": "2026-12-31",
    "subject": "Updated Changes and Additions in CoreSystems (markdown)",
    "pages": {
     "A-Blurb-about-Sync": "0a8b0796118bac91",
@@ -47,7 +47,7 @@
     "ArmorSystem": "d211b5039ffdca72",
     "Automaton-Update-Key-Notes": "a3038a81e1f228c6",
     "Before-you-post-an-issue": "e0a782bb03ee0565",
-    "Changes-and-Additions-in-CoreSystems": "6e9d27133fce60a1",
+    "Changes-and-Additions-in-CoreSystems": "b91f7bc93ff1862d",
     "CoreSystems-Server-Config-Options": "73fd3f68ffbd624c",
     "Critical-Reaction---Warheads": "dcf647a7522d2011",
     "Damage-Types-\u2010-ModAPI-and-SE-Damage-Handler": "a19ba7fe64d7b9c5",
@@ -15828,6 +15828,27 @@
   ]
  },
  "mismatches": [
+  {
+   "type": "WeaponDefinition.AmmoDef.SynchronizeDef",
+   "kind": "field",
+   "proto": 7,
+   "coreparts": "bool SyncApproachChanges",
+   "weaponcore": null
+  },
+  {
+   "type": "WeaponDefinition.AmmoDef.SynchronizeDef",
+   "kind": "field",
+   "proto": 8,
+   "coreparts": "bool UseAltPositionPatch",
+   "weaponcore": null
+  },
+  {
+   "type": "WeaponDefinition.AmmoDef.SynchronizeDef",
+   "kind": "field",
+   "proto": 9,
+   "coreparts": "float AltPatchTimeConstant",
+   "weaponcore": null
+  },
   {
    "type": "WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelRelativeTo",
    "kind": "enum-value",

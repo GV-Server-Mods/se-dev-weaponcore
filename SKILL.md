@@ -15,7 +15,7 @@ compatibility: Python 3.10 or later; local clones of WeaponCore, CoreParts and t
 
 # WeaponCore and CoreParts (Space Engineers 1)
 
-A CoreParts mod is C# that fills one `ContainerDefinition` and sends it to WeaponCore (Ash-LikeSnow/WeaponCore, the "CoreSystems" mod), which matches fields by `ProtoMember` **number**, never by name. The Steam Workshop build (item 3154371364) comes from the BDCarrillo/WeaponCore fork; the upload of 2026-12-23 18:38 UTC is fork `a379304`, and it is ahead of master (`6e01748`) by three opt-in `SmartsDef` fields (`InheritShooterSpeed` #27, `BleedInheritedSpeed` #28, `DegreesPerSecLimit` #29, matching CoreParts `1954d58`).
+A CoreParts mod is C# that fills one `ContainerDefinition` and sends it to WeaponCore (Ash-LikeSnow/WeaponCore, the "CoreSystems" mod), which matches fields by `ProtoMember` **number**, never by name. The Steam Workshop build (item 3154371364) comes from the BDCarrillo/WeaponCore fork; the upload of 2026-12-31 14:04 UTC is fork `df11cd7`, ahead of master (`6e01748`) by fixes (quirks §12) and opt-in fields: `SmartsDef` #27-#29 and `SynchronizeDef` #7-#9, matching CoreParts `52449ce`.
 
 **The WeaponCore source is the only source of truth.** The CoreParts example comments and the WeaponCore wiki are often wrong (units, defaults, retired fields, renumbered enums). **[HARD]** = read in source, with a `file:line` citation; **[SOFT]** = field report or inference, recheck after an update.
 

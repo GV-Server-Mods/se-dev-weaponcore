@@ -9,7 +9,7 @@ Tags and citation rules: `references/quirks.md`. How a stage steers, and the set
 ### Keep rounds and stages few
 
 - **Use as few approach stages and round hand-overs as will sell the flight.** Every transition is a possible multiplayer desync and one more thing to get wrong. Add a round, leg or stage only when it visibly improves the flight.
-- [HARD] Each player's game decides the stage changes itself. With full sync the server sends position and velocity at each stage end (`Projectiles/Projectile.cs:1788-1791`), but no stage number (`Definitions/SerializedConfigs/PacketTypes.cs:463`).
+- [HARD] Each player's game decides the stage changes itself. With full sync the server sends position and velocity at each stage end (`Projectiles/Projectile.cs:1788-1791`), but no stage number (`Definitions/SerializedConfigs/PacketTypes.cs:463`), unless `SyncApproachChanges` is on (fork `df11cd7`, below).
 
 ### Sync the drone's rounds
 
@@ -17,12 +17,21 @@ Tags and citation rules: `references/quirks.md`. How a stage steers, and the set
 
 | Field in `Sync` | Set | What it does |
 | :--- | :--- | :--- |
-| `Full` | `true` | The server sends other players each launch and hand-over, which their games then stop doing themselves (`EntityComp/Parts/Weapon/WeaponShoot.cs:305`, `Projectiles/ProjectileTypes.cs:625`), and each target change (`Projectiles/Projectile.cs:2918`). The other five need it. |
+| `Full` | `true` | The server sends other players each launch and hand-over, which their games then stop doing themselves (`EntityComp/Parts/Weapon/WeaponShoot.cs:305`, `Projectiles/ProjectileTypes.cs:625`), and each target change (`Projectiles/Projectile.cs:2918`). The other fields need it. |
 | `PointDefense` | `true` for a drone with health | Sends its death to point defence (`Definitions/SerializedConfigs/AmmoConstants.cs:619`). |
 | `OnHitDeath` | `true` | Sends its death on a hit (`Definitions/SerializedConfigs/AmmoConstants.cs:620`). |
 | `PositionSyncInterval` | above 0 | Sends position and velocity every that many ticks (`Projectiles/Projectiles.cs:340-343`). |
 | `PositionPatchWindow` | above 0, below the interval | Blends a correction in over that many ticks; 0 snaps (`Session/SessionNetworkCMethods.cs:757-759`). |
 | `PositionUpdateOnRandomize` | `true` only with random target offsets | Sends position and velocity when an offset re-rolls (`Projectiles/Projectile.cs:2807-2809`). |
+| `SyncApproachChanges` | `true` when a stage change matters and depends on more than age | The server sends each stage change with its run count and stored position, and other players' games follow it instead of ending stages themselves (`Projectiles/Projectile.cs:1583-1590`, `:2122-2147`). |
+| `UseAltPositionPatch` | `true` only if corrections look jerky | Eases the error out like a spring, with no jump in speed, and ignores `PositionPatchWindow` (`Session/SessionNetworkCMethods.cs:853-885`). |
+| `AltPatchTimeConstant` | 2 is the template's value | How fast that spring closes: higher is quicker and rougher. 0 or unset means 6 (`Definitions/SerializedConfigs/AmmoConstants.cs:646`). |
+
+The last three rows are cited at the Workshop fork `df11cd7` and need CoreParts `52449ce`'s `Structure.cs`; master `6e01748` ignores them. [HARD] on that fork:
+
+- **With `PositionSyncInterval` above 0, each update also carries the round's random state, health, age and fragment count,** each only when the ammo needs it (`Definitions/SerializedConfigs/AmmoConstants.cs:676-680`). No field turns this on.
+- **Other players' games no longer pick targets for a full-sync round;** they wait for the server's (`Projectiles/Projectile.cs:3232-3236`).
+- **Rounds and their fragments stay synced after their launcher is destroyed** (`Projectiles/ProjectileTypes.cs:641-645`, `Session/SessionNetworkCMethods.cs:586-622`).
 
 [HARD] The separate `AmmoDef.Synchronize` switch is never read: it is declared and nothing else (`Definitions/CoreDefinitions.cs:751`).
 
