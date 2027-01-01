@@ -611,8 +611,8 @@ WeaponDefinition.AmmoDef.PatternDef.RandomMin :: Fewest when random.
 WeaponDefinition.AmmoDef.PatternDef.RandomMax :: Most when random.
 WeaponDefinition.AmmoDef.PatternDef.PatternSteps :: Ammos per shot, stepping through the list; ignored when Random. The first shot starts at entry number PatternSteps.
 WeaponDefinition.AmmoDef.PatternDef.Mode :: Weapon, Fragment, Both or Never.
-WeaponDefinition.AmmoDef.EjectionDef.Speed :: Ejection speed along the ejector dummy, m/s.
-WeaponDefinition.AmmoDef.EjectionDef.SpawnChance :: Chance per shot (0-1).
+WeaponDefinition.AmmoDef.EjectionDef.Speed :: Ejection speed along the ejector dummy, m/s. For an Item, 0 or below leaves out the variances and spin too: it only keeps the grid's own motion.
+WeaponDefinition.AmmoDef.EjectionDef.SpawnChance :: Chance that a round ejects nothing (0-1), except that 1 or more always ejects.
 WeaponDefinition.AmmoDef.EjectionDef.Type :: Particle or Item.
 WeaponDefinition.AmmoDef.EjectionDef.CompDef :: The item to eject.
 WeaponDefinition.AmmoDef.EjectionDef.SpeedVariance :: Random speed added.
@@ -891,6 +891,7 @@ WeaponDefinition.AmmoDef.GraphicDef.AmmoParticleDef.WaterHit :: the comment and 
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AlwaysDraw :: the comment and the wiki say it stops culling; nothing reads it.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Trail.AlwaysDraw :: the comment and the wiki say it stops culling; nothing reads it.
 WeaponDefinition.AmmoDef.GraphicDef.AdvBillboardsDef.Line.AccelerationDotReq :: the comment says the line draws above it; it draws below it.
+WeaponDefinition.AmmoDef.EjectionDef.SpawnChance :: the comment says the chance of the effect; below 1 it is the chance of none.
 WeaponDefinition.AmmoDef.TrajectoryDef.SpeedVariance :: the comment says it is subtracted; it is added.
 WeaponDefinition.AmmoDef.TrajectoryDef.SmartsDef.SteeringLimit :: the wiki says degrees per tick; it caps the heading-to-thrust angle.
 WeaponDefinition.AmmoDef.TrajectoryDef.ApproachDef.ModelForwards :: the template's Structure.cs numbers the ModelRelativeTo values from 11 differently; write WeaponCore's integers.

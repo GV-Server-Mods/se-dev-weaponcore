@@ -126,8 +126,8 @@ Reached as: `WeaponDefinition.Ammos[].Ejection`, `ContainerDefinition.WeaponDefs
 
 | Field | Type | # | Default | Template | What it does |
 | --- | --- | --- | --- | --- | --- |
-| `Speed` | `float` | 1 | 0 | `100f` | Ejection speed along the ejector dummy, m/s. |
-| `SpawnChance` | `float` | 2 | 0 | `0.5f` | Chance per shot (0-1). |
+| `Speed` | `float` | 1 | 0 | `100f` | Ejection speed along the ejector dummy, m/s. For an Item, 0 or below leaves out the variances and spin too: it only keeps the grid's own motion. |
+| `SpawnChance` | `float` | 2 | 0 | `0.5f` | Chance that a round ejects nothing (0-1), except that 1 or more always ejects.; **Documented as:** the comment says the chance of the effect; below 1 it is the chance of none. |
 | `Type` | [SpawnType](#weapondefinitionammodefejectiondefspawntype) | 3 | Item | `Particle` | Particle or Item. |
 | `CompDef` | [ComponentDef](#weapondefinitionammodefejectiondefcomponentdef) | 4 | zeroed |  | The item to eject. |
 | `SpeedVariance` | [Randomize](#weapondefinitionammodefrandomize) | 5 | zeroed | `Random(start:0f,end:0f)` | Random speed added. |
