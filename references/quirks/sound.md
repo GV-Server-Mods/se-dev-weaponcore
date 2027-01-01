@@ -9,7 +9,7 @@ Tags and citation rules: `references/quirks.md`. Citations are `file:line` at th
 ### Firing sounds
 
 - **An ammo's `ShotSound` replaces the weapon's `FiringSound` whenever it is set** (`Definitions/SerializedConfigs/AmmoConstants.cs:1418-1423`). When a gun ignores its new sound, look there first. `OverrideShotSound` with an empty `ShotSound` silences the gun for that ammo.
-- **Per shot or loop:** `FiringSoundPerShot = true` plays the cue once a shot, tails overlapping. `false` starts one sound with the burst; give it a cue with `Loopable`, a `Loop` and an `End` wave.
+- **Per shot or loop:** `FiringSoundPerShot = true` plays the cue once for every projectile, tails overlapping, so a twin shot (`BarrelsPerShot` 2) plays it twice at once (§6). `false` starts one sound with the burst; give it a cue with `Loopable`, a `Loop` and an `End` wave.
   - [SOFT] Loop only a gun with a fixed rate: turn `Ui.RateOfFire` off, and keep `FiringSoundPerShot = true` where heat or barrels firing in turn change the rhythm. Build the loop at the rate the gun really fires, 3600 / whole ticks (§6).
 - **Near or far is settled as a loop starts,** and a gun that opens fire out of earshot stays silent until its next burst: WeaponCore never updates the emitter (`EntityComp/Parts/Weapon/WeaponAv.cs:481-487`).
 - **One sound for a whole salvo that rings on into the reload** needs `FiringSoundPerShot = false` and one of these. [SOFT] Read in source and built, not yet heard in game.
