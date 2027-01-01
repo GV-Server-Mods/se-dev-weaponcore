@@ -15,6 +15,7 @@ A changed particle `.sbc` needs only a world reload, not a game restart: the gam
 - **`Loop` repeats every `DurationMin` (or a random time up to `DurationMax`), never every `Length`** (`Particles/MyRenderParticleEffect.cs:112-116`, `:354-360`).
 - **A loop restarts only lights and `Particles per frame`** (`Particles/MyParticleLight.cs:156-182`, `Particles/MyParticleGPUGeneration.cs:153-166`). `Particles per second` and the other part settings run on from the effect's start (`:125`, `:149`).
 - **A low `Particles per second` starts dark.** [HARD] The first particle comes 1 / rate seconds after the effect starts, because the count builds up from 0 (`VRageRender/MyGPUEmitter.cs:132-134`), and an ammo effect starts over each time its round comes back on screen ("Off screen" below). For a flame of a few long-lived sprites, give the rate a second key: high at 0, falling to the normal rate at 0.1 s. A `Particles per frame` key can't do this in a loop, since it fires again on every loop.
+- **To show a layer on only some shots, let `Life var` reach below zero.** [HARD] A particle lives `Life` + `Life var` x a random number from -1 to 1 (`Globals.hlsli:228-235`), and one whose life is no longer than a frame dies before it is ever drawn (`Simulation.hlsli:89`, `Simulation.hlsl:79`). For a layer seen on a share p of shots and lasting at most T seconds, at 60 frames a second: `Life var` = (T - 1/60) / (2p), `Life` = T - `Life var`. A negative `Life` is fine; keep `DurationMin` above T. Each layer rolls for itself, and the share shifts a little with frame rate.
 - **Low shader quality makes a quarter of the particles.** [HARD] `VRageRender/MyGPUEmitters.cs:68-71`. An emitter whose rate x `Life` is below 4 blinks there.
 - **`Loop` on with `DurationMin` 0 restarts every frame**, so a light stays on its first key and never fades in. `Loop` off with `DurationMin` and `DurationMax` 0 plays the keys once and then holds the last one, without end.
 - **An ammo effect that ends by itself is let go.** WeaponCore keeps hold of an ammo particle only if it loops or its `DurationMax` is 0 (`CoreSystems/AudioVisual/AvShot.cs:1108-1110`); any other plays out where it was started, or on the round's model if it has one.
@@ -48,6 +49,7 @@ A changed particle `.sbc` needs only a world reload, not a game restart: the gam
 
 - **`Motion inheritance` does nothing with `Motion interpolation` off** (on by default): the emitter's movement is passed on only when it is on (`VRageRender/MyGPUEmitter.cs:179-186`, `Simulation.hlsli:111`).
 - **`Motion interpolation` spreads the particles made in one frame along the emitter's path, times 1 - `Motion inheritance`** (`Emit.hlsl:56`, `:104-107`). The first one each frame stays put, so an emitter making one particle a frame or fewer shows no spread.
+- **A slanted `Direction` comes out with its Z part reversed:** (1, 0, 1) flies toward (1, 0, -1), while a direction straight along X, Y or Z is right (`Emit.hlsl:80-99`). Flip the sign of Z in a slanted one.
 
 ### Colour and textures
 
@@ -59,6 +61,9 @@ A changed particle `.sbc` needs only a world reload, not a game restart: the gam
   - A preview made outside the game must do all three. One that paints layers back to front hides flares and sparks behind the smoke.
 - **Particle atlas frames are premultiplied:** RGB must fall to 0 where alpha does (`Transparent/OIT/Globals.hlsli:10-23`), as for billboards (§14). Flat RGB with only alpha shaped draws glowing squares.
 - **All particle atlases share one texture array, so a custom one must match the vanilla ones exactly:** 8192 x 8192, 14 mip levels, BC7 sRGB. Any other is replaced by a placeholder and logged (`VRageRender/MyGPUEmitters.cs:263`, `VRage.Render11/VRage/Render11/Resources/Internal/MyFileArrayTexture.cs:265-286`).
+- **Vanilla fire pictures keep their orange, because `Color` only multiplies them.** [HARD] Measured in `Atlas_D_01_ca.dds`, cells counted from 0. To match a flash of another colour, use the colourless ones.
+  - On the 16 x 16 grid: 0-63 orange fire, 64-135 colourless puffs, 144-175 pale orange muzzle flashes (only the first 6 of each row of 16 hold a picture).
+  - On the 32 x 16 grid: 480-495 a colourless smoke plume, 496-511 blue thruster flames.
 - **To match a particle to a tracer's colour and brightness:** `Light` off, `Emissivity` 0, `Color` = the tracer's colour in linear light divided by its brightest channel, and `Color intensity` = that brightest channel x the tracer texture's average brightness (divide by the particle texture's, if it is not white). Linear is ((c + 0.055) / 1.055)^2.4 per channel. With `Light` on no setting matches at every hour. The brightness step is a starting point: check it side by side in game. [SOFT]
 
 ### Off screen
